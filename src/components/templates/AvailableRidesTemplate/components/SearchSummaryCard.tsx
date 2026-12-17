@@ -101,8 +101,8 @@ export const SearchSummaryCard: React.FC<SearchSummaryCardProps> = ({
             color={theme.colors.on_surface}
           >
             {travelDate
-              ? safeParseDate(travelDate)
-                ? format(safeParseDate(travelDate)!, 'EEE, dd MMM')
+              ? safeParseDate(travelDate, false)
+                ? format(safeParseDate(travelDate, false)!, 'EEE, dd MMM')
                 : t.searchSummaryDate
               : t.searchSummaryDate}
           </Typography>

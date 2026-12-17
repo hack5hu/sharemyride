@@ -134,12 +134,41 @@ export type RootStackParamList = {
     departureDate?: string;
     departureTime?: string;
   };
+  BookingSummary: {
+    rideId: string;
+    sourceStopId?: number;
+    destinationStopId?: number;
+    selectedSeatIds: number[];
+    totalPrice: number;
+    vehicleType?: string;
+    departureDate?: string;
+    departureTime?: string;
+    durationLabel?: string;
+    pickup?: {
+      time: string;
+      city: string;
+      address: string;
+    };
+    dropoff?: {
+      time: string;
+      city: string;
+      address: string;
+    };
+    driver?: {
+      name: string;
+      avatar: string;
+      rating: number;
+      isVerified: boolean;
+    };
+  };
   BookingConfirmed: {
     rideId: string;
     bookedSeats?: string[];
     pickupTime?: string;
     vehicleType?: string;
     departureDate?: string;
+    paymentId?: string;
+    bookingId?: string | number;
   };
   Settings: undefined;
   UserProfileDetail: {

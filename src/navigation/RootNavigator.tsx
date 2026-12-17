@@ -33,6 +33,7 @@ import { BookRideInfoScreen } from '@/screens/BookFlow/1_BookRideInfo';
 import { LocalRideResultsScreen } from '@/screens/BookFlow/4.1_LocalRideResults';
 import { RideInformationScreen } from '@/screens/BookFlow/4_RideInformation';
 import { BookingConfirmedScreen } from '@/screens/BookFlow/7_BookingConfirmed';
+import { BookingSummaryScreen } from '@/screens/BookFlow/6.1_BookingSummary';
 import { SettingsScreen } from '@/screens/Settings';
 import { RootStackParamList } from './types.d';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -144,6 +145,10 @@ export const RootNavigator = () => {
           <Stack.Screen
             name="BookSeatSelection"
             component={BookSeatSelectionScreen as any}
+          />
+          <Stack.Screen
+            name="BookingSummary"
+            component={BookingSummaryScreen}
           />
           <Stack.Screen
             name="BookingConfirmed"

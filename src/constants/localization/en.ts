@@ -310,7 +310,7 @@ export const en: Translations = {
     trustDescription: 'Verified Ride Host and safe community.',
     cancelRide: 'Cancel Ride',
     cancelBooking: 'Cancel My Booking',
-    selectSeat: 'Select a Seat',
+    selectSeat: 'Book Ride',
     chat: 'Chat',
     myRide: 'My Ride',
     groupChat: 'Group Chat',
@@ -663,7 +663,7 @@ export const en: Translations = {
     seatFareLabel: 'Seat Fare',
     serviceFeeLabel: 'Service Fee',
     sustainabilityFeeLabel: 'Sustainability Fee',
-    bookSeatButton: 'Book Seat',
+    bookSeatButton: 'Book Ride',
     guidelinesNote: 'Please follow the guidelines during the ride.',
     noSmoking: 'No Smoking',
     petsAllowed: 'Pets Allowed',
@@ -699,6 +699,16 @@ export const en: Translations = {
     holdTimerNote: 'Your seat is on hold for 5 minutes.',
     pickSeatToContinue: 'Pick a Seat to Continue',
     bookMySeat: 'Book My Seat',
+    payAndBook: 'Pay ₹{amount} & Book',
+    paymentDescription: 'Seat booking for {count} {seatWord}',
+  },
+  bookingSummary: {
+    headerTitle: 'Booking Summary',
+    priceSummaryTitle: 'Price summary',
+    seatSummary: '{count} {seatWord}: ₹{amount}',
+    paymentMethodTitle: 'Online Payment',
+    paymentMethodSubtitle: 'Pay securely via Razorpay',
+    confirmAndPay: 'Confirm and Pay',
   },
   bookingConfirmed: {
     successTitle: 'Booking Successful!',
@@ -885,6 +895,15 @@ export const en: Translations = {
     mapOpenError: 'Could not open map application',
     activeBookingOverlap:
       'You already have an active booking during this time. Please complete or cancel it first.',
+    paymentCancelledTitle: 'Payment Cancelled',
+    paymentCancelledMessage: 'Your payment was cancelled. No amount was charged.',
+    paymentFailedTitle: 'Payment Failed',
+    paymentFailedMessage: 'We could not complete your payment. Please try again.',
+    paymentVerificationFailed:
+      'Payment received (Ref: {paymentId}), but booking confirmation failed. Please contact support or check My Rides.',
+    paymentConfigMissing:
+      'Payment gateway is not configured. Please try again later.',
+    invalidPaymentAmount: 'Invalid fare amount for selected seats.',
   },
   reportIssue: {
     title: 'Report Issue',

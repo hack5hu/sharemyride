@@ -74,3 +74,22 @@ export enum LocalRideCardAction {
   VIEW_DETAILS = 'view_details',
 }
 
+export enum PaymentStatus {
+  IDLE = 'IDLE',
+  CREATING_ORDER = 'CREATING_ORDER',
+  CHECKOUT_OPEN = 'CHECKOUT_OPEN',
+  VERIFYING = 'VERIFYING',
+  PAID = 'PAID',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum PaymentCurrency {
+  INR = 'INR',
+}
+
+export enum RazorpayErrorCode {
+  PAYMENT_CANCELLED = 0,
+  NETWORK_ERROR = 2,
+}
+

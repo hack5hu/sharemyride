@@ -1,0 +1,203 @@
+import { RAZORPAY_CONFIG_ID, RAZORPAY_KEY_ID } from '@env';
+import RazorpayCheckout, {
+  type PaymentErrorData,
+  type PaymentSuccessData,
+  type RazorpayOptions,
+  type RazorpayPrefill,
+} from 'react-native-razorpay';
+import { API_ENDPOINTS } from '@/constants/apiEndpoints';
+import { type PaymentCurrency, RazorpayErrorCode } from '@/constants/enums';
+import axiosClient from './axiosClient';
+
+export interface CheckoutPayload {
+  seatCount: number;
+  sourceStopId: number;
+  destinationStopId: number;
+}
+
+export interface CheckoutBooking {
+  bookingId: string;
+  rideId: string;
+  status: string;
+  allocatedSeats?: string[];
+  seatCount?: number;
+  price?: number;
+  message?: string;
+  holdExpiresAt?: string;
+}
+
+export interface CheckoutOrder {
+  orderId: string;
+  amount: number;
+  currency: string;
+  receipt?: string;
+  bookingId?: string;
+  keyId?: string;
+  holdExpiresAt?: string;
+  checkoutTimeoutSeconds?: number;
+}
+
+export interface CheckoutResponse {
+  paymentRequired?: boolean;
+  booking?: CheckoutBooking;
+  order?: CheckoutOrder;
+  message?: string;
+}
+
+export interface CreateOrderPayload {
+  rideId: string;
+  requestedSeatIds: number[];
+  sourceStopId: number;
+  destinationStopId: number;
+  amount: number;
+  currency: PaymentCurrency;
+}
+
+export interface CreateOrderResponse {
+  orderId?: string;
+  order_id?: string;
+  amount?: number;
+  currency?: string;
+  key?: string;
+  razorpayKey?: string;
+  bookingId?: string | number;
+}
+
+export interface VerifyPaymentPayload {
+  rideId: string;
+  requestedSeatIds: number[];
+  sourceStopId: number;
+  destinationStopId: number;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+  bookingId?: string | number;
+}
+
+export interface VerifyPaymentResponse {
+  verified?: boolean;
+  success?: boolean;
+  bookingId?: string | number;
+  paymentId?: string;
+  message?: string;
+}
+
+export interface BuildCheckoutOptionsParams {
+  key: string;
+  amountInPaise: number;
+  currency: string;
+  orderId?: string;
+  description: string;
+  themeColor: string;
+  prefill?: RazorpayPrefill;
+  notes?: Record<string, string>;
+}
+
+export const PAYMENT_CONFIG_MISSING_ERROR = 'PAYMENT_CONFIG_MISSING';
+
+export const resolveRazorpayKey = (serverKey?: string): string => {
+  const key = (serverKey || RAZORPAY_KEY_ID || '').trim();
+  if (!key) {
+    throw new Error(PAYMENT_CONFIG_MISSING_ERROR);
+  }
+
+  return key;
+};
+
+export const toPaise = (amountInRupees: number): number =>
+  Math.round(amountInRupees * 100);
+
+export const sanitizeContact = (phone?: string): string | undefined => {
+  if (!phone) return undefined;
+  const digits = phone.replace(/[^\d+]/g, '');
+
+  return digits.length >= 10 ? digits : undefined;
+};
+
+export const isRazorpayCancellation = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  const rzpError = error as Partial<PaymentErrorData>;
+  const desc = String(rzpError.description || '').toLowerCase();
+
+  return (
+    rzpError.code === RazorpayErrorCode.PAYMENT_CANCELLED ||
+    desc.includes('cancel') ||
+    desc.includes('dismiss')
+  );
+};
+
+export const extractRazorpayErrorMessage = (
+  error: unknown,
+  fallback: string,
+): string => {
+  if (!error || typeof error !== 'object') return fallback;
+  const rzpError = error as Partial<PaymentErrorData>;
+
+  return rzpError.description || rzpError.reason || fallback;
+};
+
+export const buildCheckoutOptions = ({
+  key,
+  amountInPaise,
+  currency,
+  orderId,
+  description,
+  themeColor,
+  prefill,
+  notes,
+}: BuildCheckoutOptionsParams): RazorpayOptions => {
+  const configId = (RAZORPAY_CONFIG_ID || '').trim();
+
+  return {
+    key,
+    amount: String(amountInPaise),
+    currency,
+    ...(configId ? { checkout_config_id: configId } : {}),
+    name: 'ZyncRide',
+    description,
+    ...(orderId ? { order_id: orderId } : {}),
+    ...(prefill ? { prefill } : {}),
+    ...(notes ? { notes } : {}),
+    theme: { color: themeColor },
+  };
+};
+
+export const PaymentService = {
+  checkout: async (
+    rideId: string | number,
+    payload: CheckoutPayload,
+  ): Promise<CheckoutResponse> => {
+    const response = await axiosClient.post<CheckoutResponse>(
+      API_ENDPOINTS.PAYMENT.CHECKOUT(rideId),
+      payload,
+    );
+
+    return response.data;
+  },
+
+  createOrder: async (
+    payload: CreateOrderPayload,
+  ): Promise<CreateOrderResponse> => {
+    const response = await axiosClient.post<CreateOrderResponse>(
+      API_ENDPOINTS.PAYMENT.CREATE_ORDER,
+      payload,
+    );
+
+    return response.data;
+  },
+
+  verifyPayment: async (
+    payload: VerifyPaymentPayload,
+  ): Promise<VerifyPaymentResponse> => {
+    const response = await axiosClient.post<VerifyPaymentResponse>(
+      API_ENDPOINTS.PAYMENT.VERIFY,
+      payload,
+    );
+
+    return response.data;
+  },
+
+  openCheckout: async (
+    options: RazorpayOptions,
+  ): Promise<PaymentSuccessData> => RazorpayCheckout.open(options),
+};

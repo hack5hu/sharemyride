@@ -1,0 +1,94 @@
+import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
+import { NotificationType, PaymentStatus } from '@/constants/enums';
+import {
+  AnalyticsEvent,
+  AnalyticsService,
+} from '@/serviceManager/AnalyticsService';
+import {
+  PAYMENT_CONFIG_MISSING_ERROR,
+  extractRazorpayErrorMessage,
+  isRazorpayCancellation,
+} from '@/serviceManager/PaymentService';
+import { getErrorMessage } from '@/utils/error';
+import { Logger } from '@/utils/logger';
+
+export class PaymentVerificationError extends Error {
+  public readonly paymentId: string;
+
+  constructor(paymentId: string, cause: unknown) {
+    super(getErrorMessage(cause, 'Payment verification failed'));
+    this.name = 'PaymentVerificationError';
+    this.paymentId = paymentId;
+  }
+}
+
+type TranslateFn = (
+  path: string,
+  params?: Record<string, string | number>,
+) => string;
+
+export const handleBookingPaymentError = (
+  error: unknown,
+  rideId: string,
+  t: TranslateFn,
+  setPaymentStatus: (status: PaymentStatus) => void,
+): void => {
+  if (error instanceof PaymentVerificationError) {
+    setPaymentStatus(PaymentStatus.FAILED);
+    Logger.error('[Payment] Verification failed after capture:', {
+      paymentId: error.paymentId,
+      message: error.message,
+    });
+    showNotification(
+      NotificationType.ERROR,
+      t('notification.paymentFailedTitle'),
+      t('notification.paymentVerificationFailed', {
+        paymentId: error.paymentId,
+      }),
+    );
+
+    return;
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === PAYMENT_CONFIG_MISSING_ERROR
+  ) {
+    setPaymentStatus(PaymentStatus.FAILED);
+    showNotification(
+      NotificationType.ERROR,
+      t('notification.paymentFailedTitle'),
+      t('notification.paymentConfigMissing'),
+    );
+
+    return;
+  }
+
+  if (isRazorpayCancellation(error)) {
+    setPaymentStatus(PaymentStatus.CANCELLED);
+    AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_CANCELLED, {
+      ride_id: rideId,
+    });
+    showNotification(
+      NotificationType.INFO,
+      t('notification.paymentCancelledTitle'),
+      t('notification.paymentCancelledMessage'),
+    );
+
+    return;
+  }
+
+  setPaymentStatus(PaymentStatus.FAILED);
+  Logger.error('[Payment] Checkout or order creation failed:', error);
+  AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_FAILED, {
+    ride_id: rideId,
+  });
+  showNotification(
+    NotificationType.ERROR,
+    t('notification.paymentFailedTitle'),
+    extractRazorpayErrorMessage(
+      error,
+      getErrorMessage(error, t('notification.paymentFailedMessage')),
+    ),
+  );
+};

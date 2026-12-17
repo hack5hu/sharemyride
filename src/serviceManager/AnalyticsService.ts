@@ -15,6 +15,10 @@ export enum AnalyticsEvent {
   CHAT_MESSAGE_SENT = 'chat_message_sent',
   USER_LOGIN = 'user_login',
   SEARCH_RIDE = 'search_ride',
+  PAYMENT_INITIATED = 'payment_initiated',
+  PAYMENT_SUCCESS = 'payment_success',
+  PAYMENT_FAILED = 'payment_failed',
+  PAYMENT_CANCELLED = 'payment_cancelled',
 }
 
 class AnalyticsServiceImpl {

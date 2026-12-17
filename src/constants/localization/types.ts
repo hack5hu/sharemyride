@@ -548,6 +548,7 @@ export interface Translations {
   rideFilters: RideFiltersTranslations;
   rideInformation: RideInformationTranslations;
   selectSeat: SelectSeatTranslations;
+  bookingSummary: BookingSummaryTranslations;
   bookingConfirmed: BookingConfirmedTranslations;
   settings: SettingsTranslations;
   myRides: MyRidesTranslations;
@@ -579,6 +580,13 @@ export interface NotificationTranslations {
   vehicleRemoveError: string;
   mapOpenError: string;
   activeBookingOverlap: string;
+  paymentCancelledTitle: string;
+  paymentCancelledMessage: string;
+  paymentFailedTitle: string;
+  paymentFailedMessage: string;
+  paymentVerificationFailed: string;
+  paymentConfigMissing: string;
+  invalidPaymentAmount: string;
 }
 
 export interface RideRouteTranslations {
@@ -682,6 +690,15 @@ export interface SettingsTranslations {
   deleteAccountConfirmButton: string;
   deleteAccountConfirmCancel: string;
   version: string;
+}
+
+export interface BookingSummaryTranslations {
+  headerTitle: string;
+  priceSummaryTitle: string;
+  seatSummary: string;
+  paymentMethodTitle: string;
+  paymentMethodSubtitle: string;
+  confirmAndPay: string;
 }
 
 export interface BookingConfirmedTranslations {
@@ -853,6 +870,8 @@ export interface SelectSeatTranslations {
   holdTimerNote: string;
   pickSeatToContinue: string;
   bookMySeat: string;
+  payAndBook: string;
+  paymentDescription: string;
 }
 
 export interface PublishSuccessTranslations {

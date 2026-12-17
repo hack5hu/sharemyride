@@ -304,7 +304,7 @@ export const hi: Translations = {
     trustDescription: 'वेरीफाइड होस्ट और सुरक्षित कम्युनिटी।',
     cancelRide: 'राइड कैंसल करें',
     cancelBooking: 'मेरी बुकिंग कैंसल करें',
-    selectSeat: 'सीट चुनें',
+    selectSeat: 'राइड बुक करें',
     chat: 'चैट करें',
     myRide: 'मेरी राइड',
     groupChat: 'ग्रुप चैट',
@@ -656,7 +656,7 @@ export const hi: Translations = {
     seatFareLabel: 'सीट का किराया',
     serviceFeeLabel: 'सर्विस चार्ज',
     sustainabilityFeeLabel: 'सस्टेनेबिलिटी चार्ज',
-    bookSeatButton: 'सीट बुक करें',
+    bookSeatButton: 'राइड बुक करें',
     guidelinesNote: 'सफर के दौरान कृपया नियमों का पालन करें।',
     noSmoking: 'नो स्मोकिंग',
     petsAllowed: 'पालतू जानवर ला सकते हैं',
@@ -691,6 +691,16 @@ export const hi: Translations = {
     holdTimerNote: 'आपकी सीट 5 मिनट के लिए होल्ड पर है।',
     pickSeatToContinue: 'आगे बढ़ने के लिए सीट चुनें',
     bookMySeat: 'मेरी सीट बुक करें',
+    payAndBook: '₹{amount} पे करें और बुक करें',
+    paymentDescription: '{count} {seatWord} की बुकिंग',
+  },
+  bookingSummary: {
+    headerTitle: 'बुकिंग सारांश',
+    priceSummaryTitle: 'किराया सारांश',
+    seatSummary: '{count} {seatWord}: ₹{amount}',
+    paymentMethodTitle: 'ऑनलाइन पेमेंट',
+    paymentMethodSubtitle: 'Razorpay से सुरक्षित पेमेंट करें',
+    confirmAndPay: 'कन्फर्म और पे करें',
   },
   bookingConfirmed: {
     successTitle: 'बुकिंग कंफर्म!',
@@ -875,6 +885,15 @@ export const hi: Translations = {
     mapOpenError: 'मैप ऐप नहीं खुल सका।',
     activeBookingOverlap:
       'इस समय के दौरान आपकी पहले से ही एक एक्टिव बुकिंग है। कृपया इसे पहले पूरा या कैंसल करें।',
+    paymentCancelledTitle: 'पेमेंट कैंसल हुआ',
+    paymentCancelledMessage: 'आपका पेमेंट कैंसल हो गया। कोई राशि नहीं काटी गई है।',
+    paymentFailedTitle: 'पेमेंट असफल',
+    paymentFailedMessage: 'पेमेंट पूरा नहीं हो सका। कृपया फिर से कोशिश करें।',
+    paymentVerificationFailed:
+      'पेमेंट प्राप्त हुआ (Ref: {paymentId}), लेकिन बुकिंग कन्फर्म नहीं हो सकी। कृपया सपोर्ट से संपर्क करें या मेरी राइड्स देखें।',
+    paymentConfigMissing:
+      'पेमेंट गेटवे कॉन्फ़िगर नहीं है। कृपया बाद में पुनः प्रयास करें।',
+    invalidPaymentAmount: 'चुनी गई सीटों के लिए किराया राशि मान्य नहीं है।',
   },
   reportIssue: {
     title: 'रिपोर्ट करें',

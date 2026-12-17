@@ -42,4 +42,9 @@ export const API_ENDPOINTS = {
     SUBMIT: '/feedback',
     MY_FEEDBACK: '/feedback/me',
   },
+  PAYMENT: {
+    CHECKOUT: (rideId: string | number) => `/payment/checkout/${rideId}`,
+    CREATE_ORDER: '/payment/create-order',
+    VERIFY: '/payment/verify',
+  },
 } as const;

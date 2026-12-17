@@ -106,7 +106,7 @@ export const BookSeatSelectionTemplate: React.FC<
             loading={isBooking}
             variant="primary"
           >
-            {isDisabled ? st.pickSeatToContinue : st.bookMySeat}
+            {isDisabled ? st.pickSeatToContinue : st.continue}
           </Button>
         </FixedFooter>
       </ScreenShell>

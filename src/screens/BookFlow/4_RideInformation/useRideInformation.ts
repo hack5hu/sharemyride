@@ -61,6 +61,7 @@ export const useRideInformation = (
   const destinationLocation = useBookRideStore(
     state => state.destinationLocation,
   );
+  const requestedSeatCount = useBookRideStore(state => state.seatCount) || 1;
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -99,17 +100,54 @@ export const useRideInformation = (
   }, [goBack]);
 
   const handleBook = useCallback(() => {
-    navigate('BookSeatSelection', {
+    const seatsList = ((ride as { seats?: Array<{ seatId: number; available: boolean; price: number }> })?.seats || []);
+    const availableSeats = seatsList.filter(s => s.available);
+    const pickedSeats = availableSeats.slice(0, requestedSeatCount);
+    const selectedSeatIds = pickedSeats.map(s => s.seatId);
+    const totalPrice =
+      pickedSeats.length > 0
+        ? pickedSeats.reduce((sum, s) => sum + (s.price || 0), 0)
+        : Number((ride as { price?: number })?.price || 0) * requestedSeatCount;
+
+    const timeline = (ride as { timeline?: Array<{ time?: string; location?: string; durationSincePrevious?: string }> })?.timeline || [];
+    const firstNode = timeline[0];
+    const lastNode = timeline[timeline.length - 1];
+    const driverInfo = (ride as { driver?: { name?: string; avatar?: string; rating?: number; isVerified?: boolean } })?.driver;
+
+    navigate('BookingSummary', {
       rideId,
       sourceStopId,
       destinationStopId,
-      seats: (ride as any)?.seats,
-      passengers: (ride as any)?.passengers,
-      vehicleType: (ride as any)?.vehicle?.type,
-      departureDate: (ride as any)?.departureDate,
-      departureTime: (ride as any)?.departureTime,
+      selectedSeatIds,
+      totalPrice,
+      vehicleType: (ride as { vehicle?: { type?: string } })?.vehicle?.type,
+      departureDate: (ride as { departureDate?: string })?.departureDate,
+      departureTime: (ride as { departureTime?: string })?.departureTime,
+      durationLabel: lastNode?.durationSincePrevious || undefined,
+      pickup: firstNode
+        ? {
+            time: firstNode.time || '--:--',
+            city: (firstNode.location || 'Pickup').split(',')[0].trim(),
+            address: firstNode.location || 'Pickup',
+          }
+        : undefined,
+      dropoff: lastNode
+        ? {
+            time: lastNode.time || '--:--',
+            city: (lastNode.location || 'Dropoff').split(',')[0].trim(),
+            address: lastNode.location || 'Dropoff',
+          }
+        : undefined,
+      driver: driverInfo
+        ? {
+            name: driverInfo.name || 'Host',
+            avatar: driverInfo.avatar || '',
+            rating: Number(driverInfo.rating || 5),
+            isVerified: Boolean(driverInfo.isVerified ?? true),
+          }
+        : undefined,
     });
-  }, [navigate, rideId, sourceStopId, destinationStopId, ride]);
+  }, [navigate, rideId, sourceStopId, destinationStopId, ride, requestedSeatCount]);
 
   const handleChat = useCallback(() => {
     navigate('ChatDetails', {
