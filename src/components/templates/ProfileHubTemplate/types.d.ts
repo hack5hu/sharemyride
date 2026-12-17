@@ -14,6 +14,7 @@ export interface ProfileHubTemplateProps {
   navigateToEditProfile: () => void;
   navigateToVehicleDetails: () => void;
   navigateToTravelPreferences: () => void;
+  navigateToPaymentHistory: () => void;
   navigateToSettings: () => void;
   navigateToTermsAndConditions: () => void;
   navigateToPrivacyPolicy: () => void;

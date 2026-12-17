@@ -141,6 +141,8 @@ export interface ProfileHubTranslations {
   travelPreferencesDescr: string;
   paymentMethods: string;
   paymentMethodsDescr: string;
+  paymentHistoryTitle: string;
+  paymentHistoryDesc: string;
   ratingsReviews: string;
   ratingsReviewsDescr: string;
   changePassword: string;
@@ -556,6 +558,7 @@ export interface Translations {
   rideInformation: RideInformationTranslations;
   selectSeat: SelectSeatTranslations;
   bookingSummary: BookingSummaryTranslations;
+  paymentHistory: PaymentHistoryTranslations;
   cancelBookingPolicy: CancelBookingPolicyTranslations;
   bookingConfirmed: BookingConfirmedTranslations;
   settings: SettingsTranslations;
@@ -699,6 +702,19 @@ export interface SettingsTranslations {
   deleteAccountConfirmButton: string;
   deleteAccountConfirmCancel: string;
   version: string;
+}
+
+export interface PaymentHistoryTranslations {
+  headerTitle: string;
+  loadingText: string;
+  emptyTitle: string;
+  emptyDesc: string;
+  downloadInvoice: string;
+  raiseDispute: string;
+  bookingIdLabel: string;
+  paymentIdLabel: string;
+  seatsLabel: string;
+  hostLabel: string;
 }
 
 export interface BookingSummaryTranslations {

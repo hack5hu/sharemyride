@@ -23,6 +23,7 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
   navigateToEditProfile,
   navigateToVehicleDetails,
   navigateToTravelPreferences,
+  navigateToPaymentHistory,
   navigateToSettings,
   navigateToTermsAndConditions,
   navigateToPrivacyPolicy,
@@ -81,6 +82,12 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
                 title={t('profileHub.travelPreferences')}
                 subtitle={t('profileHub.travelPreferencesDescr')}
                 onPress={navigateToTravelPreferences}
+              />
+              <ProfileMenuItem
+                icon="receipt-long"
+                title={t('profileHub.paymentHistoryTitle')}
+                subtitle={t('profileHub.paymentHistoryDesc')}
+                onPress={navigateToPaymentHistory}
               />
             </ActionGrid>
           </Section>

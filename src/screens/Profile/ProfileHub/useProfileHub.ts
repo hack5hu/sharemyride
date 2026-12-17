@@ -107,6 +107,10 @@ export const useProfileHub = () => {
     navigation.navigate('TravelPreferences');
   }, [navigation]);
 
+  const navigateToPaymentHistory = useCallback(() => {
+    navigation.navigate('PaymentHistory');
+  }, [navigation]);
+
   const navigateToSettings = useCallback(() => {
     navigation.navigate('Settings');
   }, [navigation]);
@@ -174,6 +178,7 @@ export const useProfileHub = () => {
     navigateToEditProfile,
     navigateToVehicleDetails,
     navigateToTravelPreferences,
+    navigateToPaymentHistory,
     navigateToSettings,
     navigateToTermsAndConditions,
     navigateToPrivacyPolicy,

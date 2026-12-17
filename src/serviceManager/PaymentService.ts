@@ -63,6 +63,23 @@ export interface CreateOrderResponse {
   bookingId?: string | number;
 }
 
+export interface PaymentHistoryItem {
+  id: string;
+  bookingId: string;
+  rideId: string;
+  paymentId?: string;
+  orderId?: string;
+  amount: number;
+  currency?: string;
+  status: string;
+  paymentMethod?: string;
+  paidAt?: string;
+  routeLabel: string;
+  departureLabel?: string;
+  driverName?: string;
+  seatCount?: number;
+}
+
 export interface PaymentStatusResponse {
   bookingId: string;
   bookingStatus: string;
@@ -204,6 +221,14 @@ export const PaymentService = {
   ): Promise<PaymentStatusResponse> => {
     const response = await axiosClient.get<PaymentStatusResponse>(
       API_ENDPOINTS.PAYMENT.STATUS(bookingId),
+    );
+
+    return response.data;
+  },
+
+  getPaymentHistory: async (): Promise<PaymentHistoryItem[]> => {
+    const response = await axiosClient.get<PaymentHistoryItem[]>(
+      API_ENDPOINTS.PAYMENT.HISTORY,
     );
 
     return response.data;

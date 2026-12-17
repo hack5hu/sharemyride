@@ -11,6 +11,7 @@ import { OTPVerificationScreen } from '@/screens/Auth/OTPVerification/OTPVerific
 import { TravelPreferencesScreen } from '@/screens/Profile/TravelPreferences';
 import { VehicleListScreen } from '@/screens/Profile/VehicleList';
 import { VehicleDetailsScreen } from '@/screens/Profile/VehicleDetails';
+import { PaymentHistoryScreen } from '@/screens/Profile/PaymentHistory';
 import { ChatListScreen } from '@/screens/Chat/1_ChatList';
 import { ChatDetailsScreen } from '@/screens/Chat/2_ChatDetails';
 import { SelectLocationScreen } from '@/screens/Chat/3_SelectLocation';
@@ -170,6 +171,10 @@ export const RootNavigator = () => {
           <Stack.Screen
             name="VehicleDetails"
             component={VehicleDetailsScreen as any}
+          />
+          <Stack.Screen
+            name="PaymentHistory"
+            component={PaymentHistoryScreen}
           />
           <Stack.Screen
             name="ChatList"

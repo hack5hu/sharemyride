@@ -1,6 +1,6 @@
 import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Alert, Clipboard, Linking, Share } from 'react-native';
+import { Alert, Clipboard, Linking } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { NotificationType, TicketCategory } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useBookRideStore } from '@/store/useBookRideStore';
 import { useMyRidesStore } from '@/store/useMyRidesStore';
 import { getErrorMessage } from '@/utils/error';
+import { generateAndShareInvoicePdf } from '@/utils/invoicePdf';
 import { Logger } from '@/utils/logger';
 import { storage } from '@/utils/storage';
 import { type RideDetailsScreenProps } from './types';
@@ -236,22 +237,37 @@ export const useRideDetails = () => {
 
   const handleDownloadInvoice = useCallback(async () => {
     const bookingId = String(rideData?.myBooking?.bookingId || rideId);
-    const amount = Number(
-      rideData?.myBooking?.price ?? rideData?.price ?? 0,
-    ).toFixed(0);
+    const amount = Number(rideData?.myBooking?.price ?? rideData?.price ?? 0);
     const origin = rideData?.stops?.[0]?.stopName || 'Pickup';
     const dest =
       rideData?.stops?.[rideData.stops.length - 1]?.stopName || 'Dropoff';
 
     try {
-      await Share.share({
-        title: `ZyncRide Invoice #${bookingId}`,
-        message: `ZyncRide Payment Invoice\nBooking ID: ${bookingId}\nRide ID: ${rideId}\nRoute: ${origin} -> ${dest}\nAmount Paid: ₹${amount}\nStatus: Paid`,
+      await generateAndShareInvoicePdf({
+        bookingId,
+        rideId: String(rideId),
+        paymentId: rideData?.myBooking?.paymentId,
+        orderId: rideData?.myBooking?.orderId,
+        amount,
+        currency: 'INR',
+        status: rideData?.myBooking?.paymentStatus || 'PAID',
+        paymentMethod: rideData?.paymentMethod || 'Online (Razorpay)',
+        routeLabel: `${origin} → ${dest}`,
+        departureLabel: rideData?.stops?.[0]?.arrivalTime,
+        driverName: rideData?.driver?.name,
+        seatCount: rideData?.myBooking?.seatCount || 1,
+        passengerName: user?.name,
+        passengerPhone: user?.phoneNumber || user?.phone,
       });
     } catch (error) {
-      Logger.error('Share invoice failed:', error);
+      Logger.error('Share PDF invoice failed:', error);
+      showNotification(
+        NotificationType.ERROR,
+        t('common.error'),
+        t('notification.defaultErrorMessage'),
+      );
     }
-  }, [rideData, rideId]);
+  }, [rideData, rideId, t, user?.name, user?.phone, user?.phoneNumber]);
 
   const handleRaiseDispute = useCallback(() => {
     const bookingId = String(rideData?.myBooking?.bookingId || rideId);
