@@ -143,18 +143,18 @@ export const useRazorpayBooking = ({
       const paymentResult = await PaymentService.openCheckout(options);
 
       setPaymentStatus(PaymentStatus.VERIFYING);
-      let verifyResult;
+      const resolvedBookingId = booking?.bookingId ?? order.bookingId;
+      let statusRes;
       try {
-        verifyResult = await PaymentService.verifyPayment({
-          rideId,
-          requestedSeatIds,
-          sourceStopId: resolvedSourceStopId,
-          destinationStopId: resolvedDestStopId,
-          razorpayOrderId: paymentResult.razorpay_order_id || orderId || '',
-          razorpayPaymentId: paymentResult.razorpay_payment_id,
-          razorpaySignature: paymentResult.razorpay_signature || '',
-          bookingId: booking?.bookingId ?? order.bookingId,
-        });
+        if (!resolvedBookingId) {
+          throw new Error('Missing bookingId for payment verification');
+        }
+        statusRes = await PaymentService.getPaymentStatus(resolvedBookingId);
+        if (!statusRes.paid || statusRes.paymentStatus !== PaymentStatus.PAID) {
+          throw new Error(
+            statusRes.message || 'Payment verification pending or failed',
+          );
+        }
       } catch (verifyError) {
         throw new PaymentVerificationError(
           paymentResult.razorpay_payment_id,
@@ -165,7 +165,7 @@ export const useRazorpayBooking = ({
       setPaymentStatus(PaymentStatus.PAID);
       AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_SUCCESS, {
         ride_id: rideId,
-        payment_id: paymentResult.razorpay_payment_id,
+        payment_id: statusRes.paymentId || paymentResult.razorpay_payment_id,
         total_price: totalPrice,
       });
       AnalyticsService.logEvent(AnalyticsEvent.RIDE_BOOKED, {
@@ -180,9 +180,8 @@ export const useRazorpayBooking = ({
         pickupTime: departureTime,
         vehicleType,
         departureDate,
-        paymentId: paymentResult.razorpay_payment_id,
-        bookingId:
-          verifyResult?.bookingId ?? booking?.bookingId ?? order.bookingId,
+        paymentId: statusRes.paymentId || paymentResult.razorpay_payment_id,
+        bookingId: statusRes.bookingId || resolvedBookingId,
       });
     } catch (error) {
       handleBookingPaymentError(error, rideId, t, setPaymentStatus);

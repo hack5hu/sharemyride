@@ -63,6 +63,19 @@ export interface CreateOrderResponse {
   bookingId?: string | number;
 }
 
+export interface PaymentStatusResponse {
+  bookingId: string;
+  bookingStatus: string;
+  paymentStatus: string;
+  paid: boolean;
+  orderId?: string;
+  paymentId?: string;
+  amount?: number;
+  paidAt?: string | null;
+  holdExpiresAt?: string | null;
+  message?: string;
+}
+
 export interface VerifyPaymentPayload {
   rideId: string;
   requestedSeatIds: number[];
@@ -181,6 +194,16 @@ export const PaymentService = {
     const response = await axiosClient.post<CreateOrderResponse>(
       API_ENDPOINTS.PAYMENT.CREATE_ORDER,
       payload,
+    );
+
+    return response.data;
+  },
+
+  getPaymentStatus: async (
+    bookingId: string | number,
+  ): Promise<PaymentStatusResponse> => {
+    const response = await axiosClient.get<PaymentStatusResponse>(
+      API_ENDPOINTS.PAYMENT.STATUS(bookingId),
     );
 
     return response.data;
