@@ -317,6 +317,13 @@ export interface RideDetailsTranslations {
   seatLabel: string;
   paymentLabel: string;
   cashLabel: string;
+  paymentReceiptTitle: string;
+  paidStatusLabel: string;
+  downloadInvoice: string;
+  invoiceSharedMessage: string;
+  raisePaymentDispute: string;
+  disputeSummaryPrefix: string;
+  disputeDescriptionTemplate: string;
   passengers: string;
   driver: string;
   seatsLeft: string;
@@ -549,6 +556,7 @@ export interface Translations {
   rideInformation: RideInformationTranslations;
   selectSeat: SelectSeatTranslations;
   bookingSummary: BookingSummaryTranslations;
+  cancelBookingPolicy: CancelBookingPolicyTranslations;
   bookingConfirmed: BookingConfirmedTranslations;
   settings: SettingsTranslations;
   myRides: MyRidesTranslations;
@@ -700,6 +708,27 @@ export interface BookingSummaryTranslations {
   paymentMethodTitle: string;
   paymentMethodSubtitle: string;
   confirmAndPay: string;
+}
+
+export interface CancelBookingPolicyTranslations {
+  headerTitle: string;
+  policyTitle: string;
+  policySubtitle: string;
+  estimatedRefundLabel: string;
+  refundSummary: string;
+  tier3Plus: string;
+  tier2To3: string;
+  tier1To2: string;
+  tierUnder1: string;
+  reasonTitle: string;
+  reasonPlansChanged: string;
+  reasonFoundAnother: string;
+  reasonDriverDelay: string;
+  reasonWrongBooking: string;
+  reasonOther: string;
+  otherPlaceholder: string;
+  confirmButton: string;
+  keepBookingButton: string;
 }
 
 export interface BookingConfirmedTranslations {

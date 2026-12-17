@@ -25,5 +25,6 @@ export interface RideDetailsTemplateProps {
   handleReportSubmit: (data: { categoryId: string; reason?: string; description: string }) => void;
   handleRateDriver: (() => void) | undefined;
   handleRatePassenger: ((passengerId: string, name: string) => void) | undefined;
-
+  handleDownloadInvoice?: () => void;
+  handleRaiseDispute?: () => void;
 }

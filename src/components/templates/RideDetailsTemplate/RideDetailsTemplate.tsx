@@ -34,6 +34,8 @@ export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
   handleReportSubmit,
   handleRateDriver,
   handleRatePassenger,
+  handleDownloadInvoice,
+  handleRaiseDispute,
 }) => {
   if (isLoading) {
     return (
@@ -65,6 +67,8 @@ export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
         onReportRide={handleReportRide}
         onRateDriver={handleRateDriver}
         onRatePassenger={handleRatePassenger}
+        onDownloadInvoice={handleDownloadInvoice}
+        onRaiseDispute={handleRaiseDispute}
       />
 
       {isCancelModalVisible && (

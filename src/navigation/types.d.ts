@@ -78,6 +78,12 @@ export type RootStackParamList = {
   CancelRide: {
     rideId?: string;
   };
+  CancelBooking: {
+    bookingId: string | number;
+    rideId: string;
+    paidAmount: number;
+    departureTimeIso?: string;
+  };
   RequestType: undefined;
   SummaryPublish: undefined;
   PublishSuccess:
@@ -189,5 +195,11 @@ export type RootStackParamList = {
     userId: string;
     userName: string;
   };
-  Suggestions: undefined;
+  Suggestions:
+    | {
+        initialCategory?: string;
+        initialSummary?: string;
+        initialDescription?: string;
+      }
+    | undefined;
 };

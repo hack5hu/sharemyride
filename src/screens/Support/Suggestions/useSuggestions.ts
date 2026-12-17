@@ -1,3 +1,4 @@
+import { type RouteProp, useRoute } from '@react-navigation/native';
 import { useState, useCallback, useEffect } from 'react';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
@@ -9,6 +10,7 @@ import {
 } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
+import { type RootStackParamList } from '@/navigation/types';
 import { FeedbackService } from '@/serviceManager/FeedbackService';
 import { Logger } from '@/utils/logger';
 import {
@@ -29,12 +31,17 @@ const interpolate = (str: string, params: Record<string, string | number>) => {
 export const useSuggestions = () => {
   const { suggestions: t, common, notification } = useLocale();
   const navigation = useAppNavigation();
+  const route = useRoute<RouteProp<RootStackParamList, 'Suggestions'>>();
 
   const [activeTab, setActiveTab] = useState<'submit' | 'history'>('submit');
   const [selectedCategory, setSelectedCategory] =
-    useState<TicketCategory | null>(null);
-  const [summary, setSummary] = useState('');
-  const [description, setDescription] = useState('');
+    useState<TicketCategory | null>(
+      (route.params?.initialCategory as TicketCategory | undefined) ?? null,
+    );
+  const [summary, setSummary] = useState(route.params?.initialSummary ?? '');
+  const [description, setDescription] = useState(
+    route.params?.initialDescription ?? '',
+  );
   const [screenshots, setScreenshots] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{

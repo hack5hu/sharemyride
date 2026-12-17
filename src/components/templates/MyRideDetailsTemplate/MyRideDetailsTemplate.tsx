@@ -15,6 +15,7 @@ import { CancellationReasonBox } from '@/components/templates/RideInformationTem
 import { DriverCard } from '@/components/templates/RideInformationTemplate/components/DriverCard';
 import { useLocale } from '@/constants/localization';
 import { PassengerSummarySection } from './components/PassengerSummarySection';
+import { PaymentReceiptCard } from './components/PaymentReceiptCard';
 import { RatingInvitationCard } from './components/RatingInvitationCard';
 import * as S from './MyRideDetailsTemplate.styles';
 import { type MyRideDetailsTemplateProps } from './types.d';
@@ -38,6 +39,8 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       handleDriverProfile,
       onRateDriver,
       onRatePassenger,
+      onDownloadInvoice,
+      onRaiseDispute,
     }) => {
       const translations = useLocale();
       const theme = useTheme();
@@ -144,6 +147,18 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                     passengerSeatInfo={passengerSeatInfo}
                     passengerPrice={passengerPrice}
                     t={translations.rideDetails}
+                  />
+                )}
+
+                {!isDriver && onDownloadInvoice && onRaiseDispute && (
+                  <PaymentReceiptCard
+                    title={translations.rideDetails.paymentReceiptTitle}
+                    paidStatusLabel={translations.rideDetails.paidStatusLabel}
+                    amount={passengerPrice}
+                    downloadLabel={translations.rideDetails.downloadInvoice}
+                    disputeLabel={translations.rideDetails.raisePaymentDispute}
+                    onDownloadInvoice={onDownloadInvoice}
+                    onRaiseDispute={onRaiseDispute}
                   />
                 )}
 

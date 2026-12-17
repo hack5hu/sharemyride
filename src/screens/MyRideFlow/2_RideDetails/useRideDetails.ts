@@ -1,8 +1,8 @@
 import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Alert, Clipboard, Linking } from 'react-native';
+import { Alert, Clipboard, Linking, Share } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
-import { NotificationType } from '@/constants/enums';
+import { NotificationType, TicketCategory } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { navigate } from '@/navigation/navigationService';
@@ -219,8 +219,58 @@ export const useRideDetails = () => {
   );
 
   const handleCancelOwnBooking = useCallback(() => {
-    handleOpenCancelModal('BOOKING', rideData?.myBooking?.bookingId || 0, true);
-  }, [rideData, handleOpenCancelModal]);
+    const bookingId = rideData?.myBooking?.bookingId || 0;
+    const paidAmount = Number(
+      rideData?.myBooking?.price ?? rideData?.price ?? 0,
+    );
+    const departureTimeIso =
+      rideData?.stops?.[0]?.arrivalTime || rideData?.startTime;
+
+    navigate('CancelBooking', {
+      bookingId,
+      rideId,
+      paidAmount,
+      departureTimeIso,
+    });
+  }, [rideData, rideId]);
+
+  const handleDownloadInvoice = useCallback(async () => {
+    const bookingId = String(rideData?.myBooking?.bookingId || rideId);
+    const amount = Number(
+      rideData?.myBooking?.price ?? rideData?.price ?? 0,
+    ).toFixed(0);
+    const origin = rideData?.stops?.[0]?.stopName || 'Pickup';
+    const dest =
+      rideData?.stops?.[rideData.stops.length - 1]?.stopName || 'Dropoff';
+
+    try {
+      await Share.share({
+        title: `ZyncRide Invoice #${bookingId}`,
+        message: `ZyncRide Payment Invoice\nBooking ID: ${bookingId}\nRide ID: ${rideId}\nRoute: ${origin} -> ${dest}\nAmount Paid: ₹${amount}\nStatus: Paid`,
+      });
+    } catch (error) {
+      Logger.error('Share invoice failed:', error);
+    }
+  }, [rideData, rideId]);
+
+  const handleRaiseDispute = useCallback(() => {
+    const bookingId = String(rideData?.myBooking?.bookingId || rideId);
+    const amount = Number(
+      rideData?.myBooking?.price ?? rideData?.price ?? 0,
+    ).toFixed(0);
+
+    navigate('Suggestions', {
+      initialCategory: TicketCategory.REPORT_ISSUE_BUG,
+      initialSummary: t('rideDetails.disputeSummaryPrefix').replace(
+        '{bookingId}',
+        bookingId,
+      ),
+      initialDescription: t('rideDetails.disputeDescriptionTemplate')
+        .replace('{rideId}', String(rideId))
+        .replace('{bookingId}', bookingId)
+        .replace('{amount}', amount),
+    });
+  }, [rideData, rideId, t]);
 
   const handleDriverProfile = useCallback(() => {
     if (rideData?.driver?.id) {
@@ -470,5 +520,7 @@ export const useRideDetails = () => {
     handleReportSubmit,
     handleRateDriver,
     handleRatePassenger,
+    handleDownloadInvoice,
+    handleRaiseDispute,
   };
 };
