@@ -58,7 +58,6 @@ export const useAppNavigation = () => {
       name: RouteName,
       params?: RootStackParamList[RouteName],
     ) => {
-      if (!canNavigate()) return;
       if ('replace' in navigation) {
         (navigation.replace as any)(name, params);
       } else {

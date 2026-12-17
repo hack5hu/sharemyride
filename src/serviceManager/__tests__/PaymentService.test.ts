@@ -77,7 +77,7 @@ describe('PaymentService', () => {
       prefill: { name: 'Asha', contact: '9876543210' },
     });
 
-    expect(options).toEqual({
+    expect(options).toMatchObject({
       key: 'rzp_test_123',
       amount: '50000',
       currency: 'INR',

@@ -2,16 +2,16 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { ThemeProvider } from 'styled-components/native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
-import { NotificationType } from '@/constants/enums';
+import { NotificationType, PaymentStatus } from '@/constants/enums';
 import { PaymentService } from '@/serviceManager/PaymentService';
 import { LightTheme } from '@/theme/light';
 import { useRazorpayBooking } from '../useRazorpayBooking';
 
-const mockNavigate = jest.fn();
+const mockReplace = jest.fn();
 
 jest.mock('@/hooks/useAppNavigation', () => ({
   useAppNavigation: () => ({
-    navigate: mockNavigate,
+    replace: mockReplace,
   }),
 }));
 
@@ -23,13 +23,17 @@ jest.mock('@/hooks/useTranslation', () => ({
 }));
 
 jest.mock('@/store/useAuthStore', () => ({
-  useAuthStore: (selector: (s: { user: { name: string; phoneNumber: string } }) => unknown) =>
-    selector({ user: { name: 'Test User', phoneNumber: '9876543210' } }),
+  useAuthStore: (
+    selector: (s: { user: { name: string; phoneNumber: string } }) => unknown,
+  ) => selector({ user: { name: 'Test User', phoneNumber: '9876543210' } }),
 }));
 
-jest.mock('@/components/organisms/GlobalNotification/GlobalNotification', () => ({
-  showNotification: jest.fn(),
-}));
+jest.mock(
+  '@/components/organisms/GlobalNotification/GlobalNotification',
+  () => ({
+    showNotification: jest.fn(),
+  }),
+);
 
 jest.mock('@/serviceManager/AnalyticsService', () => ({
   AnalyticsEvent: {
@@ -53,13 +57,15 @@ jest.mock(
 );
 
 jest.mock('@/utils/error', () => ({
-  getErrorMessage: (_error: unknown, fallback?: string) => fallback || 'Error',
+  getErrorMessage: (_error: unknown, fallback?: string) =>
+    fallback || 'Error',
 }));
 
 jest.mock('@/serviceManager/axiosClient', () => ({
   __esModule: true,
   default: {
     post: jest.fn(),
+    get: jest.fn(),
   },
 }));
 
@@ -69,9 +75,9 @@ jest.mock('@/serviceManager/PaymentService', () => {
   return {
     ...actual,
     PaymentService: {
-      createOrder: jest.fn(),
+      checkout: jest.fn(),
       openCheckout: jest.fn(),
-      verifyPayment: jest.fn(),
+      getPaymentStatus: jest.fn(),
     },
   };
 });
@@ -116,21 +122,30 @@ describe('useRazorpayBooking', () => {
     jest.clearAllMocks();
   });
 
-  it('creates order, opens Razorpay, verifies payment, and navigates on success', async () => {
-    (PaymentService.createOrder as jest.Mock).mockResolvedValueOnce({
-      orderId: 'order_1',
-      amount: 50000,
-      currency: 'INR',
-      key: 'rzp_test_key',
+  it('calls checkout, opens Razorpay, replaces with BookingConfirmed immediately, and checks status', async () => {
+    (PaymentService.checkout as jest.Mock).mockResolvedValueOnce({
+      paymentRequired: true,
+      booking: {
+        bookingId: 'bk_1',
+        allocatedSeats: ['2A', '2C'],
+      },
+      order: {
+        orderId: 'order_1',
+        amount: 50000,
+        currency: 'INR',
+        keyId: 'rzp_test_key',
+      },
     });
     (PaymentService.openCheckout as jest.Mock).mockResolvedValueOnce({
       razorpay_payment_id: 'pay_1',
       razorpay_order_id: 'order_1',
       razorpay_signature: 'sig_1',
     });
-    (PaymentService.verifyPayment as jest.Mock).mockResolvedValueOnce({
-      verified: true,
-      bookingId: 101,
+    (PaymentService.getPaymentStatus as jest.Mock).mockResolvedValueOnce({
+      bookingId: 'bk_1',
+      bookingStatus: 'CONFIRMED',
+      paymentStatus: PaymentStatus.PAID,
+      paid: true,
     });
 
     const hook = await renderHook(baseProps);
@@ -139,25 +154,30 @@ describe('useRazorpayBooking', () => {
       await hook.current.handleConfirm();
     });
 
-    expect(PaymentService.createOrder).toHaveBeenCalledTimes(1);
+    expect(PaymentService.checkout).toHaveBeenCalledTimes(1);
     expect(PaymentService.openCheckout).toHaveBeenCalledTimes(1);
-    expect(PaymentService.verifyPayment).toHaveBeenCalledTimes(1);
-    expect(mockNavigate).toHaveBeenCalledWith('BookingConfirmed', {
+    expect(mockReplace).toHaveBeenCalledWith('BookingConfirmed', {
       rideId: 'ride-42',
-      bookedSeats: ['2', '3'],
+      bookedSeats: ['2A', '2C'],
       pickupTime: '10:00 AM',
       vehicleType: 'CAR_5_SEATER',
       departureDate: '18 Dec',
       paymentId: 'pay_1',
-      bookingId: 101,
+      bookingId: 'bk_1',
     });
+    expect(PaymentService.getPaymentStatus).toHaveBeenCalledWith('bk_1');
   });
 
-  it('shows INFO notification and skips verify/navigation when user cancels', async () => {
-    (PaymentService.createOrder as jest.Mock).mockResolvedValueOnce({
-      orderId: 'order_2',
-      amount: 50000,
-      key: 'rzp_test_key',
+  it('shows INFO notification and skips replace when user cancels', async () => {
+    (PaymentService.checkout as jest.Mock).mockResolvedValueOnce({
+      paymentRequired: true,
+      booking: { bookingId: 'bk_2' },
+      order: {
+        orderId: 'order_2',
+        amount: 50000,
+        currency: 'INR',
+        keyId: 'rzp_test_key',
+      },
     });
     (PaymentService.openCheckout as jest.Mock).mockRejectedValueOnce({
       code: 0,
@@ -170,41 +190,12 @@ describe('useRazorpayBooking', () => {
       await hook.current.handleConfirm();
     });
 
-    expect(PaymentService.verifyPayment).not.toHaveBeenCalled();
-    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(PaymentService.getPaymentStatus).not.toHaveBeenCalled();
+    expect(mockReplace).not.toHaveBeenCalled();
     expect(showNotification).toHaveBeenCalledWith(
       NotificationType.INFO,
       'notification.paymentCancelledTitle',
       'notification.paymentCancelledMessage',
-    );
-  });
-
-  it('shows verification error with paymentId when verifyPayment fails after capture', async () => {
-    (PaymentService.createOrder as jest.Mock).mockResolvedValueOnce({
-      orderId: 'order_3',
-      amount: 50000,
-      key: 'rzp_test_key',
-    });
-    (PaymentService.openCheckout as jest.Mock).mockResolvedValueOnce({
-      razorpay_payment_id: 'pay_captured_99',
-      razorpay_order_id: 'order_3',
-      razorpay_signature: 'sig_3',
-    });
-    (PaymentService.verifyPayment as jest.Mock).mockRejectedValueOnce(
-      new Error('Timeout'),
-    );
-
-    const hook = await renderHook(baseProps);
-
-    await act(async () => {
-      await hook.current.handleConfirm();
-    });
-
-    expect(mockNavigate).not.toHaveBeenCalled();
-    expect(showNotification).toHaveBeenCalledWith(
-      NotificationType.ERROR,
-      'notification.paymentFailedTitle',
-      expect.stringContaining('pay_captured_99'),
     );
   });
 
@@ -215,7 +206,7 @@ describe('useRazorpayBooking', () => {
       await hook.current.handleConfirm();
     });
 
-    expect(PaymentService.createOrder).not.toHaveBeenCalled();
+    expect(PaymentService.checkout).not.toHaveBeenCalled();
     expect(showNotification).toHaveBeenCalledWith(
       NotificationType.ERROR,
       'notification.defaultErrorTitle',

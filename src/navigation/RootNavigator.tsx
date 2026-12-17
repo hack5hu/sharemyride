@@ -153,6 +153,7 @@ export const RootNavigator = () => {
           <Stack.Screen
             name="BookingConfirmed"
             component={BookingConfirmedScreen}
+            options={{ animation: 'none', gestureEnabled: false }}
           />
           <Stack.Screen
             name="ProfileHub"
