@@ -9,10 +9,14 @@ export const StallionUpdateModal: React.FC = React.memo(() => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    if (isRestartRequired) {
+    if (!__DEV__ && isRestartRequired) {
       setIsVisible(true);
     }
   }, [isRestartRequired]);
+
+  if (__DEV__) {
+    return null;
+  }
 
   const handleRestart = () => {
     restart();
