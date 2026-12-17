@@ -11,6 +11,8 @@ export interface ConfirmedRideData {
   departureDate?: string;
   seatNumber: string;
   seatPreference: string;
+  paidAmount?: number;
+  paymentId?: string;
 }
 
 export interface BookingConfirmedTemplateProps {

@@ -106,11 +106,45 @@ export const BookingConfirmedTemplate: React.FC<
 
             <BookingDetailCard
               iconName="event-seat"
-              label={t.seatNumberLabel}
+              label={t.seatsBookedLabel}
               value={rideData.seatNumber}
               subValue={rideData.seatPreference}
             />
           </S.Row>
+
+          {/* Payment Confirmation */}
+          {rideData.paidAmount !== undefined ? (
+            <S.SafetyBadge>
+              <S.SafetyIconBox>
+                <MaterialIcons
+                  name="payments"
+                  size={moderateScale(22)}
+                  color={theme.colors.primary}
+                />
+              </S.SafetyIconBox>
+              <S.SafetyMeta>
+                <Typography
+                  variant="body"
+                  size="sm"
+                  weight="bold"
+                  color={theme.colors.on_surface}
+                >
+                  {t.paymentSuccessTitle}
+                </Typography>
+                <S.SafetySubtitleText
+                  variant="label"
+                  size="xs"
+                  color={theme.colors.on_surface_variant}
+                >
+                  {t.paymentPaidAmount.replace(
+                    '{amount}',
+                    rideData.paidAmount.toFixed(0),
+                  )}
+                  {rideData.paymentId ? ` • ${rideData.paymentId}` : ''}
+                </S.SafetySubtitleText>
+              </S.SafetyMeta>
+            </S.SafetyBadge>
+          ) : null}
 
           {/* Safety Guard */}
           <S.SafetyBadge>
@@ -152,14 +186,16 @@ export const BookingConfirmedTemplate: React.FC<
             {t.primaryCTA}
           </Button>
 
-          <Button
-            onPress={handleShareDetails}
-            variant="secondary"
-            icon="share"
-            iconPosition="left"
-          >
-            {t.secondaryCTA}
-          </Button>
+          {false && (
+            <Button
+              onPress={handleShareDetails}
+              variant="secondary"
+              icon="share"
+              iconPosition="left"
+            >
+              {t.secondaryCTA}
+            </Button>
+          )}
         </S.ActionArea>
       </S.MainContent>
     </ScreenShell>

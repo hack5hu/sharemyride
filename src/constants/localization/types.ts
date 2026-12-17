@@ -710,6 +710,10 @@ export interface BookingConfirmedTranslations {
   pickupTimeLabel: string;
   arrivingIn: string;
   seatNumberLabel: string;
+  seatsBookedLabel: string;
+  confirmedStatusLabel: string;
+  paymentSuccessTitle: string;
+  paymentPaidAmount: string;
   windowPreference: string;
   safetyGuardTitle: string;
   safetyGuardSubtitle: string;

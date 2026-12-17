@@ -169,6 +169,7 @@ export type RootStackParamList = {
     departureDate?: string;
     paymentId?: string;
     bookingId?: string | number;
+    paidAmount?: number;
   };
   Settings: undefined;
   UserProfileDetail: {

@@ -167,6 +167,7 @@ describe('useRazorpayBooking', () => {
       departureDate: '18 Dec',
       paymentId: 'pay_1',
       bookingId: 'bk_1',
+      paidAmount: 500,
     });
   });
 

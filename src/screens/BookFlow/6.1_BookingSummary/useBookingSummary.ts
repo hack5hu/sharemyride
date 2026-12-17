@@ -1,5 +1,5 @@
 import { type RouteProp, useRoute } from '@react-navigation/native';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { type RootStackParamList } from '@/navigation/types';
@@ -26,7 +26,7 @@ interface SearchRide {
 }
 
 export const useBookingSummary = () => {
-  const { goBack } = useAppNavigation();
+  const { goBack, navigation } = useAppNavigation();
   const route = useRoute<RouteProp<RootStackParamList, 'BookingSummary'>>();
   const { t: translate, translations } = useTranslation();
   const searchResults = useBookRideStore(state => state.searchResults);
@@ -146,6 +146,25 @@ export const useBookingSummary = () => {
     vehicleType,
   });
 
+  useEffect(() => {
+    if (!isVerifying) return;
+
+    return navigation.addListener('beforeRemove', event => {
+      const action = event.data.action;
+      const payload = 'payload' in action ? action.payload : undefined;
+      const destination =
+        payload && typeof payload === 'object' && 'name' in payload
+          ? payload.name
+          : undefined;
+
+      if (action.type === 'REPLACE' && destination === 'BookingConfirmed') {
+        return;
+      }
+
+      event.preventDefault();
+    });
+  }, [isVerifying, navigation]);
+
   const seatWord =
     selectedSeatIds.length === 1
       ? translate('common.seat')
@@ -157,7 +176,10 @@ export const useBookingSummary = () => {
     amount: totalPrice.toFixed(2),
   });
 
-  const handleBack = useCallback(() => goBack(), [goBack]);
+  const handleBack = useCallback(() => {
+    if (isVerifying) return;
+    goBack();
+  }, [goBack, isVerifying]);
 
   return {
     t: translations.bookingSummary,

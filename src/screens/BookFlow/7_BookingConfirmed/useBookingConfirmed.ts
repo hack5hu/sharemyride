@@ -119,12 +119,8 @@ export const useBookingConfirmed = () => {
     };
 
     const seatsList = bookedSeats || [];
-    const formattedSeats =
-      seatsList.length > 0
-        ? seatsList
-            .map(seatId => getSeatDescription(seatId, vehicleType))
-            .join(', ')
-        : 'TBD';
+    const seatCount = seatsList.length > 0 ? seatsList.length : 1;
+    const formattedSeats = `${seatCount} ${seatCount === 1 ? 'Seat' : 'Seats'}`;
 
     return {
       driver: {
@@ -145,8 +141,10 @@ export const useBookingConfirmed = () => {
       pickupTime,
       arrivalInMins: 12, // Still mock or calculate if possible
       seatNumber: formattedSeats,
-      seatPreference: t.windowPreference,
+      seatPreference: t.confirmedStatusLabel,
       departureDate,
+      paidAmount: route.params?.paidAmount,
+      paymentId: route.params?.paymentId,
     };
   }, [rideRaw, bookedSeats, route.params, t]);
 

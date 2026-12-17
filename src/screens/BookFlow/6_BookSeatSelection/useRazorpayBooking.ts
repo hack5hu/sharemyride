@@ -172,6 +172,7 @@ export const useRazorpayBooking = ({
         departureDate,
         paymentId: statusRes.paymentId || paymentResult.razorpay_payment_id,
         bookingId: statusRes.bookingId || resolvedBookingId,
+        paidAmount: totalPrice,
       });
 
       AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_SUCCESS, {

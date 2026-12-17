@@ -46,6 +46,5 @@ export const API_ENDPOINTS = {
     CHECKOUT: (rideId: string | number) => `/payment/checkout/${rideId}`,
     STATUS: (bookingId: string | number) => `/payment/status/${bookingId}`,
     CREATE_ORDER: '/payment/create-order',
-    VERIFY: '/payment/verify',
   },
 } as const;
