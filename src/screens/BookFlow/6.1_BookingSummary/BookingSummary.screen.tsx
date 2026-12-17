@@ -12,6 +12,8 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
     dropoff,
     driver,
     isBooking,
+    isVerifying,
+    verificationMessage,
     handleBack,
     handleConfirmAndPay,
   } = useBookingSummary();
@@ -26,6 +28,8 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
       dropoff={dropoff}
       driver={driver}
       isBooking={isBooking}
+      isVerifying={isVerifying}
+      verificationMessage={verificationMessage}
       onBack={handleBack}
       onConfirmAndPay={handleConfirmAndPay}
     />

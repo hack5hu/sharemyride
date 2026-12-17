@@ -77,6 +77,7 @@ jest.mock('@/serviceManager/PaymentService', () => {
     PaymentService: {
       checkout: jest.fn(),
       openCheckout: jest.fn(),
+      verifyPayment: jest.fn(),
       getPaymentStatus: jest.fn(),
     },
   };
@@ -122,7 +123,7 @@ describe('useRazorpayBooking', () => {
     jest.clearAllMocks();
   });
 
-  it('calls checkout, opens Razorpay, replaces with BookingConfirmed immediately, and checks status', async () => {
+  it('checks payment status before replacing with BookingConfirmed', async () => {
     (PaymentService.checkout as jest.Mock).mockResolvedValueOnce({
       paymentRequired: true,
       booking: {
@@ -143,6 +144,7 @@ describe('useRazorpayBooking', () => {
     });
     (PaymentService.getPaymentStatus as jest.Mock).mockResolvedValueOnce({
       bookingId: 'bk_1',
+      paymentId: 'pay_1',
       bookingStatus: 'CONFIRMED',
       paymentStatus: PaymentStatus.PAID,
       paid: true,
@@ -156,6 +158,7 @@ describe('useRazorpayBooking', () => {
 
     expect(PaymentService.checkout).toHaveBeenCalledTimes(1);
     expect(PaymentService.openCheckout).toHaveBeenCalledTimes(1);
+    expect(PaymentService.getPaymentStatus).toHaveBeenCalledWith('bk_1');
     expect(mockReplace).toHaveBeenCalledWith('BookingConfirmed', {
       rideId: 'ride-42',
       bookedSeats: ['2A', '2C'],
@@ -165,7 +168,6 @@ describe('useRazorpayBooking', () => {
       paymentId: 'pay_1',
       bookingId: 'bk_1',
     });
-    expect(PaymentService.getPaymentStatus).toHaveBeenCalledWith('bk_1');
   });
 
   it('shows INFO notification and skips replace when user cancels', async () => {

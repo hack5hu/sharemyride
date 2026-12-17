@@ -26,7 +26,13 @@ export const useAppNavigation = () => {
     <RouteName extends keyof RootStackParamList>(
       ...args:
         | [name: RouteName, params?: RootStackParamList[RouteName]]
-        | [{ name: RouteName; params?: RootStackParamList[RouteName]; merge?: boolean }]
+        | [
+            {
+              name: RouteName;
+              params?: RootStackParamList[RouteName];
+              merge?: boolean;
+            },
+          ]
     ) => {
       if (!canNavigate()) return;
       if (typeof args[0] === 'string') {

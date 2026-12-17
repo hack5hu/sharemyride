@@ -899,6 +899,7 @@ export const en: Translations = {
     paymentCancelledMessage: 'Your payment was cancelled. No amount was charged.',
     paymentFailedTitle: 'Payment Failed',
     paymentFailedMessage: 'We could not complete your payment. Please try again.',
+    paymentVerifying: 'Verifying your payment...',
     paymentVerificationFailed:
       'Payment received (Ref: {paymentId}), but booking confirmation failed. Please contact support or check My Rides.',
     paymentConfigMissing:

@@ -889,6 +889,7 @@ export const hi: Translations = {
     paymentCancelledMessage: 'आपका पेमेंट कैंसल हो गया। कोई राशि नहीं काटी गई है।',
     paymentFailedTitle: 'पेमेंट असफल',
     paymentFailedMessage: 'पेमेंट पूरा नहीं हो सका। कृपया फिर से कोशिश करें।',
+    paymentVerifying: 'आपका पेमेंट सत्यापित किया जा रहा है...',
     paymentVerificationFailed:
       'पेमेंट प्राप्त हुआ (Ref: {paymentId}), लेकिन बुकिंग कन्फर्म नहीं हो सकी। कृपया सपोर्ट से संपर्क करें या मेरी राइड्स देखें।',
     paymentConfigMissing:

@@ -3,6 +3,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
+import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
 import { VerifiedBadge } from '@/components/atoms/VerifiedBadge';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
@@ -22,10 +23,16 @@ export const BookingSummaryTemplate: React.FC<BookingSummaryTemplateProps> =
       dropoff,
       driver,
       isBooking,
+      isVerifying,
+      verificationMessage,
       onBack,
       onConfirmAndPay,
     }) => {
       const theme = useTheme();
+
+      if (isVerifying) {
+        return <Loader message={verificationMessage} />;
+      }
 
       return (
         <S.Root>

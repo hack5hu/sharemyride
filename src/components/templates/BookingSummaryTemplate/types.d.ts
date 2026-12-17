@@ -22,6 +22,8 @@ export interface BookingSummaryTemplateProps {
   dropoff: BookingSummaryStop;
   driver: BookingSummaryDriver;
   isBooking: boolean;
+  isVerifying: boolean;
+  verificationMessage: string;
   onBack: () => void;
   onConfirmAndPay: () => void;
 }

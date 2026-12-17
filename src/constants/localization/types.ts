@@ -584,6 +584,7 @@ export interface NotificationTranslations {
   paymentCancelledMessage: string;
   paymentFailedTitle: string;
   paymentFailedMessage: string;
+  paymentVerifying: string;
   paymentVerificationFailed: string;
   paymentConfigMissing: string;
   invalidPaymentAmount: string;

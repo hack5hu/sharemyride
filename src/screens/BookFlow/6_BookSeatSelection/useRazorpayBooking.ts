@@ -14,13 +14,17 @@ import {
 } from '@/serviceManager/AnalyticsService';
 import {
   PaymentService,
+  type PaymentStatusResponse,
   buildCheckoutOptions,
   resolveRazorpayKey,
   sanitizeContact,
   toPaise,
 } from '@/serviceManager/PaymentService';
 import { useAuthStore } from '@/store/useAuthStore';
-import { handleBookingPaymentError } from './bookingPaymentError';
+import {
+  handleBookingPaymentError,
+  PaymentVerificationError,
+} from './bookingPaymentError';
 
 interface UseRazorpayBookingParams {
   rideId: string;
@@ -139,19 +143,40 @@ export const useRazorpayBooking = ({
       const paymentResult = await PaymentService.openCheckout(options);
 
       const resolvedBookingId = booking?.bookingId ?? order.bookingId;
+      setPaymentStatus(PaymentStatus.VERIFYING);
+
+      let statusRes: PaymentStatusResponse;
+      try {
+        if (!resolvedBookingId) {
+          throw new Error('Missing booking ID for payment status check');
+        }
+
+        statusRes = await PaymentService.getPaymentStatus(resolvedBookingId);
+        if (!statusRes.paid || statusRes.paymentStatus !== PaymentStatus.PAID) {
+          throw new Error(
+            statusRes.message || 'Payment verification pending or failed',
+          );
+        }
+      } catch (verificationError) {
+        throw new PaymentVerificationError(
+          paymentResult.razorpay_payment_id,
+          verificationError,
+        );
+      }
+
       replace('BookingConfirmed', {
         rideId,
         bookedSeats: allocatedSeats,
         pickupTime: departureTime,
         vehicleType,
         departureDate,
-        paymentId: paymentResult.razorpay_payment_id,
-        bookingId: resolvedBookingId,
+        paymentId: statusRes.paymentId || paymentResult.razorpay_payment_id,
+        bookingId: statusRes.bookingId || resolvedBookingId,
       });
 
       AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_SUCCESS, {
         ride_id: rideId,
-        payment_id: paymentResult.razorpay_payment_id,
+        payment_id: statusRes.paymentId || paymentResult.razorpay_payment_id,
         total_price: totalPrice,
       });
       AnalyticsService.logEvent(AnalyticsEvent.RIDE_BOOKED, {
@@ -159,25 +184,6 @@ export const useRazorpayBooking = ({
         seat_count: selectedSeats.size,
         total_price: totalPrice,
       });
-
-      if (resolvedBookingId) {
-        PaymentService.getPaymentStatus(resolvedBookingId)
-          .then(statusRes => {
-            if (!statusRes.paid || statusRes.paymentStatus !== PaymentStatus.PAID) {
-              showNotification(
-                NotificationType.ERROR,
-                t('notification.paymentFailedTitle'),
-                statusRes.message ||
-                  t('notification.paymentVerificationFailed', {
-                    paymentId: paymentResult.razorpay_payment_id,
-                  }),
-              );
-            }
-          })
-          .catch(() => {
-            // Background status check; payment already captured by Razorpay
-          });
-      }
     } catch (error) {
       handleBookingPaymentError(error, rideId, t, setPaymentStatus);
     } finally {
@@ -205,6 +211,7 @@ export const useRazorpayBooking = ({
   return {
     paymentStatus,
     isBooking,
+    isVerifying: paymentStatus === PaymentStatus.VERIFYING,
     handleConfirm,
   };
 };
