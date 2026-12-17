@@ -13,7 +13,7 @@ const plugins = [
     'module:react-native-dotenv',
     {
       moduleName: '@env',
-      path: '.env.local',
+      path: '.env',
       blacklist: null,
       whitelist: null,
       safe: false,
@@ -27,7 +27,11 @@ if (process.env.BABEL_ENV === 'production' || process.env.NODE_ENV === 'producti
   plugins.unshift('transform-remove-console');
 }
 
-module.exports = {
-  presets: ['module:@react-native/babel-preset'],
-  plugins,
+module.exports = api => {
+  api.cache(false);
+
+  return {
+    presets: ['module:@react-native/babel-preset'],
+    plugins,
+  };
 };

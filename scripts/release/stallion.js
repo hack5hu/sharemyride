@@ -1,4 +1,7 @@
-const { ask, run } = require('./utils');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { ask, isDryRun, run } = require('./utils');
 
 /**
  * ============================================================================
@@ -11,6 +14,21 @@ const { ask, run } = require('./utils');
 
 // Stallion destination path on Stallion Cloud
 const STALLION_UPLOAD_PATH = 'zyncride/zyncride/zyncride';
+
+/**
+ * Clears Metro transform & file-map caches so changes to `.env`, `babel.config.js`,
+ * or constants are always picked up by `stallion publish-bundle`.
+ */
+const clearMetroCache = () => {
+  if (isDryRun) return;
+  const tmpDir = os.tmpdir();
+  for (const entry of fs.readdirSync(tmpDir)) {
+    if (entry === 'metro-cache' || entry.startsWith('metro-file-map-')) {
+      fs.rmSync(path.join(tmpDir, entry), { recursive: true, force: true });
+    }
+  }
+  console.log('\n🧹 Cleared Metro cache for a fresh OTA bundle.');
+};
 
 /**
  * Prompts for platform & release notes, then publishes the OTA bundle via Stallion CLI.
@@ -31,6 +49,8 @@ const handleStallionOtaRelease = async () => {
 
   // Escape quotes in release notes to prevent shell parsing errors
   const escapedNotes = notes.replace(/"/g, '\\"');
+
+  clearMetroCache();
 
   // Publish bundle for each selected platform
   for (const p of selectedPlatform) {

@@ -1,4 +1,4 @@
-export const BASE_URL = 'https://api.zyncride.com';
+export const BASE_URL = 'https://user-service-1-s6u0.onrender.com';
 
 export const API_ENDPOINTS = {
   AUTH: {
