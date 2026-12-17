@@ -86,6 +86,9 @@ export const DayText = styled.Text<{
   font-family: 'Plus Jakarta Sans';
   font-weight: ${({ isSelected }) => (isSelected ? '700' : '500')};
   font-size: ${responsiveFont(14)}px;
+  line-height: ${responsiveFont(20)}px;
+  text-align: center;
+  include-font-padding: false;
   color: ${({ theme, isSelected, isDisabled }) => {
     if (isSelected) return theme.colors.on_primary;
     if (isDisabled) return theme.colors.outline_variant;

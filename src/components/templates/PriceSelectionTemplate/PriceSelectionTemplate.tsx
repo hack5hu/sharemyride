@@ -93,8 +93,8 @@ export const PriceSelectionTemplate: React.FC<PriceSelectionTemplateProps> = ({
           step={step}
         />
 
-        {/* Front seat premium */}
-        {showPremium && (
+        {/* Front seat premium (disabled for now) */}
+        {false && showPremium && (
           <FrontSeatPremium
             checked={premiumEnabled}
             onToggle={onTogglePremium}

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Button } from '@/components/atoms/Button';
+import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { MonthCalendar } from '@/components/organisms/MonthCalendar';
 import { useLocale } from '@/constants/localization';
@@ -92,7 +93,7 @@ export const DateSelectionTemplate: React.FC<DateSelectionTemplateProps> = ({
       </S.ScrollContent>
 
       {onContinue && (
-        <S.FloatingFooter>
+        <FixedFooter>
           <Button
             variant="primary"
             disabled={datesArray.length === 0}
@@ -100,7 +101,7 @@ export const DateSelectionTemplate: React.FC<DateSelectionTemplateProps> = ({
           >
             {buttonLabel}
           </Button>
-        </S.FloatingFooter>
+        </FixedFooter>
       )}
     </ScreenShell>
   );

@@ -56,6 +56,7 @@ export const CompanyRow = styled.View`
   flex-direction: row;
   align-items: center;
   gap: ${scale(6)}px;
+  padding-right: ${scale(24)}px;
 `;
 
 export const ColorDot = styled.View<{ color: string }>`
@@ -71,6 +72,8 @@ export const CompanyText = styled(Typography).attrs<{ isSelected?: boolean }>(
     size: 'xs',
     weight: 'bold',
     color: isSelected ? 'on_primary' : 'primary',
+    numberOfLines: 1,
+    ellipsizeMode: 'tail',
   }),
 )<{ isSelected?: boolean }>`
   text-transform: uppercase;

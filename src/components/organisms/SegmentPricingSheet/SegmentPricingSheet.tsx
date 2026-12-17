@@ -5,6 +5,7 @@ import {
   type SegmentPrice,
 } from '@/components/molecules/SegmentPricingCard';
 import { scale, verticalScale } from '@/styles';
+import { useBottomSafeArea } from '@/hooks/useBottomSafeArea';
 import { allocateFrontSeatPrices } from '@/utils/journeyPricing';
 import {
   Wrapper,
@@ -53,6 +54,7 @@ export const SegmentPricingSheet: React.FC<SegmentPricingSheetProps> = ({
   onSave,
   t,
 }) => {
+  const bottomPadding = useBottomSafeArea(verticalScale(16), verticalScale(16));
   const [localPrices, setLocalPrices] = useState<Record<string, number>>({});
   const frontPrices = useMemo(() => allocateFrontSeatPrices(
     localPrices, premiumEnabled ? premiumPercentage : 0,
@@ -128,7 +130,7 @@ export const SegmentPricingSheet: React.FC<SegmentPricingSheetProps> = ({
             </CardList>
           </ListWrapper>
 
-          <ButtonRow>
+          <ButtonRow style={{ paddingBottom: bottomPadding }}>
             <CancelWrapper>
               <Button variant="outline" onPress={onClose}>
                 {t.cancelButton}
