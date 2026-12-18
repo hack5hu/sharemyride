@@ -11,19 +11,32 @@ const isDryRun =
   process.argv[2] === 'dry-run';
 
 /**
- * Global readline interface for interactive command-line prompts.
+ * Legacy handle kept so callers calling `rl.close()` stay safe.
  */
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
+const rl = {
+  close: () => {},
+};
 
 /**
- * Prompts the user with a question and resolves with their answer.
+ * Prompts the user with a question using a fresh readline interface.
+ * Avoids closed/corrupted stdin state after interactive tools like release-it run.
  * @param {string} question - The prompt question to display.
  * @returns {Promise<string>} User input string.
  */
-const ask = question => new Promise(resolve => rl.question(question, resolve));
+const ask = question =>
+  new Promise(resolve => {
+    if (process.stdin.isPaused()) {
+      process.stdin.resume();
+    }
+    const promptRl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+    });
+    promptRl.question(question, answer => {
+      promptRl.close();
+      resolve(answer);
+    });
+  });
 
 /**
  * Cross-platform detection so scripts run smoothly on both macOS and Windows.
