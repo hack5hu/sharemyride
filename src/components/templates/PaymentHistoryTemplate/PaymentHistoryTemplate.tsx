@@ -1,5 +1,5 @@
 import { FlashList } from '@shopify/flash-list';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { Loader } from '@/components/atoms/Loader';
@@ -16,12 +16,65 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
     ({
       t,
       items,
+      summary,
       isLoading,
+      isRefreshing,
+      isFetchingMore,
       onBack,
+      onRefresh,
+      onLoadMore,
       onDownloadInvoice,
       onRaiseDispute,
     }) => {
       const theme = useTheme();
+
+      const headerElement = useMemo(() => {
+        if (!summary) return null;
+
+        return (
+          <S.SummaryStrip>
+            <S.SummaryTile>
+              <Typography
+                variant="label"
+                size="xs"
+                color={theme.colors.on_surface_variant}
+              >
+                Total Paid
+              </Typography>
+              <Typography variant="title" size="md" weight="bold">
+                ₹{summary.totalPaid.toFixed(0)}
+              </Typography>
+            </S.SummaryTile>
+            <S.SummaryTile>
+              <Typography
+                variant="label"
+                size="xs"
+                color={theme.colors.on_surface_variant}
+              >
+                Total Refunded
+              </Typography>
+              <Typography
+                variant="title"
+                size="md"
+                weight="bold"
+                color={theme.colors.primary}
+              >
+                ₹{summary.totalRefunded.toFixed(0)}
+              </Typography>
+            </S.SummaryTile>
+          </S.SummaryStrip>
+        );
+      }, [summary, theme.colors.on_surface_variant, theme.colors.primary]);
+
+      const footerElement = useMemo(
+        () =>
+          isFetchingMore ? (
+            <S.FooterLoader>
+              <Loader size="small" />
+            </S.FooterLoader>
+          ) : null,
+        [isFetchingMore],
+      );
 
       const renderItem = useCallback(
         ({ item }: { item: PaymentHistoryItem }) => (
@@ -53,7 +106,7 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                   weight="bold"
                   color={theme.colors.on_primary_fixed_variant}
                 >
-                  {item.status}
+                  {item.statusLabel || item.status}
                 </Typography>
               </S.StatusBadge>
             </S.TopRow>
@@ -89,20 +142,6 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                   </Typography>
                 </S.MetaRow>
               ) : null}
-              {item.driverName ? (
-                <S.MetaRow>
-                  <Typography
-                    variant="label"
-                    size="xs"
-                    color={theme.colors.on_surface_variant}
-                  >
-                    {t.hostLabel}
-                  </Typography>
-                  <Typography variant="label" size="xs" weight="semibold">
-                    {item.driverName}
-                  </Typography>
-                </S.MetaRow>
-              ) : null}
               {item.seatCount ? (
                 <S.MetaRow>
                   <Typography
@@ -117,7 +156,38 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                   </Typography>
                 </S.MetaRow>
               ) : null}
+              {item.refundAmount !== undefined && item.refundAmount > 0 ? (
+                <S.MetaRow>
+                  <Typography
+                    variant="label"
+                    size="xs"
+                    color={theme.colors.on_surface_variant}
+                  >
+                    Refunded
+                  </Typography>
+                  <Typography
+                    variant="label"
+                    size="xs"
+                    weight="bold"
+                    color={theme.colors.primary}
+                  >
+                    ₹{item.refundAmount.toFixed(0)}
+                  </Typography>
+                </S.MetaRow>
+              ) : null}
             </S.MetaGrid>
+
+            {item.message ? (
+              <S.RefundNote>
+                <Typography
+                  variant="body"
+                  size="xs"
+                  color={theme.colors.on_secondary_fixed}
+                >
+                  {item.message}
+                </Typography>
+              </S.RefundNote>
+            ) : null}
 
             <S.ActionsRow>
               <S.ActionPrimary>
@@ -161,6 +231,12 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                   data={items}
                   renderItem={renderItem}
                   keyExtractor={item => item.id}
+                  ListHeaderComponent={headerElement}
+                  ListFooterComponent={footerElement}
+                  onEndReached={onLoadMore}
+                  onEndReachedThreshold={0.4}
+                  refreshing={isRefreshing}
+                  onRefresh={onRefresh}
                   contentContainerStyle={{
                     paddingTop: verticalScale(12),
                     paddingBottom: verticalScale(32),

@@ -63,21 +63,68 @@ export interface CreateOrderResponse {
   bookingId?: string | number;
 }
 
+export interface PaymentHistoryApiItem {
+  paymentId: string;
+  orderId?: string;
+  bookingId: string;
+  rideId: string | number;
+  amount: number; // in paise
+  currency?: string;
+  paidAt?: string;
+  status: string;
+  statusLabel?: string;
+  netAmount?: number; // in paise
+  refundAmount?: number; // in paise
+  cancellationFee?: number; // in paise
+  cancellationFeePercent?: number;
+  refundStatus?: string;
+  razorpayRefundId?: string;
+  refundedAt?: string;
+  bookingStatus?: string;
+  confirmed?: boolean;
+  seatCount?: number;
+  sourceStopName?: string;
+  destinationStopName?: string;
+  rideStartTime?: string;
+  message?: string;
+}
+
+export interface PaymentHistoryResponse {
+  status: string;
+  message?: string;
+  payments: PaymentHistoryApiItem[];
+  currentPage: number;
+  totalPages: number;
+  totalElements: number;
+  totalPaid?: number; // in paise
+  totalRefunded?: number; // in paise
+}
+
 export interface PaymentHistoryItem {
   id: string;
   bookingId: string;
   rideId: string;
   paymentId?: string;
   orderId?: string;
-  amount: number;
+  amount: number; // in rupees
   currency?: string;
   status: string;
+  statusLabel?: string;
+  bookingStatus?: string;
   paymentMethod?: string;
   paidAt?: string;
   routeLabel: string;
   departureLabel?: string;
   driverName?: string;
   seatCount?: number;
+  netAmount?: number; // in rupees
+  refundAmount?: number; // in rupees
+  cancellationFee?: number; // in rupees
+  cancellationFeePercent?: number;
+  refundStatus?: string;
+  razorpayRefundId?: string;
+  refundedAt?: string;
+  message?: string;
 }
 
 export interface PaymentStatusResponse {
@@ -226,9 +273,12 @@ export const PaymentService = {
     return response.data;
   },
 
-  getPaymentHistory: async (): Promise<PaymentHistoryItem[]> => {
-    const response = await axiosClient.get<PaymentHistoryItem[]>(
-      API_ENDPOINTS.PAYMENT.HISTORY,
+  getPaymentHistory: async (
+    page: number = 0,
+    size: number = 15,
+  ): Promise<PaymentHistoryResponse> => {
+    const response = await axiosClient.get<PaymentHistoryResponse>(
+      `${API_ENDPOINTS.PAYMENT.HISTORY}?page=${page}&size=${size}`,
     );
 
     return response.data;

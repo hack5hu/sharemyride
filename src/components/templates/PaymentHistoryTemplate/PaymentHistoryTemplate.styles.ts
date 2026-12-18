@@ -10,6 +10,37 @@ export const ListContainer = styled.View`
   flex: 1;
 `;
 
+export const SummaryStrip = styled.View`
+  flex-direction: row;
+  gap: ${scale(10)}px;
+  margin-horizontal: ${scale(16)}px;
+  margin-bottom: ${verticalScale(12)}px;
+`;
+
+export const SummaryTile = styled.View`
+  flex: 1;
+  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
+  border-radius: ${moderateScale(14)}px;
+  padding: ${moderateScale(14)}px;
+  gap: ${verticalScale(4)}px;
+  elevation: 1;
+  shadow-color: ${({ theme }) => theme.colors.shadow};
+  shadow-offset: 0px 1px;
+  shadow-opacity: 0.04;
+  shadow-radius: 6px;
+`;
+
+export const RefundNote = styled.View`
+  background-color: ${({ theme }) => theme.colors.secondary_fixed};
+  border-radius: ${moderateScale(10)}px;
+  padding: ${moderateScale(10)}px ${scale(12)}px;
+`;
+
+export const FooterLoader = styled.View`
+  padding-vertical: ${verticalScale(16)}px;
+  align-items: center;
+`;
+
 export const Card = styled.View`
   background-color: ${({ theme }) => theme.colors.surface_container_lowest};
   border-radius: ${moderateScale(16)}px;

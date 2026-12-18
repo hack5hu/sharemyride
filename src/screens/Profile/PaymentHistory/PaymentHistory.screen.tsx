@@ -6,8 +6,13 @@ export const PaymentHistoryScreen: React.FC = React.memo(() => {
   const {
     t,
     items,
+    summary,
     isLoading,
+    isRefreshing,
+    isFetchingMore,
     handleBack,
+    handleRefresh,
+    handleLoadMore,
     handleDownloadInvoice,
     handleRaiseDispute,
   } = usePaymentHistory();
@@ -16,8 +21,13 @@ export const PaymentHistoryScreen: React.FC = React.memo(() => {
     <PaymentHistoryTemplate
       t={t}
       items={items}
+      summary={summary}
       isLoading={isLoading}
+      isRefreshing={isRefreshing}
+      isFetchingMore={isFetchingMore}
       onBack={handleBack}
+      onRefresh={handleRefresh}
+      onLoadMore={handleLoadMore}
       onDownloadInvoice={handleDownloadInvoice}
       onRaiseDispute={handleRaiseDispute}
     />
