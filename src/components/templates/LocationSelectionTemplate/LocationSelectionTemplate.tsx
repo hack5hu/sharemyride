@@ -4,7 +4,9 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { LocationInputsBento } from '@/components/organisms/LocationInputsBento';
+import { FeatureToggle } from '@/config/featureToggles';
 import { RideType } from '@/constants/enums';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { useLocale } from '@/constants/localization';
 import { moderateScale } from '@/styles';
 import { getShortLocationName, formatDisplayAddress } from '@/utils/address';
@@ -51,6 +53,7 @@ export const LocationSelectionTemplate: React.FC<
     navBar,
   }) => {
     const theme = useTheme();
+  const showLocalRides = useFeatureToggle(FeatureToggle.LOCAL_RIDES);
     const { locationSelection, common } = useLocale();
 
     return (
@@ -122,7 +125,8 @@ export const LocationSelectionTemplate: React.FC<
                       'MMM dd',
                     )} • ${ride.departureTime}`
                   : '';
-                const isLocal = ride.rideType === RideType.LOCAL;
+                const isLocal =
+                  showLocalRides && ride.rideType === RideType.LOCAL;
 
                 return (
                   <RecentRideCard

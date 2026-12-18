@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { type RouteOption } from '@/components/organisms/RouteCard';
+import { FeatureToggle, isFeatureEnabled } from '@/config';
 import { NotificationType, RideType } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -134,8 +135,11 @@ export const useRouteSelection = () => {
     const selectedRoute = routesData.find(r => r.uiData.id === selectedRouteId);
     if (isLoading || !selectedRoute?.polylineString) return;
     const distanceMeters = selectedRoute.distanceMeters ?? 0;
+    const localRidesEnabled = isFeatureEnabled(FeatureToggle.LOCAL_RIDES);
     const detectedType =
-      distanceMeters <= 50000 ? RideType.LOCAL : RideType.INTERCITY;
+      localRidesEnabled && distanceMeters <= 50000
+        ? RideType.LOCAL
+        : RideType.INTERCITY;
     setRideType(detectedType);
     if (!isPublishDistanceValid(distanceMeters, detectedType)) {
       showNotification(

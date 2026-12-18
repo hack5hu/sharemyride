@@ -11,6 +11,7 @@ import { LightTheme, DarkTheme } from '@/theme';
 import { RootNavigator } from '@/navigation';
 import { useAuthStore } from '@/store';
 import { useDeviceIdStore } from '@/store/useDeviceIdStore';
+import { useFeatureToggleStore } from '@/store/useFeatureToggleStore';
 import { useSettingsStore } from '@/store/settings';
 import { NetworkLoggerModal } from '@/components/organisms/NetworkLoggerModal';
 import { GlobalNotification } from '@/components/organisms/GlobalNotification';
@@ -28,6 +29,9 @@ const App = () => {
   const routeNameRef = React.useRef<string | undefined>(undefined);
   const initialize = useAuthStore(state => state.initialize);
   const initialiseDeviceId = useDeviceIdStore(state => state.initialise);
+  const fetchFeatureToggles = useFeatureToggleStore(
+    state => state.fetchToggles,
+  );
   const themeMode = useSettingsStore(state => state.themeMode);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
   const user = useAuthStore(state => state.user);
@@ -45,6 +49,7 @@ const App = () => {
     const initApp = async () => {
       await initialize();
       initialiseDeviceId();
+      fetchFeatureToggles(true);
       NotificationService.initialize();
       if (NativeSplash?.hide) {
         NativeSplash.hide(true);
@@ -60,8 +65,11 @@ const App = () => {
     ChatService.syncConversations(user.userId).catch(() => undefined);
 
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
-      if (nextAppState === 'active' && user?.userId) {
-        ChatService.syncConversations(user.userId).catch(() => undefined);
+      if (nextAppState === 'active') {
+        fetchFeatureToggles();
+        if (user?.userId) {
+          ChatService.syncConversations(user.userId).catch(() => undefined);
+        }
       }
     };
 
@@ -69,7 +77,7 @@ const App = () => {
     return () => {
       subscription.remove();
     };
-  }, [isAuthenticated, user?.userId]);
+  }, [fetchFeatureToggles, isAuthenticated, user?.userId]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

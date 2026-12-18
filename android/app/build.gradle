@@ -93,8 +93,8 @@ android {
         applicationId "com.yet.zyncride"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 16
-        versionName "1.5.0"
+        versionCode 17
+        versionName "1.6.0-uat.0"
         ndk {
             abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
         }

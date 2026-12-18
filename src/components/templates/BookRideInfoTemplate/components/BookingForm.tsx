@@ -3,6 +3,9 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { ActivityIndicator, Animated } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
+import { FeatureToggle } from '@/config/featureToggles';
+import { RideType } from '@/constants/enums';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { moderateScale } from '@/styles';
 import { formatDisplayAddress } from '@/utils/address';
 import { type BookingFormProps } from '../types.d';
@@ -31,7 +34,14 @@ export const BookingForm: React.FC<BookingFormProps> = ({
   onSetRideType,
 }) => {
   const theme = useTheme();
+  const showLocalRides = useFeatureToggle(FeatureToggle.LOCAL_RIDES);
   const spinValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!showLocalRides && rideType !== RideType.INTERCITY) {
+      onSetRideType(RideType.INTERCITY);
+    }
+  }, [onSetRideType, rideType, showLocalRides]);
 
   useEffect(() => {
     Animated.timing(spinValue, {
@@ -65,13 +75,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({
 
   return (
     <S.BookingCard>
-      {/* Intercity vs Intracity Selector */}
-      <RideTypeTabs
-        selected={rideType}
-        onSelect={onSetRideType}
-        disabled={isSearching}
-        t={t}
-      />
+      {/* Intercity vs Intracity Selector (controlled by LOCAL_RIDES toggle) */}
+      {showLocalRides && (
+        <RideTypeTabs
+          selected={rideType}
+          onSelect={onSetRideType}
+          disabled={isSearching}
+          t={t}
+        />
+      )}
 
       <S.FormBody>
         {/* From (Pickup) */}

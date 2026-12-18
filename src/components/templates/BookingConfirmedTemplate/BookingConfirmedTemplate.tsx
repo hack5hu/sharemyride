@@ -6,6 +6,8 @@ import { Button } from '@/components/atoms/Button';
 import { Typography } from '@/components/atoms/Typography';
 import { VerifiedBadge } from '@/components/atoms/VerifiedBadge';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { moderateScale } from '@/styles';
 import * as S from './BookingConfirmedTemplate.styles';
 import { BookingDetailCard } from './components/BookingDetailCard';
@@ -15,6 +17,8 @@ export const BookingConfirmedTemplate: React.FC<
   BookingConfirmedTemplateProps
 > = ({ t, rideData, handleGoToMyRides, handleShareDetails }) => {
   const theme = useTheme();
+  const showPayment = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
+  const showShareDetails = useFeatureToggle(FeatureToggle.SHARE_RIDE_DETAILS);
 
   return (
     <ScreenShell>
@@ -113,7 +117,7 @@ export const BookingConfirmedTemplate: React.FC<
           </S.Row>
 
           {/* Payment Confirmation */}
-          {rideData.paidAmount !== undefined ? (
+          {showPayment && rideData.paidAmount !== undefined ? (
             <S.SafetyBadge>
               <S.SafetyIconBox>
                 <MaterialIcons
@@ -186,7 +190,7 @@ export const BookingConfirmedTemplate: React.FC<
             {t.primaryCTA}
           </Button>
 
-          {false && (
+          {showShareDetails && (
             <Button
               onPress={handleShareDetails}
               variant="secondary"

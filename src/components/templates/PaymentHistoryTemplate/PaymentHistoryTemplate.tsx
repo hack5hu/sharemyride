@@ -6,6 +6,8 @@ import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
 import { EmptyState } from '@/components/molecules/EmptyState';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { type PaymentHistoryItem } from '@/serviceManager/PaymentService';
 import { verticalScale } from '@/styles';
 import * as S from './PaymentHistoryTemplate.styles';
@@ -27,6 +29,11 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
       onRaiseDispute,
     }) => {
       const theme = useTheme();
+      const isPaymentEnabled = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
+      const isInvoiceEnabled = useFeatureToggle(FeatureToggle.INVOICE_DOWNLOAD);
+      const isDisputeEnabled = useFeatureToggle(FeatureToggle.PAYMENT_DISPUTE);
+      const showInvoice = isPaymentEnabled && isInvoiceEnabled;
+      const showDispute = isPaymentEnabled && isDisputeEnabled;
 
       const headerElement = useMemo(() => {
         if (!summary) return null;
@@ -189,29 +196,35 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
               </S.RefundNote>
             ) : null}
 
-            <S.ActionsRow>
-              <S.ActionPrimary>
-                <Button
-                  variant="outline"
-                  icon="receipt-long"
-                  iconPosition="left"
-                  onPress={() => onDownloadInvoice(item)}
-                >
-                  {t.downloadInvoice}
-                </Button>
-              </S.ActionPrimary>
-              <S.ActionSecondary>
-                <Button
-                  variant="secondary"
-                  onPress={() => onRaiseDispute(item)}
-                >
-                  {t.raiseDispute}
-                </Button>
-              </S.ActionSecondary>
-            </S.ActionsRow>
+            {(showInvoice || showDispute) && (
+              <S.ActionsRow>
+                {showInvoice && (
+                  <S.ActionPrimary>
+                    <Button
+                      variant="outline"
+                      icon="receipt-long"
+                      iconPosition="left"
+                      onPress={() => onDownloadInvoice(item)}
+                    >
+                      {t.downloadInvoice}
+                    </Button>
+                  </S.ActionPrimary>
+                )}
+                {showDispute && (
+                  <S.ActionSecondary>
+                    <Button
+                      variant="secondary"
+                      onPress={() => onRaiseDispute(item)}
+                    >
+                      {t.raiseDispute}
+                    </Button>
+                  </S.ActionSecondary>
+                )}
+              </S.ActionsRow>
+            )}
           </S.Card>
         ),
-        [onDownloadInvoice, onRaiseDispute, t, theme],
+        [onDownloadInvoice, onRaiseDispute, showDispute, showInvoice, t, theme],
       );
 
       return (

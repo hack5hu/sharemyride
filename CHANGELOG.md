@@ -1,5 +1,35 @@
 # Changelog
 
+# [1.6.0-uat.0](https://github.com/hack5hu/shareMyRide/compare/v1.5.0...v1.6.0-uat.0) (2026-12-18)
+
+### Bug Fixes
+
+* fixing stallion popup for dev ([669f006](https://github.com/hack5hu/shareMyRide/commit/669f006dad3c527da8d8dff7abf982a9f1870cf3))
+* improve UI layout and styling across components and templates ([b05861a](https://github.com/hack5hu/shareMyRide/commit/b05861aed39266e721af7e0a304adbe6a916bd96))
+* resolve missing simulator slices in prebuilt RN 0.84.1 dependencies ([fbf5448](https://github.com/hack5hu/shareMyRide/commit/fbf5448824c22216ce3be268dd87eab1711dae60))
+
+### Features
+
+* add map load tracking and synchronize carousel scrolling with selected rides in local ride results ([4f7a516](https://github.com/hack5hu/shareMyRide/commit/4f7a5164f83750d0d2d6bf2ce3426ea47e3cdddd))
+* add payment details and success UI to booking confirmation screen ([6b50dad](https://github.com/hack5hu/shareMyRide/commit/6b50dadf562e12af39d1db0ff5598dbc85cd5c13))
+* add payment history screen and invoice download functionality ([86f7660](https://github.com/hack5hu/shareMyRide/commit/86f7660186dc5942bcea95723cec16eed8346604))
+* add payment verification loading state and update navigation flow for bookings ([2b25ec6](https://github.com/hack5hu/shareMyRide/commit/2b25ec6b435d68cbd1578e86df05359ed26703c2))
+* add payment verification loading state and validation during booking flow ([76f5c2b](https://github.com/hack5hu/shareMyRide/commit/76f5c2b9eb68c516e23e94331dcaf1cefa8ee61b))
+* add ride booking cancellation flow with refund policy and receipt support ([0016709](https://github.com/hack5hu/shareMyRide/commit/001670967648c477a8b4d1c587f195dc06038cc5))
+* add ride types, advanced pricing models, and draft restoration to ride publishing flow ([5f35a4b](https://github.com/hack5hu/shareMyRide/commit/5f35a4b0c92d508a6d1374aaf5b8d6c617436a85))
+* configure Android release signing with keystore and properties files ([18688d8](https://github.com/hack5hu/shareMyRide/commit/18688d84f19c29180bac7bb88665c6c2635b92c6))
+* enable network logger modal and clear admin debugger state on logout in production ([b97e42d](https://github.com/hack5hu/shareMyRide/commit/b97e42d7bc8e1568d90a0ec9e55ff035cfbb68df))
+* enforce forced updates and check for updates when app becomes active ([42ba785](https://github.com/hack5hu/shareMyRide/commit/42ba785bb0aafa664d6139c52bef4ffc5d0ebab9))
+* enhance payment history with pagination, summaries, and invoice assets ([e6d34d5](https://github.com/hack5hu/shareMyRide/commit/e6d34d579f346adc980ab5dbfcac3f6517a7259d))
+* implement automated iOS headless archiving and add dry-run mode for release scripts ([50cd248](https://github.com/hack5hu/shareMyRide/commit/50cd248b50a3a8250749e71a4810cf383c0e61ff))
+* implement local ride results template, carousel, cards, and map layers ([05adc78](https://github.com/hack5hu/shareMyRide/commit/05adc78b828abfaf25519df53e4ad65ee40f665d))
+* integrate Razorpay payment gateway for ride bookings ([82f6da5](https://github.com/hack5hu/shareMyRide/commit/82f6da5d678fa91982906791bc912d9d6521e42a))
+* integrate Razorpay, update API base URL, and add Metro cache clearing for OTA releases ([f9ff890](https://github.com/hack5hu/shareMyRide/commit/f9ff89007aeb4403d873780c602da0ec416387bb))
+* introduce RideType enum and RideTypeTabs component with localization support ([8a511d5](https://github.com/hack5hu/shareMyRide/commit/8a511d5a60923543e2aafd6e9c6e903ffee60e9a))
+* Refactor RideFiltersModal to improve structure and functionality ([5d657db](https://github.com/hack5hu/shareMyRide/commit/5d657dbaa59c06870c87f33225d3955f3ce2b669))
+* replace payment verification payload with payment status check in booking flow ([0ac3f2b](https://github.com/hack5hu/shareMyRide/commit/0ac3f2b238e2262387ffad958981391c44bd12b8))
+* support multi-date selection for rides and vehicle number plate entry ([2337962](https://github.com/hack5hu/shareMyRide/commit/2337962a888ceee7da2aaad910f316b8a126e88c))
+
 # [1.5.0](https://github.com/hack5hu/sharemyride/compare/v1.5.0-uat.0...v1.5.0) (2026-09-02)
 
 ### Features

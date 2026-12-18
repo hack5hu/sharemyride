@@ -3,6 +3,8 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { FrontSeatPremium } from '@/components/molecules/FrontSeatPremium';
 import { PriceCounter } from '@/components/molecules/PriceCounter';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
@@ -70,6 +72,9 @@ export const PriceSelectionTemplate: React.FC<PriceSelectionTemplateProps> = ({
   isLoading = false,
 }) => {
   const theme = useTheme();
+  const isFrontSeatPremiumEnabled = useFeatureToggle(
+    FeatureToggle.FRONT_SEAT_PREMIUM,
+  );
   const { priceSelection: t } = useLocale();
 
   return (
@@ -93,8 +98,8 @@ export const PriceSelectionTemplate: React.FC<PriceSelectionTemplateProps> = ({
           step={step}
         />
 
-        {/* Front seat premium (disabled for now) */}
-        {false && showPremium && (
+        {/* Front seat premium (controlled by FRONT_SEAT_PREMIUM toggle) */}
+        {isFrontSeatPremiumEnabled && showPremium && (
           <FrontSeatPremium
             checked={premiumEnabled}
             onToggle={onTogglePremium}

@@ -1,6 +1,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { Alert, Clipboard, Linking, Platform } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
+import { isFeatureEnabled, FeatureToggle } from '@/config';
 import { NotificationType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
@@ -100,7 +101,10 @@ export const useRideInformation = (
   }, [goBack]);
 
   const handleBook = useCallback(() => {
-    const seatsList = ((ride as { seats?: Array<{ seatId: number; available: boolean; price: number }> })?.seats || []);
+    const seatsList =
+      (ride as {
+        seats?: Array<{ seatId: number; available: boolean; price: number }>;
+      })?.seats || [];
     const availableSeats = seatsList.filter(s => s.available);
     const pickedSeats = availableSeats.slice(0, requestedSeatCount);
     const selectedSeatIds = pickedSeats.map(s => s.seatId);
@@ -108,6 +112,24 @@ export const useRideInformation = (
       pickedSeats.length > 0
         ? pickedSeats.reduce((sum, s) => sum + (s.price || 0), 0)
         : Number((ride as { price?: number })?.price || 0) * requestedSeatCount;
+
+    if (
+      isFeatureEnabled(FeatureToggle.SEAT_SELECTION) ||
+      !isFeatureEnabled(FeatureToggle.PAYMENT_GATEWAY)
+    ) {
+      navigate('BookSeatSelection', {
+        rideId,
+        sourceStopId,
+        destinationStopId,
+        seats: seatsList,
+        passengers: (ride as { passengers?: unknown[] })?.passengers,
+        vehicleType: (ride as { vehicle?: { type?: string } })?.vehicle?.type,
+        departureDate: (ride as { departureDate?: string })?.departureDate,
+        departureTime: (ride as { departureTime?: string })?.departureTime,
+      });
+
+      return;
+    }
 
     const timeline = (ride as { timeline?: Array<{ time?: string; location?: string; durationSincePrevious?: string }> })?.timeline || [];
     const firstNode = timeline[0];

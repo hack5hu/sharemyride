@@ -2,6 +2,8 @@ import React from 'react';
 import styled, { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { Typography } from '@/components/atoms/Typography';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { moderateScale, scale, verticalScale } from '@/styles';
 
 const Card = styled.View`
@@ -58,6 +60,14 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = React.memo(
     onRaiseDispute,
   }) => {
     const theme = useTheme();
+    const isPaymentEnabled = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
+    const isInvoiceEnabled = useFeatureToggle(FeatureToggle.INVOICE_DOWNLOAD);
+    const isDisputeEnabled = useFeatureToggle(FeatureToggle.PAYMENT_DISPUTE);
+
+    const showInvoice = isPaymentEnabled && isInvoiceEnabled;
+    const showDispute = isPaymentEnabled && isDisputeEnabled;
+
+    if (!isPaymentEnabled || (!showInvoice && !showDispute)) return null;
 
     return (
       <Card>
@@ -82,26 +92,30 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = React.memo(
         </Typography>
 
         <ActionsRow>
-          <ActionCell>
-            <Button
-              variant="outline"
-              icon="receipt-long"
-              iconPosition="left"
-              onPress={onDownloadInvoice}
-            >
-              {downloadLabel}
-            </Button>
-          </ActionCell>
-          <ActionCell>
-            <Button
-              variant="secondary"
-              icon="support-agent"
-              iconPosition="left"
-              onPress={onRaiseDispute}
-            >
-              {disputeLabel}
-            </Button>
-          </ActionCell>
+          {showInvoice && (
+            <ActionCell>
+              <Button
+                variant="outline"
+                icon="receipt-long"
+                iconPosition="left"
+                onPress={onDownloadInvoice}
+              >
+                {downloadLabel}
+              </Button>
+            </ActionCell>
+          )}
+          {showDispute && (
+            <ActionCell>
+              <Button
+                variant="secondary"
+                icon="support-agent"
+                iconPosition="left"
+                onPress={onRaiseDispute}
+              >
+                {disputeLabel}
+              </Button>
+            </ActionCell>
+          )}
         </ActionsRow>
       </Card>
     );

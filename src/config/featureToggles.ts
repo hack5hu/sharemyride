@@ -1,0 +1,115 @@
+/**
+ * Centralized Feature Toggle names, default values, and normalization helpers.
+ * Use these enum keys everywhere instead of raw strings.
+ */
+export enum FeatureToggle {
+  PAYMENT_GATEWAY = 'PAYMENT_GATEWAY',
+  SEAT_SELECTION = 'SEAT_SELECTION',
+  FRONT_SEAT_PREMIUM = 'FRONT_SEAT_PREMIUM',
+  PAYMENT_HISTORY = 'PAYMENT_HISTORY',
+  INVOICE_DOWNLOAD = 'INVOICE_DOWNLOAD',
+  PAYMENT_DISPUTE = 'PAYMENT_DISPUTE',
+  SHARE_RIDE_DETAILS = 'SHARE_RIDE_DETAILS',
+  LOCAL_RIDES = 'LOCAL_RIDES',
+  TRUECALLER_LOGIN = 'TRUECALLER_LOGIN',
+  CANCEL_REFUND_POLICY = 'CANCEL_REFUND_POLICY',
+}
+
+export type FeatureToggleMap = Record<FeatureToggle, boolean>;
+export type FeatureToggleOverrides = Partial<FeatureToggleMap>;
+
+/** Safe defaults used before the backend responds or when offline. */
+export const DEFAULT_FEATURE_TOGGLES: FeatureToggleMap = {
+  [FeatureToggle.PAYMENT_GATEWAY]: true,
+  [FeatureToggle.SEAT_SELECTION]: false,
+  [FeatureToggle.FRONT_SEAT_PREMIUM]: false,
+  [FeatureToggle.PAYMENT_HISTORY]: true,
+  [FeatureToggle.INVOICE_DOWNLOAD]: true,
+  [FeatureToggle.PAYMENT_DISPUTE]: true,
+  [FeatureToggle.SHARE_RIDE_DETAILS]: false,
+  [FeatureToggle.LOCAL_RIDES]: true,
+  [FeatureToggle.TRUECALLER_LOGIN]: true,
+  [FeatureToggle.CANCEL_REFUND_POLICY]: true,
+};
+
+export const ALL_FEATURE_TOGGLES: readonly FeatureToggle[] = Object.values(
+  FeatureToggle,
+);
+
+export const FEATURE_TOGGLE_CACHE_TTL_MS = 5 * 60 * 1000;
+
+export interface FeatureToggleArrayItem {
+  key?: string;
+  name?: string;
+  enabled?: boolean;
+  value?: boolean;
+}
+
+export type RawFeatureTogglePayload =
+  | Partial<Record<string, boolean>>
+  | FeatureToggleArrayItem[]
+  | {
+      features?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
+      toggles?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
+    };
+
+const VALID_KEYS = new Set<string>(ALL_FEATURE_TOGGLES);
+
+const parseToggleSource = (
+  source: Partial<Record<string, boolean>> | FeatureToggleArrayItem[],
+  result: FeatureToggleMap,
+): void => {
+  if (Array.isArray(source)) {
+    source.forEach(item => {
+      const key = item.key ?? item.name;
+      const val = item.enabled ?? item.value;
+      if (key && VALID_KEYS.has(key) && typeof val === 'boolean') {
+        result[key as FeatureToggle] = val;
+      }
+    });
+
+    return;
+  }
+
+  Object.entries(source).forEach(([key, val]) => {
+    if (VALID_KEYS.has(key) && typeof val === 'boolean') {
+      result[key as FeatureToggle] = val;
+    }
+  });
+};
+
+/**
+ * Normalizes backend toggle responses into a strict FeatureToggleMap.
+ * Supports:
+ * - Flat object: `{ PAYMENT_GATEWAY: true }`
+ * - Wrapped object: `{ features: { ... } }` or `{ toggles: { ... } }`
+ * - Array: `[{ key: 'PAYMENT_GATEWAY', enabled: true }]`
+ */
+export const normalizeFeatureToggles = (
+  raw: RawFeatureTogglePayload | null | undefined,
+): FeatureToggleMap => {
+  const result: FeatureToggleMap = { ...DEFAULT_FEATURE_TOGGLES };
+  if (!raw || typeof raw !== 'object') return result;
+
+  if (Array.isArray(raw)) {
+    parseToggleSource(raw, result);
+
+    return result;
+  }
+
+  if ('features' in raw && raw.features && typeof raw.features === 'object') {
+    parseToggleSource(raw.features, result);
+
+    return result;
+  }
+
+  if ('toggles' in raw && raw.toggles && typeof raw.toggles === 'object') {
+    parseToggleSource(raw.toggles, result);
+
+    return result;
+  }
+
+  parseToggleSource(raw as Partial<Record<string, boolean>>, result);
+
+  return result;
+};

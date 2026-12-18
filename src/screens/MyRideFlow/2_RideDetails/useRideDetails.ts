@@ -2,6 +2,7 @@ import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState, useMemo } from 'react';
 import { Alert, Clipboard, Linking } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
+import { FeatureToggle, isFeatureEnabled } from '@/config';
 import { NotificationType, TicketCategory } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -220,6 +221,19 @@ export const useRideDetails = () => {
   );
 
   const handleCancelOwnBooking = useCallback(() => {
+    if (
+      !isFeatureEnabled(FeatureToggle.PAYMENT_GATEWAY) ||
+      !isFeatureEnabled(FeatureToggle.CANCEL_REFUND_POLICY)
+    ) {
+      handleOpenCancelModal(
+        'BOOKING',
+        rideData?.myBooking?.bookingId || 0,
+        true,
+      );
+
+      return;
+    }
+
     const bookingId = rideData?.myBooking?.bookingId || 0;
     const paidAmount = Number(
       rideData?.myBooking?.price ?? rideData?.price ?? 0,

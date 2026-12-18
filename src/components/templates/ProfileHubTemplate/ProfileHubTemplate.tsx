@@ -4,6 +4,8 @@ import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { ActionSheetModal } from '@/components/organisms/ActionSheetModal';
 import { BottomNav } from '@/components/organisms/BottomNav';
 import { ProfileHeader } from '@/components/organisms/ProfileHeader';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import {
   Container,
   Content,
@@ -39,6 +41,14 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
   memberSince,
   isVerified,
 }) => {
+  const isPaymentGatewayEnabled = useFeatureToggle(
+    FeatureToggle.PAYMENT_GATEWAY,
+  );
+  const isPaymentHistoryEnabled = useFeatureToggle(
+    FeatureToggle.PAYMENT_HISTORY,
+  );
+  const showPaymentHistory = isPaymentGatewayEnabled && isPaymentHistoryEnabled;
+
   return (
     <ScreenShell noPaddingBottom>
       <Container showsVerticalScrollIndicator={false}>
@@ -83,12 +93,14 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
                 subtitle={t('profileHub.travelPreferencesDescr')}
                 onPress={navigateToTravelPreferences}
               />
-              <ProfileMenuItem
-                icon="receipt-long"
-                title={t('profileHub.paymentHistoryTitle')}
-                subtitle={t('profileHub.paymentHistoryDesc')}
-                onPress={navigateToPaymentHistory}
-              />
+              {showPaymentHistory && (
+                <ProfileMenuItem
+                  icon="receipt-long"
+                  title={t('profileHub.paymentHistoryTitle')}
+                  subtitle={t('profileHub.paymentHistoryDesc')}
+                  onPress={navigateToPaymentHistory}
+                />
+              )}
             </ActionGrid>
           </Section>
 
