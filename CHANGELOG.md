@@ -1,5 +1,7 @@
 # Changelog
 
+# [1.6.0-uat.1](https://github.com/hack5hu/shareMyRide/compare/v1.6.0-uat.0...v1.6.0-uat.1) (2026-12-18)
+
 # [1.6.0-uat.0](https://github.com/hack5hu/shareMyRide/compare/v1.5.0...v1.6.0-uat.0) (2026-12-18)
 
 ### Bug Fixes

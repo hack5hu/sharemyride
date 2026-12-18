@@ -29,3 +29,6 @@
 -keepclasseswithmembers class * {
   public void onPayment*(...);
 }
+
+# PdfBox Android (optional JP2 decoder referenced by react-native-html-to-pdf)
+-dontwarn com.gemalto.jp2.**
