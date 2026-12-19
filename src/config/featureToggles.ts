@@ -3,6 +3,7 @@
  * Use these enum keys everywhere instead of raw strings.
  */
 export enum FeatureToggle {
+  CITY_TO_CITY = 'CITY_TO_CITY',
   PAYMENT_GATEWAY = 'PAYMENT_GATEWAY',
   SEAT_SELECTION = 'SEAT_SELECTION',
   FRONT_SEAT_PREMIUM = 'FRONT_SEAT_PREMIUM',
@@ -15,21 +16,14 @@ export enum FeatureToggle {
   CANCEL_REFUND_POLICY = 'CANCEL_REFUND_POLICY',
 }
 
-export type FeatureToggleMap = Record<FeatureToggle, boolean>;
-export type FeatureToggleOverrides = Partial<FeatureToggleMap>;
+export type FeatureToggleMap = Partial<Record<FeatureToggle, boolean>>;
+export type FeatureToggleOverrides = Partial<Record<FeatureToggle, boolean>>;
 
-/** Safe defaults used before the backend responds or when offline. */
-export const DEFAULT_FEATURE_TOGGLES: FeatureToggleMap = {
-  [FeatureToggle.PAYMENT_GATEWAY]: true,
-  [FeatureToggle.SEAT_SELECTION]: false,
-  [FeatureToggle.FRONT_SEAT_PREMIUM]: false,
-  [FeatureToggle.PAYMENT_HISTORY]: true,
-  [FeatureToggle.INVOICE_DOWNLOAD]: true,
-  [FeatureToggle.PAYMENT_DISPUTE]: true,
-  [FeatureToggle.SHARE_RIDE_DETAILS]: false,
-  [FeatureToggle.LOCAL_RIDES]: true,
-  [FeatureToggle.TRUECALLER_LOGIN]: true,
-  [FeatureToggle.CANCEL_REFUND_POLICY]: true,
+/** Maps backend toggle keys (from GET /app/toggles) to app FeatureToggle enum keys. */
+export const REMOTE_TOGGLE_KEY_MAP: Readonly<Record<string, FeatureToggle>> = {
+  cityToCityEnabled: FeatureToggle.CITY_TO_CITY,
+  intraCityEnabled: FeatureToggle.LOCAL_RIDES,
+  paymentEnabled: FeatureToggle.PAYMENT_GATEWAY,
 };
 
 export const ALL_FEATURE_TOGGLES: readonly FeatureToggle[] = Object.values(
@@ -51,9 +45,21 @@ export type RawFeatureTogglePayload =
   | {
       features?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
       toggles?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
+      items?: FeatureToggleArrayItem[];
     };
 
 const VALID_KEYS = new Set<string>(ALL_FEATURE_TOGGLES);
+
+const resolveEnumKey = (rawKey: string): FeatureToggle | undefined => {
+  if (REMOTE_TOGGLE_KEY_MAP[rawKey]) {
+    return REMOTE_TOGGLE_KEY_MAP[rawKey];
+  }
+  if (VALID_KEYS.has(rawKey)) {
+    return rawKey as FeatureToggle;
+  }
+
+  return undefined;
+};
 
 const parseToggleSource = (
   source: Partial<Record<string, boolean>> | FeatureToggleArrayItem[],
@@ -61,19 +67,21 @@ const parseToggleSource = (
 ): void => {
   if (Array.isArray(source)) {
     source.forEach(item => {
-      const key = item.key ?? item.name;
+      const rawKey = item.key ?? item.name;
       const val = item.enabled ?? item.value;
-      if (key && VALID_KEYS.has(key) && typeof val === 'boolean') {
-        result[key as FeatureToggle] = val;
+      const enumKey = rawKey ? resolveEnumKey(rawKey) : undefined;
+      if (enumKey && typeof val === 'boolean') {
+        result[enumKey] = val;
       }
     });
 
     return;
   }
 
-  Object.entries(source).forEach(([key, val]) => {
-    if (VALID_KEYS.has(key) && typeof val === 'boolean') {
-      result[key as FeatureToggle] = val;
+  Object.entries(source).forEach(([rawKey, val]) => {
+    const enumKey = resolveEnumKey(rawKey);
+    if (enumKey && typeof val === 'boolean') {
+      result[enumKey] = val;
     }
   });
 };
@@ -88,7 +96,7 @@ const parseToggleSource = (
 export const normalizeFeatureToggles = (
   raw: RawFeatureTogglePayload | null | undefined,
 ): FeatureToggleMap => {
-  const result: FeatureToggleMap = { ...DEFAULT_FEATURE_TOGGLES };
+  const result: FeatureToggleMap = {};
   if (!raw || typeof raw !== 'object') return result;
 
   if (Array.isArray(raw)) {
@@ -105,6 +113,12 @@ export const normalizeFeatureToggles = (
 
   if ('toggles' in raw && raw.toggles && typeof raw.toggles === 'object') {
     parseToggleSource(raw.toggles, result);
+
+    return result;
+  }
+
+  if ('items' in raw && Array.isArray(raw.items)) {
+    parseToggleSource(raw.items, result);
 
     return result;
   }

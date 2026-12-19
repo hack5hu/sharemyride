@@ -41,13 +41,7 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
   memberSince,
   isVerified,
 }) => {
-  const isPaymentGatewayEnabled = useFeatureToggle(
-    FeatureToggle.PAYMENT_GATEWAY,
-  );
-  const isPaymentHistoryEnabled = useFeatureToggle(
-    FeatureToggle.PAYMENT_HISTORY,
-  );
-  const showPaymentHistory = isPaymentGatewayEnabled && isPaymentHistoryEnabled;
+  const showPaymentHistory = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
 
   return (
     <ScreenShell noPaddingBottom>

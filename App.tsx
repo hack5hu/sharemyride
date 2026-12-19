@@ -49,7 +49,6 @@ const App = () => {
     const initApp = async () => {
       await initialize();
       initialiseDeviceId();
-      fetchFeatureToggles(true);
       NotificationService.initialize();
       if (NativeSplash?.hide) {
         NativeSplash.hide(true);
@@ -59,17 +58,14 @@ const App = () => {
   }, [initialize, initialiseDeviceId]);
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.userId) return;
+    if (!isAuthenticated) return;
 
-    // Sync conversations on mount if authenticated
-    ChatService.syncConversations(user.userId).catch(() => undefined);
+    // Always refresh remote toggles once authenticated (covers cold start with session & fresh login)
+    fetchFeatureToggles(true);
 
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
         fetchFeatureToggles();
-        if (user?.userId) {
-          ChatService.syncConversations(user.userId).catch(() => undefined);
-        }
       }
     };
 
@@ -77,7 +73,25 @@ const App = () => {
     return () => {
       subscription.remove();
     };
-  }, [fetchFeatureToggles, isAuthenticated, user?.userId]);
+  }, [fetchFeatureToggles, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user?.userId) return;
+
+    // Sync conversations on mount if authenticated
+    ChatService.syncConversations(user.userId).catch(() => undefined);
+
+    const handleAppStateChange = (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active' && user?.userId) {
+        ChatService.syncConversations(user.userId).catch(() => undefined);
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', handleAppStateChange);
+    return () => {
+      subscription.remove();
+    };
+  }, [isAuthenticated, user?.userId]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

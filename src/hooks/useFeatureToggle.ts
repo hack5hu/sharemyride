@@ -1,8 +1,5 @@
 import { useCallback } from 'react';
-import {
-  DEFAULT_FEATURE_TOGGLES,
-  type FeatureToggle,
-} from '@/config/featureToggles';
+import { type FeatureToggle } from '@/config/featureToggles';
 import { useFeatureToggleStore } from '@/store/useFeatureToggleStore';
 
 /**
@@ -14,7 +11,7 @@ export const useFeatureToggle = (key: FeatureToggle): boolean =>
       return state.overrides[key] as boolean;
     }
 
-    return state.toggles[key] ?? DEFAULT_FEATURE_TOGGLES[key];
+    return Boolean(state.toggles[key]);
   });
 
 /**
@@ -36,7 +33,7 @@ export const useFeatureToggles = () => {
         return overrides[key] as boolean;
       }
 
-      return toggles[key] ?? DEFAULT_FEATURE_TOGGLES[key];
+      return Boolean(toggles[key]);
     },
     [overrides, toggles],
   );

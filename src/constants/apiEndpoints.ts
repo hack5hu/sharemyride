@@ -49,6 +49,6 @@ export const API_ENDPOINTS = {
     CREATE_ORDER: '/payment/create-order',
   },
   CONFIG: {
-    FEATURE_TOGGLES: '/config/features',
+    FEATURE_TOGGLES: '/app/toggles',
   },
 } as const;

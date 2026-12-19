@@ -221,10 +221,7 @@ export const useRideDetails = () => {
   );
 
   const handleCancelOwnBooking = useCallback(() => {
-    if (
-      !isFeatureEnabled(FeatureToggle.PAYMENT_GATEWAY) ||
-      !isFeatureEnabled(FeatureToggle.CANCEL_REFUND_POLICY)
-    ) {
+    if (!isFeatureEnabled(FeatureToggle.PAYMENT_GATEWAY)) {
       handleOpenCancelModal(
         'BOOKING',
         rideData?.myBooking?.bookingId || 0,

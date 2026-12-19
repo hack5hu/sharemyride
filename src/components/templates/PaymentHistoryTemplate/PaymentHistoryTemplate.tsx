@@ -30,10 +30,8 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
     }) => {
       const theme = useTheme();
       const isPaymentEnabled = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
-      const isInvoiceEnabled = useFeatureToggle(FeatureToggle.INVOICE_DOWNLOAD);
-      const isDisputeEnabled = useFeatureToggle(FeatureToggle.PAYMENT_DISPUTE);
-      const showInvoice = isPaymentEnabled && isInvoiceEnabled;
-      const showDispute = isPaymentEnabled && isDisputeEnabled;
+      const showInvoice = isPaymentEnabled;
+      const showDispute = isPaymentEnabled;
 
       const headerElement = useMemo(() => {
         if (!summary) return null;

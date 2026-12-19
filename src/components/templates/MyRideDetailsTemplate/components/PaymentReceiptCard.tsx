@@ -61,13 +61,10 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = React.memo(
   }) => {
     const theme = useTheme();
     const isPaymentEnabled = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
-    const isInvoiceEnabled = useFeatureToggle(FeatureToggle.INVOICE_DOWNLOAD);
-    const isDisputeEnabled = useFeatureToggle(FeatureToggle.PAYMENT_DISPUTE);
+    const showInvoice = isPaymentEnabled;
+    const showDispute = isPaymentEnabled;
 
-    const showInvoice = isPaymentEnabled && isInvoiceEnabled;
-    const showDispute = isPaymentEnabled && isDisputeEnabled;
-
-    if (!isPaymentEnabled || (!showInvoice && !showDispute)) return null;
+    if (!isPaymentEnabled) return null;
 
     return (
       <Card>

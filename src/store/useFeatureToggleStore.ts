@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
-  DEFAULT_FEATURE_TOGGLES,
   FEATURE_TOGGLE_CACHE_TTL_MS,
   type FeatureToggle,
   type FeatureToggleMap,
@@ -35,13 +34,13 @@ const resolveToggleValue = (
     return overrides[key] as boolean;
   }
 
-  return toggles[key] ?? DEFAULT_FEATURE_TOGGLES[key];
+  return Boolean(toggles[key]);
 };
 
 export const useFeatureToggleStore = create<FeatureToggleState>()(
   persist(
     (set, get) => ({
-      toggles: { ...DEFAULT_FEATURE_TOGGLES },
+      toggles: {},
       overrides: {},
       isLoaded: false,
       isLoading: false,
@@ -106,7 +105,7 @@ export const useFeatureToggleStore = create<FeatureToggleState>()(
 
       resetToggles: () =>
         set({
-          toggles: { ...DEFAULT_FEATURE_TOGGLES },
+          toggles: {},
           overrides: {},
           isLoaded: false,
           isLoading: false,

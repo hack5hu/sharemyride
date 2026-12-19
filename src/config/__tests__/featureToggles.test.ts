@@ -1,14 +1,10 @@
-import {
-  DEFAULT_FEATURE_TOGGLES,
-  FeatureToggle,
-  normalizeFeatureToggles,
-} from '../featureToggles';
+import { FeatureToggle, normalizeFeatureToggles } from '../featureToggles';
 
 describe('featureToggles', () => {
-  it('returns defaults when payload is null or empty', () => {
-    expect(normalizeFeatureToggles(null)).toEqual(DEFAULT_FEATURE_TOGGLES);
-    expect(normalizeFeatureToggles(undefined)).toEqual(DEFAULT_FEATURE_TOGGLES);
-    expect(normalizeFeatureToggles({})).toEqual(DEFAULT_FEATURE_TOGGLES);
+  it('returns empty map when payload is null or empty', () => {
+    expect(normalizeFeatureToggles(null)).toEqual({});
+    expect(normalizeFeatureToggles(undefined)).toEqual({});
+    expect(normalizeFeatureToggles({})).toEqual({});
   });
 
   it('normalizes a flat toggle map and ignores unknown keys', () => {
@@ -20,9 +16,7 @@ describe('featureToggles', () => {
 
     expect(result[FeatureToggle.SEAT_SELECTION]).toBe(true);
     expect(result[FeatureToggle.PAYMENT_GATEWAY]).toBe(false);
-    expect(result[FeatureToggle.PAYMENT_HISTORY]).toBe(
-      DEFAULT_FEATURE_TOGGLES[FeatureToggle.PAYMENT_HISTORY],
-    );
+    expect(result[FeatureToggle.PAYMENT_HISTORY]).toBeUndefined();
     expect('UNKNOWN_KEY' in result).toBe(false);
   });
 
@@ -46,5 +40,24 @@ describe('featureToggles', () => {
 
     expect(result[FeatureToggle.LOCAL_RIDES]).toBe(false);
     expect(result[FeatureToggle.INVOICE_DOWNLOAD]).toBe(false);
+  });
+
+  it('normalizes /app/toggles response with camelCase backend keys', () => {
+    const result = normalizeFeatureToggles({
+      toggles: {
+        cityToCityEnabled: false,
+        intraCityEnabled: true,
+        paymentEnabled: false,
+      },
+      items: [
+        { key: 'cityToCityEnabled', enabled: false },
+        { key: 'intraCityEnabled', enabled: true },
+        { key: 'paymentEnabled', enabled: false },
+      ],
+    });
+
+    expect(result[FeatureToggle.CITY_TO_CITY]).toBe(false);
+    expect(result[FeatureToggle.LOCAL_RIDES]).toBe(true);
+    expect(result[FeatureToggle.PAYMENT_GATEWAY]).toBe(false);
   });
 });
