@@ -51,8 +51,10 @@ export const mapDriverData = (ride: any): MappedDriverData | null => {
     ride.driver.hasRated ||
     ride.myBooking?.hasRatedDriver ||
     ride.hasRated ||
-    ratedUsers.includes(driverId) ||
-    (rideId ? ratedRides.includes(rideId) : false) ||
+    (rideId
+      ? ratedUsers.includes(`${rideId}_${driverId}`) ||
+        ratedRides.includes(rideId)
+      : ratedUsers.includes(driverId)) ||
     false;
 
   return {
@@ -97,8 +99,11 @@ export const mapPassengerData = (ride: any): MappedPassengerData[] => {
     const pId = String(p.passengerId || p.id || p.userId || p.bookingId || '');
     const isRated =
       p.hasRated ||
-      (pId ? ratedUsers.includes(pId) : false) ||
-      (rideId && pId ? ratedUsers.includes(`${rideId}_${pId}`) : false) ||
+      (pId
+        ? rideId
+          ? ratedUsers.includes(`${rideId}_${pId}`)
+          : ratedUsers.includes(pId)
+        : false) ||
       false;
 
     const sourceCity = getCityName(p.sourceStopName) || p.sourceStopName?.split(',')[0].trim();

@@ -194,6 +194,7 @@ export const useBookRideInfo = () => {
 
   const {
     pendingReview,
+    pendingCount,
     checkPendingReview,
     handleRateReview,
     handleDismissReview,
@@ -259,6 +260,7 @@ export const useBookRideInfo = () => {
     rideType,
     setRideType: handleSetRideType,
     pendingReview,
+    pendingReviewCount: pendingCount,
     handleRateReview,
     handleDismissReview,
   };

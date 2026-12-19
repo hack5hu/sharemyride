@@ -10,11 +10,11 @@ import {
 
 export * from './pendingReview.types';
 
-export const REVIEW_WINDOW_DAYS = 14;
+export const REVIEW_WINDOW_DAYS = 5;
 export const REVIEW_WINDOW_MS = REVIEW_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 export const REVIEW_CHECK_COOLDOWN_MS = 10 * 60 * 1000;
 
-export const DISMISSED_RATINGS_KEY = 'dismissed_ratings';
+export const DISMISSED_RATINGS_KEY = 'dismissed_ratings_v2';
 export const RATED_RIDES_KEY = 'rated_rides';
 export const RATED_USERS_KEY = 'rated_users';
 
@@ -85,39 +85,45 @@ export const isWithinReviewWindow = (
   return ageMs >= -24 * 60 * 60 * 1000 && ageMs <= REVIEW_WINDOW_MS;
 };
 
+const getUnratedPassengerCount = (
+  ride: PendingReviewRide,
+  rideId: string,
+  ratedUsers: string[],
+): number => {
+  const passengers = ride.passengers || ride.coPassengers;
+  const knownBookedSeats =
+    ride.bookedSeats ?? ride.totalBookedSeats ?? ride.seatsBooked;
+  const zeroSeats = knownBookedSeats === 0;
+  if (zeroSeats || ride.hasRated === true) return 0;
+  if (!Array.isArray(passengers)) return 1;
+  if (passengers.length === 0) {
+    return knownBookedSeats && knownBookedSeats > 0 ? knownBookedSeats : 0;
+  }
+
+  return passengers.filter(passenger => {
+    const passengerId = String(
+      passenger.id ??
+        passenger.userId ??
+        passenger.bookingId ??
+        passenger.passengerId ??
+        '',
+    );
+
+    const isRated =
+      passenger.hasRated === true ||
+      Boolean(passengerId && ratedUsers.includes(`${rideId}_${passengerId}`));
+
+    return !isRated;
+  }).length;
+};
+
 const hasUnratedTarget = (
   ride: PendingReviewRide,
   rideId: string,
   ratedUsers: string[],
 ): boolean => {
   if (ride.role === ReviewPromptRole.DRIVER) {
-    const passengers = ride.passengers || ride.coPassengers;
-    const zeroSeats =
-      ride.bookedSeats === 0 ||
-      ride.totalBookedSeats === 0 ||
-      ride.seatsBooked === 0;
-    if (zeroSeats || ride.hasRated === true) return false;
-    if (Array.isArray(passengers)) {
-      if (passengers.length === 0) return false;
-
-      return passengers.some(passenger => {
-        const passengerId = String(
-          passenger.id ??
-            passenger.userId ??
-            passenger.bookingId ??
-            passenger.passengerId ??
-            '',
-        );
-
-        return !(
-          passenger.hasRated === true ||
-          (passengerId && ratedUsers.includes(passengerId)) ||
-          (passengerId && ratedUsers.includes(`${rideId}_${passengerId}`))
-        );
-      });
-    }
-
-    return true;
+    return getUnratedPassengerCount(ride, rideId, ratedUsers) > 0;
   }
 
   const driverId = String(
@@ -134,14 +140,14 @@ const hasUnratedTarget = (
     ride.isRated === true ||
     ride.driver?.hasRated === true ||
     ride.myBooking?.hasRatedDriver === true ||
-    (driverId ? ratedUsers.includes(driverId) : false) ||
-    (driverId ? ratedUsers.includes(`${rideId}_${driverId}`) : false);
+    Boolean(driverId && ratedUsers.includes(`${rideId}_${driverId}`));
 
   return !alreadyRated;
 };
 
 export const toPendingReviewInfo = (
   ride: PendingReviewRide,
+  ratedUsers: string[] = [],
 ): PendingReviewInfo => {
   const rideId = getPendingReviewRideId(ride);
   const isDriver = ride.role === ReviewPromptRole.DRIVER;
@@ -159,6 +165,9 @@ export const toPendingReviewInfo = (
     ride.driverPhotoUrl ||
     ride.photoUrl;
   const placeName = ride.sourceStopName?.split(',')[0]?.trim();
+  const unratedCount = isDriver
+    ? getUnratedPassengerCount(ride, rideId, ratedUsers)
+    : 1;
 
   return {
     rideId,
@@ -168,30 +177,37 @@ export const toPendingReviewInfo = (
     targetUserId: isDriver ? undefined : String(driverId || ''),
     targetUserName: driverName || undefined,
     targetUserAvatar: driverAvatar || undefined,
+    unratedCount,
   };
+};
+
+export const findAllPendingReviews = (
+  rides: PendingReviewRide[],
+  nowMs: number = Date.now(),
+): PendingReviewInfo[] => {
+  if (!Array.isArray(rides) || rides.length === 0) return [];
+
+  const dismissedIds = new Set(getStoredIdList(DISMISSED_RATINGS_KEY));
+  const ratedRideIds = new Set(getStoredIdList(RATED_RIDES_KEY));
+  const ratedUsers = getStoredIdList(RATED_USERS_KEY);
+
+  return rides
+    .filter(ride => {
+      if (!ride || !isRideCompleted(ride)) return false;
+      if (!isWithinReviewWindow(ride, nowMs)) return false;
+
+      const rideId = getPendingReviewRideId(ride);
+      if (!rideId || dismissedIds.has(rideId)) return false;
+      if (ride.role !== ReviewPromptRole.DRIVER && ratedRideIds.has(rideId)) {
+        return false;
+      }
+
+      return hasUnratedTarget(ride, rideId, ratedUsers);
+    })
+    .map(ride => toPendingReviewInfo(ride, ratedUsers));
 };
 
 export const findPendingReview = (
   rides: PendingReviewRide[],
   nowMs: number = Date.now(),
-): PendingReviewInfo | null => {
-  if (!Array.isArray(rides) || rides.length === 0) return null;
-
-  const excludedIds = new Set([
-    ...getStoredIdList(DISMISSED_RATINGS_KEY),
-    ...getStoredIdList(RATED_RIDES_KEY),
-  ]);
-  const ratedUsers = getStoredIdList(RATED_USERS_KEY);
-
-  const match = rides.find(ride => {
-    if (!ride || !isRideCompleted(ride)) return false;
-    if (!isWithinReviewWindow(ride, nowMs)) return false;
-
-    const rideId = getPendingReviewRideId(ride);
-    if (!rideId || excludedIds.has(rideId)) return false;
-
-    return hasUnratedTarget(ride, rideId, ratedUsers);
-  });
-
-  return match ? toPendingReviewInfo(match) : null;
-};
+): PendingReviewInfo | null => findAllPendingReviews(rides, nowMs)[0] ?? null;

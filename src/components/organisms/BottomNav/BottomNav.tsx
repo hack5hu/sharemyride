@@ -4,8 +4,16 @@ import { useTheme } from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
 import { useBottomSafeArea } from '@/hooks/useBottomSafeArea';
 import { useChatStore } from '@/store/useChatStore';
+import { usePendingReviewStore } from '@/store/usePendingReviewStore';
 import { verticalScale } from '@/styles';
-import { Container, NavItem, Badge, BadgeText } from './BottomNav.styles';
+import {
+  Container,
+  NavItem,
+  Badge,
+  ReviewBadge,
+  ReviewBadgeText,
+  BadgeText,
+} from './BottomNav.styles';
 import { type BottomTabType, type BottomNavProps } from './types';
 import { useBottomNav } from './useBottomNav';
 
@@ -13,6 +21,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab }) => {
   const theme = useTheme();
   const { t, handlePress } = useBottomNav(activeTab);
   const { conversations, myUserId } = useChatStore();
+  const pendingReviewCount = usePendingReviewStore(state => state.pendingCount);
 
   const unreadConversationsCount = conversations.filter(
     conv =>
@@ -22,7 +31,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab }) => {
 
   const renderItem = (tab: BottomTabType, icon: string, labelKey: string) => {
     const isActive = activeTab === tab;
-    const showBadge = tab === 'CHATS' && unreadConversationsCount > 0;
+    const showChatBadge = tab === 'CHATS' && unreadConversationsCount > 0;
+    const showReviewBadge = tab === 'MY_RIDES' && pendingReviewCount > 0;
 
     return (
       <NavItem active={isActive} onPress={() => handlePress(tab)}>
@@ -31,12 +41,19 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab }) => {
           size={24}
           color={isActive ? theme.colors.primary : theme.colors.outline}
         />
-        {showBadge && (
+        {showChatBadge && (
           <Badge>
             <BadgeText>
               {unreadConversationsCount > 99 ? '99+' : unreadConversationsCount}
             </BadgeText>
           </Badge>
+        )}
+        {showReviewBadge && (
+          <ReviewBadge>
+            <ReviewBadgeText>
+              {pendingReviewCount > 9 ? '9+' : pendingReviewCount}
+            </ReviewBadgeText>
+          </ReviewBadge>
         )}
         <Typography
           variant="label"

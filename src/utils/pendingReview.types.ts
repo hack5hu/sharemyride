@@ -62,6 +62,7 @@ export interface PendingReviewInfo {
   targetUserId?: string;
   targetUserName?: string;
   targetUserAvatar?: string;
+  unratedCount?: number;
 }
 
 export interface RawMyRidesResponse {

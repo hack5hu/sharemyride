@@ -1,5 +1,4 @@
 import styled from 'styled-components/native';
-import { IconButton } from '@/components/atoms/IconButton';
 import { scale, verticalScale, moderateScale } from '@/styles';
 
 export const SectionCard = styled.View`
@@ -16,7 +15,20 @@ export const SectionCard = styled.View`
 export const SectionLabelRow = styled.View`
   flex-direction: row;
   align-items: center;
+  justify-content: space-between;
   margin-bottom: ${verticalScale(16)}px;
+`;
+
+export const SectionLabelLeft = styled.View`
+  flex-direction: row;
+  align-items: center;
+`;
+
+export const PendingRatePill = styled.View`
+  background-color: ${({ theme }) => `${theme.colors.warning}26`};
+  padding-horizontal: ${scale(10)}px;
+  padding-vertical: ${verticalScale(4)}px;
+  border-radius: ${moderateScale(999)}px;
 `;
 
 export const SectionDot = styled.View<{ color?: string }>`
@@ -98,12 +110,10 @@ export const RateButton = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
   gap: ${scale(4)}px;
-  border-width: 1px;
-  border-color: ${({ theme }) => theme.colors.warning};
-  background-color: ${({ theme }) => `${theme.colors.warning}1A`};
-  padding-horizontal: ${scale(10)}px;
-  padding-vertical: ${verticalScale(6)}px;
-  border-radius: ${moderateScale(12)}px;
+  background-color: ${({ theme }) => `${theme.colors.warning}26`};
+  padding-horizontal: ${scale(12)}px;
+  padding-vertical: ${verticalScale(7)}px;
+  border-radius: ${moderateScale(999)}px;
 `;
 
 export const RatedBadge = styled.View`

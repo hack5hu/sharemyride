@@ -3,13 +3,16 @@ import { Box } from '@/components/atoms/Box';
 import { Typography } from '@/components/atoms/Typography';
 import { scale, verticalScale, moderateScale } from '@/styles';
 
-export const Container = styled.TouchableOpacity<{ isDraft: boolean }>`
+export const Container = styled.TouchableOpacity<{
+  isDraft: boolean;
+  $needsRating?: boolean;
+}>`
   flex-direction: row;
   align-items: center;
   padding: ${moderateScale(16)}px;
-  background-color: ${({ theme, isDraft }) =>
-    isDraft
-      ? theme.colors.surface_container_lowest
+  background-color: ${({ theme, $needsRating }) =>
+    $needsRating
+      ? `${theme.colors.warning}14`
       : theme.colors.surface_container_lowest};
   border-radius: ${moderateScale(20)}px;
   gap: ${scale(14)}px;
@@ -99,4 +102,22 @@ export const ReportButton = styled.TouchableOpacity`
 
 export const ActionIconButton = styled.TouchableOpacity`
   padding: ${moderateScale(8)}px;
+`;
+
+export const RatePillButton = styled.Pressable`
+  flex-direction: row;
+  align-items: center;
+  gap: ${scale(4)}px;
+  background-color: ${({ theme }) => `${theme.colors.warning}26`};
+  padding-horizontal: ${scale(10)}px;
+  padding-vertical: ${verticalScale(4)}px;
+  border-radius: ${moderateScale(999)}px;
+  margin-top: ${verticalScale(4)}px;
+`;
+
+export const RatePillText = styled(Typography)`
+  font-family: 'Plus Jakarta Sans';
+  font-size: ${moderateScale(11)}px;
+  font-weight: 800;
+  color: ${({ theme }) => theme.colors.on_surface};
 `;

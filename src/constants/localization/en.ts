@@ -1009,6 +1009,11 @@ export const en: Translations = {
     bannerDismissAccessibility: 'Dismiss review reminder',
     defaultTripLabel: 'your trip',
     defaultDriverName: 'Driver',
+    rateShortLabel: 'Rate',
+    rateDriverShort: 'Rate Driver',
+    rateRidersShort: 'Rate Riders',
+    pendingCountLabel: '{{count}} to rate',
+    pendingRidesCountLabel: '{{count}} pending',
   },
   suggestions: {
     title: 'Suggestions & Feedback',

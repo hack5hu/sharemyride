@@ -9,4 +9,7 @@ export interface CompactRideItemProps {
   onPress: () => void;
   actionIcon?: string;
   onActionPress?: () => void;
+  needsRating?: boolean;
+  rateLabel?: string;
+  onRatePress?: () => void;
 }

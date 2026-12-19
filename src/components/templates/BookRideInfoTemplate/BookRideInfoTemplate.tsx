@@ -38,6 +38,7 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
       rideType,
       onSetRideType,
       pendingReview,
+      pendingReviewCount,
       onRateReview,
       onDismissReview,
     }) => {
@@ -98,6 +99,7 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
               <S.PendingReviewWrapper>
                 <PendingReviewCard
                   review={pendingReview}
+                  pendingCount={pendingReviewCount}
                   onRatePress={onRateReview}
                   onDismissPress={onDismissReview}
                 />
@@ -143,6 +145,7 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
           rideType,
           onSetRideType,
           pendingReview,
+          pendingReviewCount,
           onRateReview,
           onDismissReview,
         ],

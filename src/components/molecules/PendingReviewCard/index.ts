@@ -1,2 +1,2 @@
 export * from './PendingReviewCard';
-export * from './types';
+export * from './types.d';

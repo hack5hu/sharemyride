@@ -11,6 +11,7 @@ import { useChatStore } from './useChatStore';
 import { useLocationStore } from './useLocationStore';
 import { useMyRidesStore } from './useMyRidesStore';
 import { useNetworkLoggerStore } from './useNetworkLoggerStore';
+import { usePendingReviewStore } from './usePendingReviewStore';
 import { useRidePublishStore } from './useRidePublishStore';
 import { useTravelPrefStore } from './useTravelPrefStore';
 import { useVehicleStore } from './useVehicleStore';
@@ -136,6 +137,9 @@ export const resetAllStores = () => {
 
   // 8. Chat Store (Clear chats & in-memory maps)
   useChatStore.getState().resetChat();
+
+  // 8b. Pending Review Store
+  usePendingReviewStore.getState().reset();
 
   // 9. Settings Store (Reset theme, language, and notification settings)
   useSettingsStore.setState({

@@ -38,6 +38,9 @@ interface RideItemProps {
   onAcceptRide?: (id: string) => void;
   onRejectRide?: (id: string) => void;
   isActionLoading?: boolean;
+  needsRating?: boolean;
+  rateLabel?: string;
+  onRatePress?: () => void;
 }
 
 export const RideItem: React.FC<RideItemProps> = React.memo(
@@ -51,6 +54,9 @@ export const RideItem: React.FC<RideItemProps> = React.memo(
     onAcceptRide,
     onRejectRide,
     isActionLoading,
+    needsRating,
+    rateLabel,
+    onRatePress,
   }) => {
     if (activeTab === 'requests') {
       return (
@@ -112,6 +118,9 @@ export const RideItem: React.FC<RideItemProps> = React.memo(
         onActionPress={() =>
           activeTab === 'drafts' ? onRemoveDraft(item.id) : undefined
         }
+        needsRating={needsRating}
+        rateLabel={rateLabel}
+        onRatePress={onRatePress}
         onPress={() => onRidePress(item)}
       />
     );

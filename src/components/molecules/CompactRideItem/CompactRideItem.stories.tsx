@@ -1,5 +1,3 @@
-import React from 'react';
-import { View } from 'react-native';
 import { CompactRideItem } from './CompactRideItem';
 import type { Meta, StoryObj } from '@storybook/react-native';
 
@@ -13,6 +11,25 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    // TODO: Add required props for CompactRideItem
+    title: 'Mathura → Noida',
+    subtitle: '18 Dec 2026',
+    price: '₹320',
+    type: 'archive',
+    statusTag: 'Completed',
+    onPress: () => {},
+  },
+};
+
+export const NeedsRating: Story = {
+  args: {
+    title: 'Mathura → Noida',
+    subtitle: '18 Dec 2026',
+    price: '₹320',
+    type: 'archive',
+    statusTag: 'Completed',
+    needsRating: true,
+    rateLabel: 'Rate Driver',
+    onRatePress: () => {},
+    onPress: () => {},
   },
 };

@@ -1069,6 +1069,11 @@ export interface RatingTranslations {
   bannerDismissAccessibility: string;
   defaultTripLabel: string;
   defaultDriverName: string;
+  rateShortLabel: string;
+  rateDriverShort: string;
+  rateRidersShort: string;
+  pendingCountLabel: string;
+  pendingRidesCountLabel: string;
 }
 
 export interface SuggestionsTranslations {

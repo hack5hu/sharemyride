@@ -14,6 +14,8 @@ import {
   ReportButton,
   StatusRow,
   ActionIconButton,
+  RatePillButton,
+  RatePillText,
 } from './CompactRideItem.styles';
 import { type CompactRideItemProps } from './types.d';
 
@@ -28,6 +30,9 @@ export const CompactRideItem: React.FC<CompactRideItemProps> = ({
   onPress,
   actionIcon,
   onActionPress,
+  needsRating = false,
+  rateLabel,
+  onRatePress,
 }) => {
   const theme = useTheme();
   const isDraft = type === 'draft';
@@ -61,7 +66,12 @@ export const CompactRideItem: React.FC<CompactRideItemProps> = ({
     : theme.colors.secondary_fixed;
 
   return (
-    <Container isDraft={isDraft} onPress={onPress} activeOpacity={0.7}>
+    <Container
+      isDraft={isDraft}
+      $needsRating={needsRating}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
       <IconBox bgColor={iconBg || displayIconBg}>
         <Icon
           name={displayIcon}
@@ -78,7 +88,23 @@ export const CompactRideItem: React.FC<CompactRideItemProps> = ({
               <StatusText isCancelled={isCancelled}>{statusTag}</StatusText>
             </StatusBadge>
           )}
-          {!isDraft && (
+          {needsRating && !!onRatePress && !!rateLabel && (
+            <RatePillButton
+              accessibilityRole="button"
+              onPress={e => {
+                e.stopPropagation();
+                onRatePress();
+              }}
+            >
+              <Icon
+                name="star"
+                size={moderateScale(12)}
+                color={theme.colors.warning}
+              />
+              <RatePillText>{rateLabel}</RatePillText>
+            </RatePillButton>
+          )}
+          {!isDraft && !needsRating && (
             <ReportButton
               onPress={e => {
                 e.stopPropagation();

@@ -50,6 +50,17 @@ export const Badge = styled.View`
   z-index: 10;
 `;
 
+export const ReviewBadge = styled(Badge)`
+  background-color: ${({ theme }) => theme.colors.primary};
+`;
+
+export const ReviewBadgeText = styled.Text`
+  color: ${({ theme }) => theme.colors.on_primary};
+  font-size: ${moderateScale(9)}px;
+  font-family: 'Plus Jakarta Sans';
+  font-weight: 800;
+`;
+
 export const BadgeText = styled.Text`
   color: ${({ theme }) => theme.colors.on_error};
   font-size: ${moderateScale(9)}px;

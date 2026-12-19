@@ -8,7 +8,7 @@ import * as S from './PendingReviewCard.styles';
 import { type PendingReviewCardProps } from './types';
 
 export const PendingReviewCard: React.FC<PendingReviewCardProps> = React.memo(
-  ({ review, onRatePress, onDismissPress }) => {
+  ({ review, pendingCount = 1, onRatePress, onDismissPress }) => {
     const { rating: tRating } = useLocale();
     const theme = useTheme();
 
@@ -77,6 +77,24 @@ export const PendingReviewCard: React.FC<PendingReviewCardProps> = React.memo(
         </S.TopRow>
 
         <S.ActionRow>
+          {pendingCount > 1 ? (
+            <S.PendingBadge>
+              <Typography
+                variant="label"
+                size="xs"
+                weight="bold"
+                color={theme.colors.on_surface}
+              >
+                {tRating.pendingRidesCountLabel.replace(
+                  '{{count}}',
+                  String(pendingCount),
+                )}
+              </Typography>
+            </S.PendingBadge>
+          ) : (
+            <S.PendingSpacer />
+          )}
+
           <S.RateActionPill accessibilityRole="button" onPress={handleRate}>
             <Typography
               variant="label"

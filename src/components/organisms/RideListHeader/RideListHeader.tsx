@@ -1,6 +1,5 @@
 import React from 'react';
 import { SectionHeader } from '@/components/atoms/SectionHeader';
-import { PendingReviewCard } from '@/components/molecules/PendingReviewCard';
 import { type MyRidesTab } from '@/components/organisms/MyRidesHeader/types.d';
 import { useTranslation } from '@/hooks/useTranslation';
 import { type RideListItem } from '@/screens/MyRideFlow/1_MyRides/types.d';
@@ -14,36 +13,14 @@ interface RideListHeaderProps {
   draftsCount: number;
   onClearDrafts: () => void;
   requests?: RideListItem[];
-  pendingReview?: PendingReviewInfo | null;
-  onRatePress?: (review: PendingReviewInfo) => void;
-  onDismissReview?: (rideId: string) => void;
 }
 
 export const RideListHeader: React.FC<RideListHeaderProps> = React.memo(
-  ({
-    activeTab,
-    draftsCount,
-    onClearDrafts,
-    requests = [],
-    pendingReview,
-    onRatePress,
-    onDismissReview,
-  }) => {
+  ({ activeTab, draftsCount, onClearDrafts, requests = [] }) => {
     const { t } = useTranslation();
 
     return (
       <Container>
-        {activeTab === 'archive' &&
-          !!pendingReview &&
-          !!onRatePress &&
-          !!onDismissReview && (
-            <PendingReviewCard
-              review={pendingReview}
-              onRatePress={onRatePress}
-              onDismissPress={onDismissReview}
-            />
-          )}
-
         {activeTab === 'requests' && requests.length > 0 && (
           <SectionHeader
             title={t('myRides.newRequestsTitle')}

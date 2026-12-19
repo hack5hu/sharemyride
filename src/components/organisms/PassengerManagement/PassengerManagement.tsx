@@ -25,6 +25,7 @@ export interface Passenger {
 }
 
 interface PassengerManagementProps {
+  rideId?: string;
   isDriver: boolean;
   passengers?: Passenger[];
   seatsLeft: number;
@@ -59,6 +60,7 @@ const formatSegment = (segment?: string) => {
 export const PassengerManagement: React.FC<PassengerManagementProps> =
   React.memo(
     ({
+      rideId,
       isDriver,
       passengers = [],
       onCancelPassenger,
@@ -72,6 +74,30 @@ export const PassengerManagement: React.FC<PassengerManagementProps> =
       const locale = useLocale();
       const t = locale.rideDetails;
       const bookedCount = passengers.length;
+
+      let ratedUsers: string[] = [];
+      try {
+        ratedUsers = JSON.parse(storage.getString('rated_users') || '[]').map(
+          (id: string | number) => String(id),
+        );
+      } catch {
+        ratedUsers = [];
+      }
+
+      const isPassengerRated = (p: Passenger): boolean => {
+        const pId = String(p.passengerId || p.id || '');
+        if (p.hasRated) return true;
+        if (!pId) return false;
+
+        return rideId
+          ? ratedUsers.includes(`${rideId}_${pId}`)
+          : ratedUsers.includes(pId);
+      };
+
+      const unratedCount =
+        isCompleted && isDriver && onRatePassenger
+          ? passengers.filter(p => !isPassengerRated(p)).length
+          : 0;
 
       const getSeatDescription = (seatId: string | number): string => {
         const id = String(seatId).trim().toUpperCase();
@@ -113,18 +139,35 @@ export const PassengerManagement: React.FC<PassengerManagementProps> =
       return (
         <S.SectionCard>
           <S.SectionLabelRow>
-            <S.SectionDot color={theme.colors.tertiary} />
-            <Typography
-              variant="label"
-              size="xs"
-              weight="bold"
-              color="on_surface_variant"
-            >
-              {(isDriver
-                ? t.passengerDetailsTitle || 'PASSENGER DETAILS'
-                : t.fellowTravelersTitle || 'YOUR FELLOW TRAVELERS'
-              ).toUpperCase()}
-            </Typography>
+            <S.SectionLabelLeft>
+              <S.SectionDot color={theme.colors.tertiary} />
+              <Typography
+                variant="label"
+                size="xs"
+                weight="bold"
+                color="on_surface_variant"
+              >
+                {(isDriver
+                  ? t.passengerDetailsTitle || 'PASSENGER DETAILS'
+                  : t.fellowTravelersTitle || 'YOUR FELLOW TRAVELERS'
+                ).toUpperCase()}
+              </Typography>
+            </S.SectionLabelLeft>
+            {unratedCount > 0 && (
+              <S.PendingRatePill>
+                <Typography
+                  variant="label"
+                  size="xs"
+                  weight="bold"
+                  color={theme.colors.on_surface}
+                >
+                  {locale.rating.pendingCountLabel.replace(
+                    '{{count}}',
+                    String(unratedCount),
+                  )}
+                </Typography>
+              </S.PendingRatePill>
+            )}
           </S.SectionLabelRow>
 
           {bookedCount === 0 ? (
@@ -164,20 +207,8 @@ export const PassengerManagement: React.FC<PassengerManagementProps> =
             <S.PassengerList>
               {passengers.map((p, i) => {
                 const bookingId = p.bookingId;
-                const passengerId = p.passengerId;
-                let ratedUsers: string[] = [];
-                try {
-                  ratedUsers = JSON.parse(
-                    storage.getString('rated_users') || '[]',
-                  ).map((id: any) => String(id));
-                } catch {
-                  ratedUsers = [];
-                }
-                const hasBeenRated =
-                  p.hasRated ||
-                  (passengerId
-                    ? ratedUsers.includes(String(passengerId))
-                    : false);
+                const passengerId = p.passengerId || p.id || '';
+                const hasBeenRated = isPassengerRated(p);
 
                 return (
                   <S.PassengerCard
@@ -270,20 +301,20 @@ export const PassengerManagement: React.FC<PassengerManagementProps> =
                           >
                             <Icon
                               name="star"
-                              size={moderateScale(16)}
+                              size={moderateScale(15)}
                               color={theme.colors.warning}
                             />
                             <Typography
                               variant="label"
                               size="xs"
                               weight="bold"
-                              color={theme.colors.warning}
+                              color={theme.colors.on_surface}
                             >
-                              Rate
+                              {locale.rating.rateShortLabel}
                             </Typography>
                           </S.RateButton>
                         ))}
-                      {onPassengerPress && (
+                      {onPassengerPress && !(isCompleted && onRatePassenger) && (
                         <Icon
                           name="chevron-right"
                           size={moderateScale(20)}

@@ -15,6 +15,7 @@ import {
   RATED_USERS_KEY,
   ReviewPromptRole,
   dismissPendingReview,
+  findAllPendingReviews,
   findPendingReview,
   isRideCompleted,
   isWithinReviewWindow,
@@ -23,7 +24,7 @@ import {
 
 const NOW = new Date('2026-12-19T12:00:00Z').getTime();
 const TWO_DAYS_AGO = '2026-12-17T12:00:00Z';
-const TWENTY_DAYS_AGO = '2026-11-29T12:00:00Z';
+const SIX_DAYS_AGO = '2026-12-13T12:00:00Z';
 
 describe('pendingReview', () => {
   beforeEach(() => {
@@ -38,11 +39,9 @@ describe('pendingReview', () => {
     expect(isRideCompleted({ status: 'SCHEDULED' })).toBe(false);
   });
 
-  it('enforces the 14-day review window', () => {
+  it('enforces the 5-day review window', () => {
     expect(isWithinReviewWindow({ startTime: TWO_DAYS_AGO }, NOW)).toBe(true);
-    expect(isWithinReviewWindow({ startTime: TWENTY_DAYS_AGO }, NOW)).toBe(
-      false,
-    );
+    expect(isWithinReviewWindow({ startTime: SIX_DAYS_AGO }, NOW)).toBe(false);
     expect(isWithinReviewWindow({}, NOW)).toBe(false);
   });
 
@@ -65,6 +64,7 @@ describe('pendingReview', () => {
       targetUserId: 'drv-1',
       targetUserName: 'Sahil Bansal',
       targetUserAvatar: undefined,
+      unratedCount: 1,
     });
   });
 
@@ -74,7 +74,7 @@ describe('pendingReview', () => {
         rideId: 'old',
         role: 'PASSENGER',
         rideStatus: 'COMPLETED',
-        startTime: TWENTY_DAYS_AGO,
+        startTime: SIX_DAYS_AGO,
       },
       {
         rideId: 'cancelled',
@@ -162,9 +162,44 @@ describe('pendingReview', () => {
       targetUserId: undefined,
       targetUserName: undefined,
       targetUserAvatar: undefined,
+      unratedCount: 1,
     });
 
     dismissPendingReview('drv-1');
     expect(findPendingReview(rides, NOW)).toBeNull();
+  });
+
+  it('tracks multiple pending rides and scopes rated users per ride', () => {
+    const rides: PendingReviewRide[] = [
+      {
+        rideId: 'drv-10',
+        role: 'DRIVER',
+        rideStatus: 'COMPLETED',
+        startTime: TWO_DAYS_AGO,
+        sourceStopName: 'Mathura, UP',
+        passengers: [
+          { id: 'p-1', hasRated: false },
+          { id: 'p-2', hasRated: false },
+        ],
+      },
+      {
+        rideId: 'drv-11',
+        role: 'DRIVER',
+        rideStatus: 'COMPLETED',
+        startTime: TWO_DAYS_AGO,
+        sourceStopName: 'Noida, UP',
+        passengers: [{ id: 'p-1', hasRated: false }],
+      },
+    ];
+
+    // Rating p-1 on drv-10 leaves p-2 on drv-10 AND p-1 on drv-11 pending
+    mockStore.set(RATED_USERS_KEY, JSON.stringify(['drv-10_p-1']));
+
+    const all = findAllPendingReviews(rides, NOW);
+    expect(all).toHaveLength(2);
+    expect(all[0].rideId).toBe('drv-10');
+    expect(all[0].unratedCount).toBe(1);
+    expect(all[1].rideId).toBe('drv-11');
+    expect(all[1].unratedCount).toBe(1);
   });
 });

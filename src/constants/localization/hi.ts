@@ -999,6 +999,11 @@ export const hi: Translations = {
     bannerDismissAccessibility: 'समीक्षा रिमाइंडर बंद करें',
     defaultTripLabel: 'आपकी यात्रा',
     defaultDriverName: 'ड्राइवर',
+    rateShortLabel: 'रेट करें',
+    rateDriverShort: 'ड्राइवर रेट करें',
+    rateRidersShort: 'यात्री रेट करें',
+    pendingCountLabel: '{{count}} रेट करना बाकी',
+    pendingRidesCountLabel: '{{count}} बाकी',
   },
   suggestions: {
     title: 'सुझाव और प्रतिक्रिया',

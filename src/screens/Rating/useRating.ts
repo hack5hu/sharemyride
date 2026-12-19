@@ -4,8 +4,14 @@ import { NotificationType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { RideService } from '@/serviceManager/RideService';
+import { usePendingReviewStore } from '@/store/usePendingReviewStore';
 import { getErrorMessage } from '@/utils/error';
-import { storage } from '@/utils/storage';
+import {
+  DISMISSED_RATINGS_KEY,
+  RATED_RIDES_KEY,
+  RATED_USERS_KEY,
+  addStoredId,
+} from '@/utils/pendingReview';
 
 
 export const useRating = (params: {
@@ -94,34 +100,21 @@ export const useRating = (params: {
         reviewText,
       );
 
-      // Update local storage flags for instant UI sync
+      // Update local storage flags for instant UI sync (ride-scoped)
       try {
-        const dismissedStr = storage.getString('dismissed_ratings') || '[]';
-        const dismissedIds = JSON.parse(dismissedStr) as string[];
-        if (rideId && !dismissedIds.includes(String(rideId))) {
-          dismissedIds.push(String(rideId));
-          storage.set('dismissed_ratings', JSON.stringify(dismissedIds));
-        }
-
-        const ratedStr = storage.getString('rated_rides') || '[]';
-        const ratedIds = JSON.parse(ratedStr) as string[];
-        if (rideId && !ratedIds.includes(String(rideId))) {
-          ratedIds.push(String(rideId));
-          storage.set('rated_rides', JSON.stringify(ratedIds));
+        if (targetUserRole === 'DRIVER' && rideId) {
+          addStoredId(DISMISSED_RATINGS_KEY, String(rideId));
+          addStoredId(RATED_RIDES_KEY, String(rideId));
         }
 
         if (targetUserId) {
-          const ratedUsersStr = storage.getString('rated_users') || '[]';
-          const ratedUsers = JSON.parse(ratedUsersStr) as string[];
-          const comboKey = `${rideId}_${targetUserId}`;
-          if (!ratedUsers.includes(String(targetUserId))) {
-            ratedUsers.push(String(targetUserId));
-          }
-          if (!ratedUsers.includes(comboKey)) {
-            ratedUsers.push(comboKey);
-          }
-          storage.set('rated_users', JSON.stringify(ratedUsers));
+          const ratedKey = rideId
+            ? `${rideId}_${targetUserId}`
+            : String(targetUserId);
+          addStoredId(RATED_USERS_KEY, ratedKey);
         }
+
+        usePendingReviewStore.getState().refresh();
       } catch (e) {
         console.error('[Rating] Failed to update storage flags:', e);
       }
@@ -142,7 +135,16 @@ export const useRating = (params: {
     } finally {
       setIsSubmitting(false);
     }
-  }, [categories, ratings, reviewText, rideId, targetUserId, navigation, t]);
+  }, [
+    categories,
+    ratings,
+    reviewText,
+    rideId,
+    targetUserId,
+    targetUserRole,
+    navigation,
+    t,
+  ]);
 
   const onBack = useCallback(() => {
     navigation.goBack();

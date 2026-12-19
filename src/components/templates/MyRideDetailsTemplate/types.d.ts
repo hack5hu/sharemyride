@@ -19,6 +19,8 @@ export interface MyRideStop {
 
 export interface MyRideDetailsData {
   id: string;
+  rideId?: string | number;
+  bookingId?: string | number;
   startTime?: string;
   duration?: string;
   availableSeats?: number;

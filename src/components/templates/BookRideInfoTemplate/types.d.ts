@@ -28,6 +28,7 @@ export interface BookRideInfoTemplateProps {
   rideType: RideType;
   onSetRideType: (type: RideType) => void;
   pendingReview?: PendingReviewInfo | null;
+  pendingReviewCount?: number;
   onRateReview?: (review: PendingReviewInfo) => void;
   onDismissReview?: (rideId: string) => void;
 }

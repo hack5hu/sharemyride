@@ -36,9 +36,18 @@ export const DismissButton = styled.Pressable`
 
 export const ActionRow = styled(Box)`
   flex-direction: row;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
 `;
+
+export const PendingBadge = styled(Box)`
+  background-color: ${({ theme }) => `${theme.colors.warning}26`};
+  border-radius: ${moderateScale(999)}px;
+  padding-horizontal: ${scale(10)}px;
+  padding-vertical: ${verticalScale(4)}px;
+`;
+
+export const PendingSpacer = styled(Box)``;
 
 export const RateActionPill = styled.Pressable`
   background-color: ${({ theme }) => theme.colors.primary};

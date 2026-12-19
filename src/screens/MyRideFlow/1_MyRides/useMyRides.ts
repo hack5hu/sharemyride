@@ -7,10 +7,9 @@ import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { RideService } from '@/serviceManager/RideService';
+import { usePendingReviewStore } from '@/store/usePendingReviewStore';
 import { getErrorMessage } from '@/utils/error';
 import {
-  dismissPendingReview,
-  findPendingReview,
   type PendingReviewInfo,
   type PendingReviewRide,
 } from '@/utils/pendingReview';
@@ -217,21 +216,31 @@ export const useMyRides = (): MyRidesHookData => {
 
   const isFocused = useIsFocused();
   const { navigate } = useAppNavigation();
-  const [dismissVersion, setDismissVersion] = useState(0);
 
   const archiveData = rides?.[2]?.data;
-  const [pendingReview, setPendingReview] =
-    useState<PendingReviewInfo | null>(null);
+  const pendingReview = usePendingReviewStore(state => state.pendingReview);
+  const pendingReviews = usePendingReviewStore(state => state.pendingReviews);
+  const pendingReviewCount = usePendingReviewStore(
+    state => state.pendingCount,
+  );
+  const syncFromRides = usePendingReviewStore(state => state.syncFromRides);
+  const dismissReview = usePendingReviewStore(state => state.dismissReview);
+  const refreshPendingReviews = usePendingReviewStore(state => state.refresh);
 
   useEffect(() => {
-    setPendingReview(findPendingReview((archiveData || []) as PendingReviewRide[]));
-  }, [archiveData, dismissVersion, isFocused]);
+    if (Array.isArray(archiveData)) {
+      syncFromRides(archiveData as PendingReviewRide[]);
+    }
+  }, [archiveData, syncFromRides]);
+
+  useEffect(() => {
+    if (isFocused) {
+      refreshPendingReviews();
+    }
+  }, [isFocused, refreshPendingReviews]);
 
   const onRateReview = useCallback(
     (review: PendingReviewInfo) => {
-      dismissPendingReview(review.rideId);
-      setDismissVersion(v => v + 1);
-
       if (review.isDriver) {
         navigate('RideDetails', {
           rideId: review.rideId,
@@ -252,10 +261,12 @@ export const useMyRides = (): MyRidesHookData => {
     [navigate, tRating.defaultDriverName],
   );
 
-  const onDismissReview = useCallback((rideId: string) => {
-    dismissPendingReview(rideId);
-    setDismissVersion(v => v + 1);
-  }, []);
+  const onDismissReview = useCallback(
+    (rideId: string) => {
+      dismissReview(rideId);
+    },
+    [dismissReview],
+  );
 
   return {
     activeTab,
@@ -278,6 +289,8 @@ export const useMyRides = (): MyRidesHookData => {
     mappedRequests,
     hasRequests,
     pendingReview,
+    pendingReviews,
+    pendingReviewCount,
     onRateReview,
     onDismissReview,
     onMenuPress: () => {},

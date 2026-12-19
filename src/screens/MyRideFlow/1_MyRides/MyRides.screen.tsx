@@ -16,8 +16,10 @@ import { MyRidesHeader } from '@/components/organisms/MyRidesHeader';
 import { RideItem } from '@/components/organisms/RideItem';
 import { RideListHeader } from '@/components/organisms/RideListHeader';
 import { MyRidesTemplate } from '@/components/templates/MyRidesTemplate';
+import { useLocale } from '@/constants/localization';
 import { useTranslation } from '@/hooks/useTranslation';
 import { scale, verticalScale } from '@/styles';
+import { type PendingReviewInfo } from '@/utils/pendingReview';
 import { useMyRides } from './useMyRides';
 
 const USER_AVATAR =
@@ -26,6 +28,7 @@ const SCREEN_WIDTH = Dimensions.get('window').width;
 
 export const MyRidesScreen: React.FC = memo(() => {
   const { t } = useTranslation();
+  const { rating: tRating } = useLocale();
   const theme = useTheme();
   const {
     activeTab,
@@ -47,6 +50,8 @@ export const MyRidesScreen: React.FC = memo(() => {
     hasRequests,
     mappedRequests,
     pendingReview,
+    pendingReviews = [],
+    pendingReviewCount = 0,
     onRateReview,
     onDismissReview,
     confirmModalConfig,
@@ -80,21 +85,51 @@ export const MyRidesScreen: React.FC = memo(() => {
     [TABS, activeTab, onTabChange],
   );
 
+  const pendingReviewMap = useMemo(() => {
+    const map = new Map<string, PendingReviewInfo>();
+    pendingReviews.forEach(review => {
+      map.set(review.rideId, review);
+    });
+
+    return map;
+  }, [pendingReviews]);
+
   const renderItem = useCallback(
-    ({ item, activeTab: tab }: { item: any; activeTab: string }) => (
-      <RideItem
-        item={item}
-        activeTab={tab as any}
-        onRidePress={onRidePress}
-        onChatPress={onChatPress}
-        onCancelRide={onCancelRide}
-        onRemoveDraft={onRemoveDraft}
-        onAcceptRide={onAcceptRide}
-        onRejectRide={onRejectRide}
-        isActionLoading={isActionLoading}
-      />
-    ),
+    ({ item, activeTab: tab }: { item: any; activeTab: string }) => {
+      const lookupId = String(item.rideId ?? item.id ?? '');
+      const reviewForItem =
+        tab === 'archive' ? pendingReviewMap.get(lookupId) : undefined;
+      const rateLabel = reviewForItem
+        ? reviewForItem.isDriver
+          ? tRating.rateRidersShort
+          : tRating.rateDriverShort
+        : undefined;
+
+      return (
+        <RideItem
+          item={item}
+          activeTab={tab as any}
+          onRidePress={onRidePress}
+          onChatPress={onChatPress}
+          onCancelRide={onCancelRide}
+          onRemoveDraft={onRemoveDraft}
+          onAcceptRide={onAcceptRide}
+          onRejectRide={onRejectRide}
+          isActionLoading={isActionLoading}
+          needsRating={Boolean(reviewForItem)}
+          rateLabel={rateLabel}
+          onRatePress={
+            reviewForItem && onRateReview
+              ? () => onRateReview(reviewForItem)
+              : undefined
+          }
+        />
+      );
+    },
     [
+      pendingReviewMap,
+      tRating.rateRidersShort,
+      tRating.rateDriverShort,
       onRidePress,
       onChatPress,
       onCancelRide,
@@ -102,6 +137,7 @@ export const MyRidesScreen: React.FC = memo(() => {
       onAcceptRide,
       onRejectRide,
       isActionLoading,
+      onRateReview,
     ],
   );
 
@@ -134,9 +170,6 @@ export const MyRidesScreen: React.FC = memo(() => {
           draftsCount={drafts?.length || 0}
           onClearDrafts={onClearDrafts}
           requests={mappedRequests}
-          pendingReview={pendingReview}
-          onRatePress={onRateReview}
-          onDismissReview={onDismissReview}
         />
       );
 
@@ -188,9 +221,6 @@ export const MyRidesScreen: React.FC = memo(() => {
       renderItem,
       onLoadMore,
       onRefresh,
-      pendingReview,
-      onRateReview,
-      onDismissReview,
     ],
   );
 
@@ -205,6 +235,10 @@ export const MyRidesScreen: React.FC = memo(() => {
             onProfilePress={() => {}}
             userAvatarUri={USER_AVATAR}
             hasRequests={hasRequests}
+            pendingReviewCount={pendingReviewCount}
+            pendingReview={pendingReview}
+            onRateReview={onRateReview}
+            onDismissReview={onDismissReview}
           />
         }
         bottomNav={<BottomNav activeTab="MY_RIDES" />}

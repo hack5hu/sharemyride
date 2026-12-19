@@ -74,6 +74,23 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       } = mapRideDetailsData(ride, translations, isDriver);
 
       const showFooter = !isArchived;
+      const resolvedRideId = String(ride.rideId ?? ride.id ?? ride.bookingId ?? '');
+      const pinPassengersToTop = isCompleted && isDriver;
+
+      const passengerSection = (
+        <PassengerManagement
+          rideId={resolvedRideId}
+          isDriver={isDriver}
+          passengers={passengerData}
+          seatsLeft={ride.availableSeats ?? ride.seatsLeft ?? 0}
+          onCancelPassenger={onCancelPassenger}
+          onPassengerPress={handlePassengerProfile}
+          hideActions={isArchived}
+          vehicleType={ride.vehicle?.type}
+          onRatePassenger={onRatePassenger}
+          isCompleted={isCompleted}
+        />
+      );
 
       return (
         <S.Root>
@@ -110,6 +127,8 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                       t={translations.rating}
                     />
                   )}
+
+                {pinPassengersToTop && passengerSection}
 
                 <S.SectionCard>
                   <S.TimelineLabelRow>
@@ -191,17 +210,7 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                   />
                 )}
 
-                <PassengerManagement
-                  isDriver={isDriver}
-                  passengers={passengerData}
-                  seatsLeft={ride.availableSeats ?? ride.seatsLeft ?? 0}
-                  onCancelPassenger={onCancelPassenger}
-                  onPassengerPress={handlePassengerProfile}
-                  hideActions={isArchived}
-                  vehicleType={ride.vehicle?.type}
-                  onRatePassenger={onRatePassenger}
-                  isCompleted={isCompleted}
-                />
+                {!pinPassengersToTop && passengerSection}
               </S.ContentPadding>
             </S.ScrollContent>
 

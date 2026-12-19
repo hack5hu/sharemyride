@@ -28,6 +28,7 @@ export const BookRideInfoScreen: React.FC = React.memo(() => {
     rideType,
     setRideType,
     pendingReview,
+    pendingReviewCount,
     handleRateReview,
     handleDismissReview,
   } = useBookRideInfo();
@@ -58,6 +59,7 @@ export const BookRideInfoScreen: React.FC = React.memo(() => {
       rideType={rideType}
       onSetRideType={setRideType}
       pendingReview={pendingReview}
+      pendingReviewCount={pendingReviewCount}
       onRateReview={handleRateReview}
       onDismissReview={handleDismissReview}
     />

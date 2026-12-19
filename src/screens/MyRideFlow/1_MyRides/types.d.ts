@@ -47,6 +47,8 @@ export interface MyRidesHookData {
   mappedRequests: any[];
   hasRequests: boolean;
   pendingReview?: PendingReviewInfo | null;
+  pendingReviews?: PendingReviewInfo[];
+  pendingReviewCount?: number;
   onRateReview?: (review: PendingReviewInfo) => void;
   onDismissReview?: (rideId: string) => void;
   onMenuPress: () => void;
