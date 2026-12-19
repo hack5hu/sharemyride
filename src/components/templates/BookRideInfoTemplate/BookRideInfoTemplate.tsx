@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActiveRideBanner } from '@/components/molecules/ActiveRideBanner';
 import { PendingReviewCard } from '@/components/molecules/PendingReviewCard';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { BottomNav } from '@/components/organisms/BottomNav';
@@ -41,6 +42,8 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
       pendingReviewCount,
       onRateReview,
       onDismissReview,
+      upcomingRide,
+      onPressUpcomingRide,
     }) => {
       const insets = useSafeAreaInsets();
 
@@ -66,6 +69,13 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
                 </S.HeaderTitleHighlight>
               </S.HeaderTitle>
             </S.Header>
+
+            {!!upcomingRide && !!onPressUpcomingRide && (
+              <ActiveRideBanner
+                role={upcomingRide.role}
+                onPress={onPressUpcomingRide}
+              />
+            )}
 
             <S.HeroSection>
               <S.HeroTitle>{t.heroTitle}</S.HeroTitle>
@@ -148,6 +158,8 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
           pendingReviewCount,
           onRateReview,
           onDismissReview,
+          upcomingRide,
+          onPressUpcomingRide,
         ],
       );
 

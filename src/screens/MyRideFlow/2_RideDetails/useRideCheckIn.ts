@@ -22,6 +22,9 @@ interface RawPassenger {
   name?: string;
   profilePhotoUrl?: string | null;
   photoUrl?: string | null;
+  phoneNumber?: string | null;
+  phone?: string | null;
+  status?: string | null;
   sourceStopName?: string;
   seats?: string[];
   seatNames?: string[];
@@ -98,6 +101,8 @@ export const useRideCheckIn = ({
         userId: String(p.passengerId ?? p.userId ?? id),
         name: p.name || 'Passenger',
         avatar: p.profilePhotoUrl ?? p.photoUrl ?? undefined,
+        phone: p.phoneNumber ?? p.phone ?? undefined,
+        bookingStatus: p.status ?? undefined,
         pickupLocation: p.sourceStopName || '',
         seatCount: seats.length || p.seatCount || p.seatIds?.length || 1,
         seats,

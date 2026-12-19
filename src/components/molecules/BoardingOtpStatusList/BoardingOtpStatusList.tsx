@@ -34,9 +34,11 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
       togglingBookingId = null,
       disabled = false,
       onToggleBoarded,
+      onChatPress,
+      onCallPress,
     }) => {
       const theme = useTheme();
-      const { boardingOtp: t } = useLocale();
+      const { boardingOtp: t, activeRidePassenger: tPassenger } = useLocale();
 
       const checkedInCount = useMemo(
         () => passengers.filter(p => p.checkedIn).length,
@@ -51,7 +53,10 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
         [checkedInCount, passengers.length, t.checkInProgress],
       );
 
-      const getTripLabel = (tripStatus: TripCheckInStatus | null, checkedIn: boolean) => {
+      const getTripLabel = (
+        tripStatus: TripCheckInStatus | null,
+        checkedIn: boolean,
+      ) => {
         if (tripStatus === TripCheckInStatus.COMPLETED) return t.tripCompleted;
         if (tripStatus === TripCheckInStatus.NO_SHOW) return t.tripNoShow;
         if (tripStatus === TripCheckInStatus.CHECKED_IN || checkedIn) {
@@ -82,16 +87,6 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
             </Typography>
           </S.HeaderRow>
 
-          {!!onToggleBoarded && passengers.length > 0 && !disabled && (
-            <Typography
-              variant="body"
-              size="sm"
-              color={theme.colors.on_surface_variant}
-            >
-              {t.markedInCarLabel}
-            </Typography>
-          )}
-
           {passengers.length === 0 ? (
             <S.EmptyBox>
               <Typography
@@ -106,12 +101,11 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
             <S.List>
               {passengers.map(passenger => {
                 const isBusy = togglingBookingId === passenger.bookingId;
-                const statusColor =
-                  passenger.checkedIn
-                    ? theme.colors.on_primary_fixed
-                    : passenger.tripStatus === TripCheckInStatus.NO_SHOW
-                      ? theme.colors.on_error_container
-                      : theme.colors.on_surface;
+                const statusColor = passenger.checkedIn
+                  ? theme.colors.on_primary_fixed
+                  : passenger.tripStatus === TripCheckInStatus.NO_SHOW
+                    ? theme.colors.on_error_container
+                    : theme.colors.on_surface;
                 const pillStatus = passenger.checkedIn
                   ? BoardingOtpStatus.VERIFIED
                   : passenger.tripStatus === TripCheckInStatus.NO_SHOW
@@ -130,7 +124,7 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
                     ? t.checkedInByDriver
                     : passenger.boardedBy === BoardedBy.PASSENGER
                       ? t.checkedInByPassenger
-                      : t.waitingForOtp;
+                      : passenger.bookingStatus || t.waitingForOtp;
 
                 return (
                   <S.Row
@@ -179,6 +173,48 @@ export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
                       >
                         {boardedHint}
                       </Typography>
+                      {(!!onChatPress || (!!onCallPress && !!passenger.phone)) && (
+                        <S.ContactRow>
+                          {!!onChatPress && (
+                            <S.ContactPill
+                              onPress={() => onChatPress(passenger)}
+                            >
+                              <Icon
+                                name="chat-bubble-outline"
+                                size={moderateScale(12)}
+                                color={theme.colors.primary}
+                              />
+                              <Typography
+                                variant="label"
+                                size="sm"
+                                weight="bold"
+                                color={theme.colors.primary}
+                              >
+                                {tPassenger.chat}
+                              </Typography>
+                            </S.ContactPill>
+                          )}
+                          {!!onCallPress && !!passenger.phone && (
+                            <S.ContactPill
+                              onPress={() => onCallPress(passenger)}
+                            >
+                              <Icon
+                                name="call"
+                                size={moderateScale(12)}
+                                color={theme.colors.primary}
+                              />
+                              <Typography
+                                variant="label"
+                                size="sm"
+                                weight="bold"
+                                color={theme.colors.primary}
+                              >
+                                {passenger.phone}
+                              </Typography>
+                            </S.ContactPill>
+                          )}
+                        </S.ContactRow>
+                      )}
                     </S.PassengerMeta>
 
                     <S.RightColumn>

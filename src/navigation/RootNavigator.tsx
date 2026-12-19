@@ -17,6 +17,7 @@ import { ChatDetailsScreen } from '@/screens/Chat/2_ChatDetails';
 import { SelectLocationScreen } from '@/screens/Chat/3_SelectLocation';
 import { MyRidesScreen } from '@/screens/MyRideFlow/1_MyRides';
 import { RideDetailsScreen } from '@/screens/MyRideFlow/2_RideDetails';
+import { RideCheckInScreen } from '@/screens/MyRideFlow/3_RideCheckIn';
 import { CancelBookingScreen } from '@/screens/MyRideFlow/3_CancelBooking';
 import { CancelRideScreen } from '@/screens/CancelRide';
 import { LocationSelectionScreen } from '@/screens/PublishFlow/1_LocationSelection';
@@ -236,6 +237,7 @@ export const RootNavigator = () => {
             name="RideDetails"
             component={RideDetailsScreen as any}
           />
+          <Stack.Screen name="RideCheckIn" component={RideCheckInScreen} />
           <Stack.Screen name="CancelBooking" component={CancelBookingScreen} />
           <Stack.Screen
             name="CancelRide"

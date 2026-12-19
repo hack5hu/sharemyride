@@ -105,10 +105,15 @@ export class NotificationService {
 
     if (
       (upperType === RideCheckInNotificationType.PASSENGER_CHECKED_IN ||
-        upperType === RideCheckInNotificationType.RIDE_STARTED ||
-        upperType === RideCheckInNotificationType.RIDE_COMPLETED) &&
+        upperType === RideCheckInNotificationType.RIDE_STARTED) &&
       rideIdVal
     ) {
+      navigate('RideCheckIn', { rideId: String(rideIdVal) });
+
+      return;
+    }
+
+    if (upperType === RideCheckInNotificationType.RIDE_COMPLETED && rideIdVal) {
       navigate('RideDetails', { rideId: String(rideIdVal) });
 
       return;

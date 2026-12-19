@@ -76,6 +76,9 @@ export type RootStackParamList = {
     status?: string;
     cancellationReason?: string;
   };
+  RideCheckIn: {
+    rideId: string;
+  };
   CancelRide: {
     rideId?: string;
   };

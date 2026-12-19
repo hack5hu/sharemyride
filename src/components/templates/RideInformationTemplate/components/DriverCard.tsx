@@ -22,6 +22,7 @@ export interface DriverCardProps {
   };
   handleDriverProfile: () => void;
   handleChat: () => void;
+  handleCall?: () => void;
   showChat?: boolean;
   isCompleted?: boolean;
 }
@@ -31,6 +32,7 @@ export const DriverCard: React.FC<DriverCardProps> = React.memo(
     driver,
     handleDriverProfile,
     handleChat,
+    handleCall,
     showChat = true,
     isCompleted,
   }) => {
@@ -133,6 +135,16 @@ export const DriverCard: React.FC<DriverCardProps> = React.memo(
                 {locale.rating?.ratedStatus || 'Rated'}
               </Typography>
             </S.RatedBadge>
+          )}
+
+          {Boolean(handleCall) && Boolean(driver.phoneNumber) && (
+            <S.ChatButton onPress={handleCall} activeOpacity={0.8}>
+              <Icon
+                name="call"
+                size={moderateScale(18)}
+                color={theme.colors.primary}
+              />
+            </S.ChatButton>
           )}
 
           {showChat && Boolean(handleChat) && (

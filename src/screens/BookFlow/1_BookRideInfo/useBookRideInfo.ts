@@ -12,6 +12,7 @@ import { RideService, type SearchRidePayload } from '@/serviceManager/RideServic
 import { useBookRideStore, type RecentSearch } from '@/store/useBookRideStore';
 import { getErrorMessage } from '@/utils/error';
 import { usePendingReview } from './usePendingReview';
+import { useUpcomingCheckInRide } from './useUpcomingCheckInRide';
 
 export const useBookRideInfo = () => {
   const { navigate } = useAppNavigation();
@@ -200,10 +201,17 @@ export const useBookRideInfo = () => {
     handleDismissReview,
   } = usePendingReview();
 
+  const {
+    upcomingRide,
+    checkUpcomingRide,
+    handleOpenUpcomingRide,
+  } = useUpcomingCheckInRide();
+
   useFocusEffect(
     useCallback(() => {
       setIsSearching(false);
       checkPendingReview();
+      checkUpcomingRide();
       let backPressCount = 0;
       const onBackPress = () => {
         if (backPressCount === 0) {
@@ -232,7 +240,7 @@ export const useBookRideInfo = () => {
       return () => {
         subscription.remove();
       };
-    }, [checkPendingReview]),
+    }, [checkPendingReview, checkUpcomingRide]),
   );
 
   return {
@@ -263,5 +271,7 @@ export const useBookRideInfo = () => {
     pendingReviewCount: pendingCount,
     handleRateReview,
     handleDismissReview,
+    upcomingRide,
+    handleOpenUpcomingRide,
   };
 };

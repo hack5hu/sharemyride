@@ -23,6 +23,8 @@ export interface BoardingOtpPassengerEntry {
   userId: string;
   name: string;
   avatar?: string;
+  phone?: string;
+  bookingStatus?: string;
   pickupLocation: string;
   seatCount: number;
   seats: string[];

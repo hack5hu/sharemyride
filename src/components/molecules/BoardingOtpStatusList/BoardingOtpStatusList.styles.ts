@@ -72,3 +72,20 @@ export const EmptyBox = styled(Box)`
   padding: ${verticalScale(16)}px ${scale(12)}px;
   align-items: center;
 `;
+
+export const ContactRow = styled(Box)`
+  flex-direction: row;
+  align-items: center;
+  gap: ${scale(8)}px;
+  margin-top: ${verticalScale(4)}px;
+`;
+
+export const ContactPill = styled.Pressable`
+  flex-direction: row;
+  align-items: center;
+  gap: ${scale(4)}px;
+  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
+  border-radius: ${moderateScale(999)}px;
+  padding-horizontal: ${scale(8)}px;
+  padding-vertical: ${verticalScale(4)}px;
+`;

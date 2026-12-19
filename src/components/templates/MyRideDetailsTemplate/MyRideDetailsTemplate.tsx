@@ -6,7 +6,6 @@ import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
 import { BoardingOtpDriverCard } from '@/components/molecules/BoardingOtpDriverCard';
 import { BoardingOtpPassengerCard } from '@/components/molecules/BoardingOtpPassengerCard';
-import { BoardingOtpStatusList } from '@/components/molecules/BoardingOtpStatusList';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { RideTimeline } from '@/components/molecules/RideTimeline/RideTimeline';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
@@ -134,23 +133,15 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                     />
                   )}
 
-                {showCheckIn && rideCheckIn && isDriver && (
-                  <>
-                    {!isCompleted && (
-                      <BoardingOtpDriverCard
-                        otp={rideCheckIn.boardingCode}
-                        verifiedCount={rideCheckIn.checkedInCount}
-                        totalPassengers={rideCheckIn.totalPassengers}
-                        started={false}
-                        completed={isCompleted}
-                        onCopyOtp={rideCheckIn.onCopyCode}
-                      />
-                    )}
-                    <BoardingOtpStatusList
-                      passengers={rideCheckIn.passengers}
-                      disabled={isCompleted}
-                    />
-                  </>
+                {showCheckIn && rideCheckIn && isDriver && !isCompleted && (
+                  <BoardingOtpDriverCard
+                    otp={rideCheckIn.boardingCode}
+                    verifiedCount={rideCheckIn.checkedInCount}
+                    totalPassengers={rideCheckIn.totalPassengers}
+                    started={false}
+                    completed={isCompleted}
+                    onCopyOtp={rideCheckIn.onCopyCode}
+                  />
                 )}
 
                 {showCheckIn && rideCheckIn && !isDriver && (

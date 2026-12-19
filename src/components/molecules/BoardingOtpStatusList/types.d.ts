@@ -5,4 +5,6 @@ export interface BoardingOtpStatusListProps {
   togglingBookingId?: string | null;
   disabled?: boolean;
   onToggleBoarded?: (bookingId: string, nextBoarded: boolean) => void;
+  onChatPress?: (passenger: BoardingOtpPassengerEntry) => void;
+  onCallPress?: (passenger: BoardingOtpPassengerEntry) => void;
 }

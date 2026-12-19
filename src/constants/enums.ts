@@ -119,3 +119,8 @@ export enum RideCheckInNotificationType {
   RIDE_COMPLETED = 'RIDE_COMPLETED',
 }
 
+export enum CheckInRole {
+  DRIVER = 'DRIVER',
+  PASSENGER = 'PASSENGER',
+}
+
