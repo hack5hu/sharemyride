@@ -25,7 +25,7 @@ export const List = styled(Box)`
   gap: ${verticalScale(8)}px;
 `;
 
-export const Row = styled(Box)`
+export const Row = styled.Pressable`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;

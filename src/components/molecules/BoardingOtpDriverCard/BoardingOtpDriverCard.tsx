@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Box } from '@/components/atoms/Box';
+import { Button } from '@/components/atoms/Button';
 import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
 import { useLocale } from '@/constants/localization';
@@ -15,23 +16,26 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
       otp,
       verifiedCount,
       totalPassengers,
+      started = false,
+      completed = false,
+      message,
       isLoading = false,
-      isRefreshing = false,
+      isStartingRide = false,
+      isCompletingRide = false,
       errorMessage,
       onCopyOtp,
-      onRefreshOtp,
+      onStartRide,
+      onEndRide,
       onRetry,
     }) => {
       const theme = useTheme();
       const { boardingOtp: t } = useLocale();
 
       const sanitizedOtp = useMemo(() => (otp || '').trim().slice(0, 3), [otp]);
+      const hasCode = sanitizedOtp.length === 3;
       const digits = useMemo(
-        () =>
-          sanitizedOtp.length === 3
-            ? sanitizedOtp.split('')
-            : ['—', '—', '—'],
-        [sanitizedOtp],
+        () => (hasCode ? sanitizedOtp.split('') : ['—', '—', '—']),
+        [hasCode, sanitizedOtp],
       );
 
       const allVerified =
@@ -39,17 +43,17 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
 
       const progressLabel = useMemo(
         () =>
-          t.verifiedProgress
+          t.checkInProgress
             .replace('{{verified}}', String(verifiedCount))
             .replace('{{total}}', String(totalPassengers)),
-        [t.verifiedProgress, verifiedCount, totalPassengers],
+        [t.checkInProgress, verifiedCount, totalPassengers],
       );
 
       const handleCopy = useCallback(() => {
-        if (sanitizedOtp.length === 3) {
+        if (hasCode) {
           onCopyOtp(sanitizedOtp);
         }
-      }, [onCopyOtp, sanitizedOtp]);
+      }, [hasCode, onCopyOtp, sanitizedOtp]);
 
       return (
         <S.Card>
@@ -76,7 +80,7 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
                   size="sm"
                   color={theme.colors.on_surface_variant}
                 >
-                  {t.driverCardSubtitle}
+                  {message || t.driverCardSubtitle}
                 </Typography>
               </S.TitleTextGroup>
             </S.TitleGroup>
@@ -102,20 +106,22 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
               <Loader message={t.loadingOtp} />
             </Box>
           ) : (
-            <S.DigitsRow>
-              {digits.map((digit, index) => (
-                <S.DigitTile key={`digit-${index}`}>
-                  <Typography
-                    variant="display"
-                    size="sm"
-                    weight="bold"
-                    color={theme.colors.on_primary_fixed}
-                  >
-                    {digit}
-                  </Typography>
-                </S.DigitTile>
-              ))}
-            </S.DigitsRow>
+            !completed && (
+              <S.DigitsRow>
+                {digits.map((digit, index) => (
+                  <S.DigitTile key={`digit-${index}`}>
+                    <Typography
+                      variant="display"
+                      size="sm"
+                      weight="bold"
+                      color={theme.colors.on_primary_fixed}
+                    >
+                      {digit}
+                    </Typography>
+                  </S.DigitTile>
+                ))}
+              </S.DigitsRow>
+            )
           )}
 
           {!!errorMessage && (
@@ -130,48 +136,72 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
             </S.ErrorBox>
           )}
 
-          <S.ActionsRow>
-            {sanitizedOtp.length === 3 && (
-              <S.ActionPill
-                onPress={handleCopy}
-                accessibilityLabel={t.copyOtp}
-              >
-                <Icon
-                  name="content-copy"
-                  size={moderateScale(14)}
-                  color={theme.colors.primary}
-                />
-                <Typography
-                  variant="label"
-                  size="sm"
-                  weight="bold"
-                  color={theme.colors.primary}
+          {!completed && (
+            <S.ActionsRow>
+              {hasCode && (
+                <S.ActionPill
+                  onPress={handleCopy}
+                  accessibilityLabel={t.copyOtp}
                 >
-                  {t.copyOtp}
-                </Typography>
-              </S.ActionPill>
-            )}
+                  <Icon
+                    name="content-copy"
+                    size={moderateScale(14)}
+                    color={theme.colors.primary}
+                  />
+                  <Typography
+                    variant="label"
+                    size="sm"
+                    weight="bold"
+                    color={theme.colors.primary}
+                  >
+                    {t.copyOtp}
+                  </Typography>
+                </S.ActionPill>
+              )}
 
-            <S.ActionPill
-              onPress={sanitizedOtp.length === 3 || !onRetry ? onRefreshOtp : onRetry}
-              disabled={isRefreshing || isLoading}
-              accessibilityLabel={t.refreshOtp}
+              {onRetry && !hasCode && !isLoading && (
+                <S.ActionPill
+                  onPress={onRetry}
+                  accessibilityLabel={t.retryLabel}
+                >
+                  <Icon
+                    name="refresh"
+                    size={moderateScale(14)}
+                    color={theme.colors.on_surface_variant}
+                  />
+                  <Typography
+                    variant="label"
+                    size="sm"
+                    weight="bold"
+                    color={theme.colors.on_surface_variant}
+                  >
+                    {t.retryLabel}
+                  </Typography>
+                </S.ActionPill>
+              )}
+            </S.ActionsRow>
+          )}
+
+          {!completed && !started && onStartRide && (
+            <Button
+              onPress={onStartRide}
+              loading={isStartingRide}
+              disabled={isStartingRide || isLoading}
             >
-              <Icon
-                name="refresh"
-                size={moderateScale(14)}
-                color={theme.colors.on_surface_variant}
-              />
-              <Typography
-                variant="label"
-                size="sm"
-                weight="bold"
-                color={theme.colors.on_surface_variant}
-              >
-                {isRefreshing ? t.refreshingOtp : sanitizedOtp.length === 3 ? t.refreshOtp : t.retryLabel}
-              </Typography>
-            </S.ActionPill>
-          </S.ActionsRow>
+              {isStartingRide ? t.startingRideButton : t.startRideButton}
+            </Button>
+          )}
+
+          {!completed && started && onEndRide && (
+            <Button
+              variant="secondary"
+              onPress={onEndRide}
+              loading={isCompletingRide}
+              disabled={isCompletingRide || isLoading}
+            >
+              {isCompletingRide ? t.endingRideButton : t.endRideButton}
+            </Button>
+          )}
         </S.Card>
       );
     },

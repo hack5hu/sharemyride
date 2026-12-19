@@ -15,9 +15,12 @@ export const BoardingOtpPassengerCard: React.FC<BoardingOtpPassengerCardProps> =
   React.memo(
     ({
       status,
+      checkedIn = false,
+      canCheckIn = true,
+      isLockedOut = false,
+      hintMessage,
       enteredOtp,
       verifiedAt,
-      attemptsRemaining,
       isVerifying = false,
       errorMessage,
       onVerifyOtp,
@@ -27,14 +30,12 @@ export const BoardingOtpPassengerCard: React.FC<BoardingOtpPassengerCardProps> =
       const { boardingOtp: t } = useLocale();
       const [otpValue, setOtpValue] = useState('');
 
-      const isVerified = status === BoardingOtpStatus.VERIFIED;
-      const isLocked = status === BoardingOtpStatus.LOCKED;
-      const isExpired = status === BoardingOtpStatus.EXPIRED;
+      const isVerified = checkedIn || status === BoardingOtpStatus.VERIFIED;
+      const isLocked = isLockedOut || status === BoardingOtpStatus.LOCKED;
       const hasError =
         Boolean(errorMessage) ||
         status === BoardingOtpStatus.INVALID ||
-        isLocked ||
-        isExpired;
+        isLocked;
 
       const handleTextChange = useCallback(
         (text: string) => {
@@ -49,25 +50,90 @@ export const BoardingOtpPassengerCard: React.FC<BoardingOtpPassengerCardProps> =
       const handleSubmit = useCallback(
         (code?: string) => {
           const finalCode = (code ?? otpValue).trim();
-          if (finalCode.length === 3 && !isVerifying && !isLocked && !isExpired) {
+          if (finalCode.length === 3 && !isVerifying && !isLocked && canCheckIn) {
             onVerifyOtp(finalCode);
           }
         },
-        [isExpired, isLocked, isVerifying, onVerifyOtp, otpValue],
+        [canCheckIn, isLocked, isVerifying, onVerifyOtp, otpValue],
       );
 
       const resolvedError = useMemo(() => {
         if (errorMessage) return errorMessage;
         if (isLocked) return t.statusLockedDetail;
-        if (isExpired) return t.statusExpiredDetail;
         if (status === BoardingOtpStatus.INVALID) return t.invalidOtpError;
 
         return '';
-      }, [errorMessage, isExpired, isLocked, status, t]);
+      }, [errorMessage, isLocked, status, t]);
 
       if (isVerified) {
         return (
           <VerifiedOtpView enteredOtp={enteredOtp} verifiedAt={verifiedAt} />
+        );
+      }
+
+      if (isLocked) {
+        return (
+          <S.Card $verified={false}>
+            <S.HeaderRow>
+              <S.IconBadge $verified={false}>
+                <Icon
+                  name="lock"
+                  size={moderateScale(22)}
+                  color={theme.colors.error}
+                />
+              </S.IconBadge>
+              <S.HeaderTextGroup>
+                <Typography
+                  variant="title"
+                  size="sm"
+                  weight="bold"
+                  color={theme.colors.on_surface}
+                >
+                  {t.statusLocked}
+                </Typography>
+                <Typography
+                  variant="body"
+                  size="sm"
+                  color={theme.colors.on_error_container}
+                >
+                  {resolvedError}
+                </Typography>
+              </S.HeaderTextGroup>
+            </S.HeaderRow>
+          </S.Card>
+        );
+      }
+
+      if (!canCheckIn) {
+        return (
+          <S.Card $verified={false}>
+            <S.HeaderRow>
+              <S.IconBadge $verified={false}>
+                <Icon
+                  name="schedule"
+                  size={moderateScale(22)}
+                  color={theme.colors.primary}
+                />
+              </S.IconBadge>
+              <S.HeaderTextGroup>
+                <Typography
+                  variant="title"
+                  size="sm"
+                  weight="bold"
+                  color={theme.colors.on_surface}
+                >
+                  {t.passengerCardTitle}
+                </Typography>
+                <Typography
+                  variant="body"
+                  size="sm"
+                  color={theme.colors.on_surface_variant}
+                >
+                  {hintMessage || t.passengerCardSubtitle}
+                </Typography>
+              </S.HeaderTextGroup>
+            </S.HeaderRow>
+          </S.Card>
         );
       }
 
@@ -106,7 +172,7 @@ export const BoardingOtpPassengerCard: React.FC<BoardingOtpPassengerCardProps> =
               onTextChange={handleTextChange}
               onFilled={handleSubmit}
               error={hasError}
-              disabled={isVerifying || isLocked || isExpired}
+              disabled={isVerifying}
             />
           </S.OtpWrapper>
 
@@ -120,32 +186,16 @@ export const BoardingOtpPassengerCard: React.FC<BoardingOtpPassengerCardProps> =
               >
                 {resolvedError}
               </Typography>
-              {attemptsRemaining !== undefined &&
-                attemptsRemaining >= 0 &&
-                !isLocked && (
-                  <Typography
-                    variant="body"
-                    size="sm"
-                    color={theme.colors.on_error_container}
-                  >
-                    {t.attemptsRemaining.replace(
-                      '{{count}}',
-                      String(attemptsRemaining),
-                    )}
-                  </Typography>
-                )}
             </S.FeedbackBox>
           )}
 
           <S.ButtonWrapper>
             <Button
               onPress={() => handleSubmit(otpValue)}
-              disabled={
-                otpValue.length < 3 || isVerifying || isLocked || isExpired
-              }
+              disabled={otpValue.length < 3 || isVerifying}
               loading={isVerifying}
             >
-              {isVerifying ? t.verifyingButton : t.verifyButton}
+              {isVerifying ? t.checkingInButton : t.checkInButton}
             </Button>
           </S.ButtonWrapper>
         </S.Card>

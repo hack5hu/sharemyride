@@ -8,7 +8,6 @@ import { useSettingsStore } from './settings';
 import { useAuthStore } from './useAuthStore';
 import { useBookRideStore } from './useBookRideStore';
 import { useChatStore } from './useChatStore';
-import { useLiveRideStore } from './useLiveRideStore';
 import { useLocationStore } from './useLocationStore';
 import { useMyRidesStore } from './useMyRidesStore';
 import { useNetworkLoggerStore } from './useNetworkLoggerStore';
@@ -141,9 +140,6 @@ export const resetAllStores = () => {
 
   // 8b. Pending Review Store
   usePendingReviewStore.getState().reset();
-
-  // 8c. Live Ride / Boarding OTP Store
-  useLiveRideStore.getState().resetLiveRide();
 
   // 9. Settings Store (Reset theme, language, and notification settings)
   useSettingsStore.setState({

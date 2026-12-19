@@ -1,5 +1,8 @@
+import type { RideCheckInState } from '@/types/rideCheckIn';
+
 export interface RideDetailsTemplateProps {
   ride: any;
+  rideCheckIn?: RideCheckInState;
   isLoading: boolean;
   isDriver: boolean;
   t: any;
@@ -27,5 +30,4 @@ export interface RideDetailsTemplateProps {
   handleRatePassenger: ((passengerId: string, name: string) => void) | undefined;
   handleDownloadInvoice?: () => void;
   handleRaiseDispute?: () => void;
-  handleOpenBoardingOtp?: () => void;
 }

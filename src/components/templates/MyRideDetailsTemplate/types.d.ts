@@ -1,3 +1,5 @@
+import type { RideCheckInState } from '@/types/rideCheckIn';
+
 export interface MyRideBooking {
   price?: number | string;
   seatCount?: number;
@@ -54,6 +56,7 @@ export interface MyRideDetailsData {
 
 export interface MyRideDetailsTemplateProps {
   ride: MyRideDetailsData | null;
+  rideCheckIn?: RideCheckInState;
   handleBack: () => void;
   handleViewRoute: (index?: number) => void;
   handleCopyAddress: (address: string) => void;
@@ -70,6 +73,5 @@ export interface MyRideDetailsTemplateProps {
   onRatePassenger?: (id: string, name: string) => void;
   onDownloadInvoice?: () => void;
   onRaiseDispute?: () => void;
-  onOpenBoardingOtp?: () => void;
   t: unknown;
 }

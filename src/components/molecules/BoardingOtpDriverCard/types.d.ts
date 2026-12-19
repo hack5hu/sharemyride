@@ -1,11 +1,16 @@
 export interface BoardingOtpDriverCardProps {
-  otp?: string;
+  otp?: string | null;
   verifiedCount: number;
   totalPassengers: number;
+  started?: boolean;
+  completed?: boolean;
+  message?: string | null;
   isLoading?: boolean;
-  isRefreshing?: boolean;
+  isStartingRide?: boolean;
+  isCompletingRide?: boolean;
   errorMessage?: string | null;
   onCopyOtp: (otp: string) => void;
-  onRefreshOtp: () => void;
+  onStartRide?: () => void;
+  onEndRide?: () => void;
   onRetry?: () => void;
 }

@@ -9,6 +9,7 @@ import { type RideDetailsTemplateProps } from './types.d';
 
 export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
   ride,
+  rideCheckIn,
   isLoading,
   isDriver,
   t,
@@ -36,7 +37,6 @@ export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
   handleRatePassenger,
   handleDownloadInvoice,
   handleRaiseDispute,
-  handleOpenBoardingOtp,
 }) => {
   if (isLoading) {
     return (
@@ -54,6 +54,7 @@ export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
         t={t}
         handleBack={handleBack}
         ride={ride}
+        rideCheckIn={rideCheckIn}
         handleViewRoute={handleViewRoute}
         handleCopyAddress={handleCopyAddress}
         handleChat={handleChat}
@@ -70,7 +71,6 @@ export const RideDetailsTemplate: React.FC<RideDetailsTemplateProps> = ({
         onRatePassenger={handleRatePassenger}
         onDownloadInvoice={handleDownloadInvoice}
         onRaiseDispute={handleRaiseDispute}
-        onOpenBoardingOtp={handleOpenBoardingOtp}
       />
 
       {isCancelModalVisible && (

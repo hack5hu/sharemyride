@@ -4,7 +4,9 @@ import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
-import { ActiveRideBanner } from '@/components/molecules/ActiveRideBanner';
+import { BoardingOtpDriverCard } from '@/components/molecules/BoardingOtpDriverCard';
+import { BoardingOtpPassengerCard } from '@/components/molecules/BoardingOtpPassengerCard';
+import { BoardingOtpStatusList } from '@/components/molecules/BoardingOtpStatusList';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { RideTimeline } from '@/components/molecules/RideTimeline/RideTimeline';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
@@ -14,9 +16,8 @@ import { RideStatsStrip } from '@/components/organisms/RideStatsStrip/RideStatsS
 import { RideVehicleCard } from '@/components/organisms/RideVehicleCard/RideVehicleCard';
 import { CancellationReasonBox } from '@/components/templates/RideInformationTemplate/components/CancellationReasonBox';
 import { DriverCard } from '@/components/templates/RideInformationTemplate/components/DriverCard';
+import { BoardingOtpStatus } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
-import { ActiveRideRole } from '@/navigation/types.d';
-import { isWithinBoardingWindow } from '@/utils/liveRideEligibility';
 import { PassengerSummarySection } from './components/PassengerSummarySection';
 import { PaymentReceiptCard } from './components/PaymentReceiptCard';
 import { RatingInvitationCard } from './components/RatingInvitationCard';
@@ -28,6 +29,7 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
   React.memo(
     ({
       ride,
+      rideCheckIn,
       handleBack,
       handleViewRoute,
       handleCopyAddress,
@@ -44,7 +46,6 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       onRatePassenger,
       onDownloadInvoice,
       onRaiseDispute,
-      onOpenBoardingOtp,
     }) => {
       const translations = useLocale();
       const theme = useTheme();
@@ -78,11 +79,7 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       } = mapRideDetailsData(ride, translations, isDriver);
 
       const showFooter = !isArchived;
-      const showBoardingOtpBanner =
-        !isArchived &&
-        !isCompleted &&
-        Boolean(onOpenBoardingOtp) &&
-        isWithinBoardingWindow(ride.startTime, ride.rideStatus || ride.status);
+      const showCheckIn = !isArchived && Boolean(rideCheckIn?.checkInEnabled);
       const resolvedRideId = String(ride.rideId ?? ride.id ?? ride.bookingId ?? '');
       const pinPassengersToTop = isCompleted && isDriver;
 
@@ -137,14 +134,43 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                     />
                   )}
 
-                {showBoardingOtpBanner && onOpenBoardingOtp && (
-                  <ActiveRideBanner
-                    role={
-                      isDriver
-                        ? ActiveRideRole.DRIVER
-                        : ActiveRideRole.PASSENGER
+                {showCheckIn && rideCheckIn && isDriver && (
+                  <>
+                    {!isCompleted && (
+                      <BoardingOtpDriverCard
+                        otp={rideCheckIn.boardingCode}
+                        verifiedCount={rideCheckIn.checkedInCount}
+                        totalPassengers={rideCheckIn.totalPassengers}
+                        started={false}
+                        completed={isCompleted}
+                        onCopyOtp={rideCheckIn.onCopyCode}
+                      />
+                    )}
+                    <BoardingOtpStatusList
+                      passengers={rideCheckIn.passengers}
+                      disabled={isCompleted}
+                    />
+                  </>
+                )}
+
+                {showCheckIn && rideCheckIn && !isDriver && (
+                  <BoardingOtpPassengerCard
+                    status={
+                      rideCheckIn.checkedIn
+                        ? BoardingOtpStatus.VERIFIED
+                        : rideCheckIn.isLockedOut
+                          ? BoardingOtpStatus.LOCKED
+                          : BoardingOtpStatus.PENDING
                     }
-                    onPress={onOpenBoardingOtp}
+                    checkedIn={rideCheckIn.checkedIn}
+                    canCheckIn={rideCheckIn.canCheckIn}
+                    isLockedOut={rideCheckIn.isLockedOut}
+                    hintMessage={rideCheckIn.hintMessage}
+                    verifiedAt={rideCheckIn.boardedAt}
+                    isVerifying={rideCheckIn.isCheckingIn}
+                    errorMessage={rideCheckIn.errorMessage}
+                    onVerifyOtp={rideCheckIn.onSubmitCode}
+                    onClearError={rideCheckIn.onClearError}
                   />
                 )}
 

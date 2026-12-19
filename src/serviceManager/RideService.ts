@@ -1,10 +1,6 @@
 import { API_ENDPOINTS } from '@/constants/apiEndpoints';
 import { RideType } from '@/constants/enums';
-import type {
-  BoardingOtpResponse,
-  LiveRidePayload,
-  VerifyBoardingOtpResponse,
-} from '@/store/liveRideTypes';
+import type { PassengerCheckInResponse } from '@/types/rideCheckIn';
 import axiosClient from './axiosClient';
 
 export interface RouteStop {
@@ -270,46 +266,13 @@ export const RideService = {
     }
   },
 
-  getLiveStatus: async (payload: {
-    lat: number | null;
-    lng: number | null;
-    liveLocationEnabled: boolean;
-  }): Promise<LiveRidePayload> => {
-    const response = await axiosClient.post<LiveRidePayload>(
-      API_ENDPOINTS.RIDE.LIVE_STATUS,
-      payload,
-    );
-
-    return response.data;
-  },
-
-  getBoardingOtpStatus: async (
-    rideId: string | number,
-  ): Promise<BoardingOtpResponse> => {
-    const response = await axiosClient.get<BoardingOtpResponse>(
-      API_ENDPOINTS.RIDE.BOARDING_OTP(rideId),
-    );
-
-    return response.data;
-  },
-
-  refreshBoardingOtp: async (
-    rideId: string | number,
-  ): Promise<BoardingOtpResponse> => {
-    const response = await axiosClient.post<BoardingOtpResponse>(
-      API_ENDPOINTS.RIDE.REFRESH_BOARDING_OTP(rideId),
-    );
-
-    return response.data;
-  },
-
-  verifyBoardingOtp: async (
+  checkInBooking: async (
     bookingId: string | number,
-    otp: string,
-  ): Promise<VerifyBoardingOtpResponse> => {
-    const response = await axiosClient.post<VerifyBoardingOtpResponse>(
-      API_ENDPOINTS.RIDE.VERIFY_BOARDING_OTP(bookingId),
-      { otp },
+    code: string,
+  ): Promise<PassengerCheckInResponse> => {
+    const response = await axiosClient.post<PassengerCheckInResponse>(
+      API_ENDPOINTS.RIDE.CHECK_IN(bookingId),
+      { code: String(code) },
     );
 
     return response.data;

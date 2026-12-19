@@ -23,11 +23,9 @@ import { ChatService } from '@/serviceManager/ChatService';
 
 import { navigationRef } from '@/navigation/navigationService';
 import { AnalyticsService } from '@/serviceManager/AnalyticsService';
-import { useActiveRidePolling } from '@/hooks/useActiveRidePolling';
 import { withStallion } from 'react-native-stallion';
 
 const App = () => {
-  useActiveRidePolling();
   const routeNameRef = React.useRef<string | undefined>(undefined);
   const initialize = useAuthStore(state => state.initialize);
   const initialiseDeviceId = useDeviceIdStore(state => state.initialise);

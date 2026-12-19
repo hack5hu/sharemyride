@@ -1,7 +1,7 @@
 import notifee, { AndroidImportance, EventType, AndroidStyle } from '@notifee/react-native';
 import messaging from '@react-native-firebase/messaging';
 import { Platform } from 'react-native';
-import { MessageStatus } from '@/constants/enums';
+import { MessageStatus, RideCheckInNotificationType } from '@/constants/enums';
 import { navigate } from '@/navigation/navigationService';
 import { useAuthStore } from '@/store';
 import { useChatStore } from '@/store/useChatStore';
@@ -101,6 +101,18 @@ export class NotificationService {
     const typeStr = String(data.type || '').toLowerCase();
 
     const rideIdVal = data.rideId || data.ride_id || data.bookingId || data.booking_id;
+    const upperType = String(data.type || '').toUpperCase();
+
+    if (
+      (upperType === RideCheckInNotificationType.PASSENGER_CHECKED_IN ||
+        upperType === RideCheckInNotificationType.RIDE_STARTED ||
+        upperType === RideCheckInNotificationType.RIDE_COMPLETED) &&
+      rideIdVal
+    ) {
+      navigate('RideDetails', { rideId: String(rideIdVal) });
+
+      return;
+    }
 
     if (typeStr === 'chat' && data.userId && data.name) {
       Logger.log(

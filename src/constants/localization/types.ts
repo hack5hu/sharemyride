@@ -616,6 +616,26 @@ export interface BoardingOtpTranslations {
   bookingNotFound: string;
   callingUnavailable: string;
   mapOpenError: string;
+  startRideButton: string;
+  startingRideButton: string;
+  rideStartedTitle: string;
+  rideStartedMessage: string;
+  endRideButton: string;
+  endingRideButton: string;
+  rideCompletedTitle: string;
+  rideCompletedMessage: string;
+  markedInCarLabel: string;
+  seatLabel: string;
+  checkedInByDriver: string;
+  checkedInByPassenger: string;
+  checkInProgress: string;
+  checkInDisabledMessage: string;
+  tripWaiting: string;
+  tripCheckedIn: string;
+  tripCompleted: string;
+  tripNoShow: string;
+  checkInButton: string;
+  checkingInButton: string;
 }
 
 export interface Translations {

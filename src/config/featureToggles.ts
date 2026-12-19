@@ -14,6 +14,7 @@ export enum FeatureToggle {
   LOCAL_RIDES = 'LOCAL_RIDES',
   TRUECALLER_LOGIN = 'TRUECALLER_LOGIN',
   CANCEL_REFUND_POLICY = 'CANCEL_REFUND_POLICY',
+  RIDE_CHECK_IN = 'RIDE_CHECK_IN',
 }
 
 export type FeatureToggleMap = Partial<Record<FeatureToggle, boolean>>;
@@ -24,6 +25,7 @@ export const REMOTE_TOGGLE_KEY_MAP: Readonly<Record<string, FeatureToggle>> = {
   cityToCityEnabled: FeatureToggle.CITY_TO_CITY,
   intraCityEnabled: FeatureToggle.LOCAL_RIDES,
   paymentEnabled: FeatureToggle.PAYMENT_GATEWAY,
+  rideCheckInEnabled: FeatureToggle.RIDE_CHECK_IN,
 };
 
 export const ALL_FEATURE_TOGGLES: readonly FeatureToggle[] = Object.values(

@@ -7,7 +7,6 @@ import { NotificationType, TicketCategory } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { navigate } from '@/navigation/navigationService';
-import { ActiveRideRole } from '@/navigation/types.d';
 import { AnalyticsService, AnalyticsEvent } from '@/serviceManager/AnalyticsService';
 import { RideService } from '@/serviceManager/RideService';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -18,6 +17,7 @@ import { generateAndShareInvoicePdf } from '@/utils/invoicePdf';
 import { Logger } from '@/utils/logger';
 import { storage } from '@/utils/storage';
 import { type RideDetailsScreenProps } from './types';
+import { useRideCheckIn } from './useRideCheckIn';
 
 export const useRideDetails = () => {
   const navigation = useAppNavigation();
@@ -468,15 +468,15 @@ export const useRideDetails = () => {
     [t],
   );
 
-  const handleOpenBoardingOtp = useCallback(() => {
-    navigation.navigate('ActiveRide', {
-      rideId: String(rideId),
-      role: isDriver ? ActiveRideRole.DRIVER : ActiveRideRole.PASSENGER,
-    });
-  }, [isDriver, navigation, rideId]);
+  const rideCheckIn = useRideCheckIn({
+    rideData,
+    isDriver,
+    onRefresh: fetchDetails,
+  });
 
   return {
     ride: rideData,
+    rideCheckIn,
     isLoading,
     isDriver,
     t: useMemo(
@@ -557,6 +557,5 @@ export const useRideDetails = () => {
     handleRatePassenger,
     handleDownloadInvoice,
     handleRaiseDispute,
-    handleOpenBoardingOtp,
   };
 };

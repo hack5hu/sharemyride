@@ -101,3 +101,21 @@ export enum BoardingOtpStatus {
   EXPIRED = 'EXPIRED',
 }
 
+export enum TripCheckInStatus {
+  WAITING = 'WAITING',
+  CHECKED_IN = 'CHECKED_IN',
+  COMPLETED = 'COMPLETED',
+  NO_SHOW = 'NO_SHOW',
+}
+
+export enum BoardedBy {
+  PASSENGER = 'PASSENGER',
+  DRIVER = 'DRIVER',
+}
+
+export enum RideCheckInNotificationType {
+  PASSENGER_CHECKED_IN = 'PASSENGER_CHECKED_IN',
+  RIDE_STARTED = 'RIDE_STARTED',
+  RIDE_COMPLETED = 'RIDE_COMPLETED',
+}
+

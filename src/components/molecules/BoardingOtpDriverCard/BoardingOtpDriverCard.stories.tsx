@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-native';
-import React from 'react';
 import { BoardingOtpDriverCard } from './BoardingOtpDriverCard';
 
 const meta: Meta<typeof BoardingOtpDriverCard> = {
@@ -9,10 +8,14 @@ const meta: Meta<typeof BoardingOtpDriverCard> = {
     otp: '482',
     verifiedCount: 1,
     totalPassengers: 3,
+    started: false,
+    completed: false,
     isLoading: false,
-    isRefreshing: false,
+    isStartingRide: false,
+    isCompletingRide: false,
     onCopyOtp: () => {},
-    onRefreshOtp: () => {},
+    onStartRide: () => {},
+    onEndRide: () => {},
   },
 };
 
@@ -21,18 +24,20 @@ type Story = StoryObj<typeof BoardingOtpDriverCard>;
 
 export const Default: Story = {};
 
-export const AllVerified: Story = {
+export const Started: Story = {
   args: {
     otp: '482',
-    verifiedCount: 3,
+    started: true,
+    verifiedCount: 2,
     totalPassengers: 3,
+    message: 'Ride started. Tell your passengers the ride code: 482',
   },
 };
 
 export const Unavailable: Story = {
   args: {
-    otp: undefined,
-    errorMessage: 'Unable to fetch OTP right now.',
+    otp: null,
+    errorMessage: 'Unable to fetch ride check-in code right now.',
     onRetry: () => {},
   },
 };

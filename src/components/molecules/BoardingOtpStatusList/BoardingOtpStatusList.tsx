@@ -3,7 +3,11 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Typography } from '@/components/atoms/Typography';
-import { BoardingOtpStatus } from '@/constants/enums';
+import {
+  BoardedBy,
+  BoardingOtpStatus,
+  TripCheckInStatus,
+} from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { moderateScale } from '@/styles';
 import * as S from './BoardingOtpStatusList.styles';
@@ -19,173 +23,189 @@ const getStatusIcon = (status: BoardingOtpStatus): string => {
     case BoardingOtpStatus.LOCKED:
       return 'lock';
     default:
-      return 'schedule';
+      return 'radio-button-unchecked';
   }
 };
 
 export const BoardingOtpStatusList: React.FC<BoardingOtpStatusListProps> =
-  React.memo(({ passengers }) => {
-    const theme = useTheme();
-    const { boardingOtp: t } = useLocale();
+  React.memo(
+    ({
+      passengers,
+      togglingBookingId = null,
+      disabled = false,
+      onToggleBoarded,
+    }) => {
+      const theme = useTheme();
+      const { boardingOtp: t } = useLocale();
 
-    const statusLabels = useMemo<Record<BoardingOtpStatus, string>>(
-      () => ({
-        [BoardingOtpStatus.VERIFIED]: t.statusVerified,
-        [BoardingOtpStatus.PENDING]: t.statusPending,
-        [BoardingOtpStatus.INVALID]: t.statusInvalid,
-        [BoardingOtpStatus.LOCKED]: t.statusLocked,
-        [BoardingOtpStatus.EXPIRED]: t.statusExpired,
-      }),
-      [t],
-    );
+      const checkedInCount = useMemo(
+        () => passengers.filter(p => p.checkedIn).length,
+        [passengers],
+      );
 
-    const verifiedCount = useMemo(
-      () =>
-        passengers.filter(p => p.status === BoardingOtpStatus.VERIFIED).length,
-      [passengers],
-    );
+      const countSummary = useMemo(
+        () =>
+          t.checkInProgress
+            .replace('{{verified}}', String(checkedInCount))
+            .replace('{{total}}', String(passengers.length)),
+        [checkedInCount, passengers.length, t.checkInProgress],
+      );
 
-    const countSummary = useMemo(
-      () =>
-        t.verifiedProgress
-          .replace('{{verified}}', String(verifiedCount))
-          .replace('{{total}}', String(passengers.length)),
-      [passengers.length, t.verifiedProgress, verifiedCount],
-    );
+      const getTripLabel = (tripStatus: TripCheckInStatus | null, checkedIn: boolean) => {
+        if (tripStatus === TripCheckInStatus.COMPLETED) return t.tripCompleted;
+        if (tripStatus === TripCheckInStatus.NO_SHOW) return t.tripNoShow;
+        if (tripStatus === TripCheckInStatus.CHECKED_IN || checkedIn) {
+          return t.tripCheckedIn;
+        }
 
-    return (
-      <S.Container>
-        <S.HeaderRow>
-          <Typography
-            variant="label"
-            size="md"
-            weight="bold"
-            color={theme.colors.on_surface_variant}
-          >
-            {t.passengersStatusTitle}
-          </Typography>
-          <Typography
-            variant="label"
-            size="sm"
-            weight="bold"
-            color={theme.colors.primary}
-          >
-            {countSummary}
-          </Typography>
-        </S.HeaderRow>
+        return t.tripWaiting;
+      };
 
-        {passengers.length === 0 ? (
-          <S.EmptyBox>
+      return (
+        <S.Container>
+          <S.HeaderRow>
+            <Typography
+              variant="label"
+              size="md"
+              weight="bold"
+              color={theme.colors.on_surface_variant}
+            >
+              {t.passengersStatusTitle}
+            </Typography>
+            <Typography
+              variant="label"
+              size="sm"
+              weight="bold"
+              color={theme.colors.primary}
+            >
+              {countSummary}
+            </Typography>
+          </S.HeaderRow>
+
+          {!!onToggleBoarded && passengers.length > 0 && !disabled && (
             <Typography
               variant="body"
               size="sm"
               color={theme.colors.on_surface_variant}
             >
-              {t.noPassengersYet}
+              {t.markedInCarLabel}
             </Typography>
-          </S.EmptyBox>
-        ) : (
-          <S.List>
-            {passengers.map(passenger => {
-              const statusColor =
-                passenger.status === BoardingOtpStatus.VERIFIED
-                  ? theme.colors.on_primary_fixed
-                  : passenger.status === BoardingOtpStatus.PENDING
-                    ? theme.colors.on_surface
-                    : theme.colors.on_error_container;
+          )}
 
-              const verifiedTime = passenger.verifiedAt
-                ? new Date(passenger.verifiedAt)
-                : null;
-              const formattedTime =
-                verifiedTime && !Number.isNaN(verifiedTime.getTime())
-                  ? verifiedTime.toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })
-                  : '';
+          {passengers.length === 0 ? (
+            <S.EmptyBox>
+              <Typography
+                variant="body"
+                size="sm"
+                color={theme.colors.on_surface_variant}
+              >
+                {t.noPassengersYet}
+              </Typography>
+            </S.EmptyBox>
+          ) : (
+            <S.List>
+              {passengers.map(passenger => {
+                const isBusy = togglingBookingId === passenger.bookingId;
+                const statusColor =
+                  passenger.checkedIn
+                    ? theme.colors.on_primary_fixed
+                    : passenger.tripStatus === TripCheckInStatus.NO_SHOW
+                      ? theme.colors.on_error_container
+                      : theme.colors.on_surface;
+                const pillStatus = passenger.checkedIn
+                  ? BoardingOtpStatus.VERIFIED
+                  : passenger.tripStatus === TripCheckInStatus.NO_SHOW
+                    ? BoardingOtpStatus.INVALID
+                    : BoardingOtpStatus.PENDING;
 
-              return (
-                <S.Row key={passenger.bookingId}>
-                  <Avatar
-                    source={
-                      passenger.avatar ? { uri: passenger.avatar } : undefined
+                const seatsText =
+                  passenger.seats.length > 0
+                    ? t.seatLabel.replace('{{seats}}', passenger.seats.join(', '))
+                    : '';
+                const subtitle = [seatsText, passenger.pickupLocation]
+                  .filter(Boolean)
+                  .join(' · ');
+                const boardedHint =
+                  passenger.boardedBy === BoardedBy.DRIVER
+                    ? t.checkedInByDriver
+                    : passenger.boardedBy === BoardedBy.PASSENGER
+                      ? t.checkedInByPassenger
+                      : t.waitingForOtp;
+
+                return (
+                  <S.Row
+                    key={passenger.bookingId}
+                    disabled={disabled || isBusy || !onToggleBoarded}
+                    onPress={() =>
+                      onToggleBoarded?.(passenger.bookingId, !passenger.checkedIn)
                     }
-                    placeholder={passenger.name}
-                    size="sm"
-                  />
-
-                  <S.PassengerMeta>
-                    <Typography
-                      variant="label"
-                      size="md"
-                      weight="bold"
-                      color={theme.colors.on_surface}
-                      numberOfLines={1}
-                    >
-                      {passenger.name}
-                    </Typography>
-                    {!!passenger.pickupLocation && (
-                      <Typography
-                        variant="body"
-                        size="sm"
-                        color={theme.colors.on_surface_variant}
-                        numberOfLines={1}
-                      >
-                        {passenger.pickupLocation}
-                      </Typography>
-                    )}
-                    <Typography
-                      variant="body"
-                      size="sm"
-                      color={
-                        passenger.enteredOtp
-                          ? theme.colors.on_surface
-                          : theme.colors.on_surface_variant
+                  >
+                    <Avatar
+                      source={
+                        passenger.avatar ? { uri: passenger.avatar } : undefined
                       }
-                    >
-                      {passenger.enteredOtp
-                        ? t.enteredOtpValue.replace(
-                            '{{otp}}',
-                            passenger.enteredOtp,
-                          )
-                        : t.waitingForOtp}
-                    </Typography>
-                  </S.PassengerMeta>
+                      placeholder={passenger.name}
+                      size="sm"
+                    />
 
-                  <S.RightColumn>
-                    <S.StatusPill $status={passenger.status}>
-                      <Icon
-                        name={getStatusIcon(passenger.status)}
-                        size={moderateScale(12)}
-                        color={statusColor}
-                      />
+                    <S.PassengerMeta>
                       <Typography
                         variant="label"
-                        size="sm"
+                        size="md"
                         weight="bold"
-                        color={statusColor}
+                        color={theme.colors.on_surface}
+                        numberOfLines={1}
                       >
-                        {statusLabels[passenger.status]}
+                        {passenger.name}
                       </Typography>
-                    </S.StatusPill>
-                    {!!formattedTime && (
+                      {!!subtitle && (
+                        <Typography
+                          variant="body"
+                          size="sm"
+                          color={theme.colors.on_surface_variant}
+                          numberOfLines={1}
+                        >
+                          {subtitle}
+                        </Typography>
+                      )}
                       <Typography
                         variant="body"
                         size="sm"
-                        color={theme.colors.on_surface_variant}
+                        color={
+                          passenger.checkedIn
+                            ? theme.colors.on_surface
+                            : theme.colors.on_surface_variant
+                        }
                       >
-                        {formattedTime}
+                        {boardedHint}
                       </Typography>
-                    )}
-                  </S.RightColumn>
-                </S.Row>
-              );
-            })}
-          </S.List>
-        )}
-      </S.Container>
-    );
-  });
+                    </S.PassengerMeta>
+
+                    <S.RightColumn>
+                      <S.StatusPill $status={pillStatus}>
+                        <Icon
+                          name={getStatusIcon(pillStatus)}
+                          size={moderateScale(14)}
+                          color={statusColor}
+                        />
+                        <Typography
+                          variant="label"
+                          size="sm"
+                          weight="bold"
+                          color={statusColor}
+                        >
+                          {getTripLabel(passenger.tripStatus, passenger.checkedIn)}
+                        </Typography>
+                      </S.StatusPill>
+                    </S.RightColumn>
+                  </S.Row>
+                );
+              })}
+            </S.List>
+          )}
+        </S.Container>
+      );
+    },
+  );
 
 BoardingOtpStatusList.displayName = 'BoardingOtpStatusList';

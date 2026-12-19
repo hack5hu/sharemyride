@@ -6,6 +6,7 @@ import { useRideDetails } from './useRideDetails';
 export const RideDetailsScreen: React.FC<RideDetailsScreenProps> = memo(() => {
   const {
     ride,
+    rideCheckIn,
     isLoading,
     isDriver,
     t,
@@ -33,12 +34,12 @@ export const RideDetailsScreen: React.FC<RideDetailsScreenProps> = memo(() => {
     handleRatePassenger,
     handleDownloadInvoice,
     handleRaiseDispute,
-    handleOpenBoardingOtp,
   } = useRideDetails();
 
   return (
     <RideDetailsTemplate
       ride={ride}
+      rideCheckIn={rideCheckIn}
       isLoading={isLoading}
       isDriver={isDriver}
       t={t}
@@ -66,7 +67,6 @@ export const RideDetailsScreen: React.FC<RideDetailsScreenProps> = memo(() => {
       handleRatePassenger={handleRatePassenger}
       handleDownloadInvoice={handleDownloadInvoice}
       handleRaiseDispute={handleRaiseDispute}
-      handleOpenBoardingOtp={handleOpenBoardingOtp}
     />
   );
 });
