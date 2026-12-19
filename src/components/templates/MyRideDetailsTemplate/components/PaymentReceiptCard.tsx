@@ -1,6 +1,6 @@
 import React from 'react';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import styled, { useTheme } from 'styled-components/native';
-import { Button } from '@/components/atoms/Button';
 import { Typography } from '@/components/atoms/Typography';
 import { FeatureToggle } from '@/config/featureToggles';
 import { useFeatureToggle } from '@/hooks/useFeatureToggle';
@@ -9,7 +9,7 @@ import { moderateScale, scale, verticalScale } from '@/styles';
 const Card = styled.View`
   background-color: ${({ theme }) => theme.colors.surface_container_lowest};
   border-radius: ${moderateScale(16)}px;
-  padding: ${moderateScale(18)}px;
+  padding: ${moderateScale(16)}px;
   gap: ${verticalScale(12)}px;
   elevation: 2;
   shadow-color: ${({ theme }) => theme.colors.shadow};
@@ -22,6 +22,12 @@ const HeaderRow = styled.View`
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: ${scale(8)}px;
+`;
+
+const TitleBlock = styled.View`
+  flex: 1;
+  gap: ${verticalScale(2)}px;
 `;
 
 const StatusPill = styled.View`
@@ -35,8 +41,17 @@ const ActionsRow = styled.View`
   gap: ${scale(10)}px;
 `;
 
-const ActionCell = styled.View`
+const ActionPill = styled.Pressable<{ $primary?: boolean }>`
   flex: 1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: ${scale(6)}px;
+  border-radius: ${moderateScale(12)}px;
+  padding-vertical: ${verticalScale(10)}px;
+  padding-horizontal: ${scale(12)}px;
+  background-color: ${({ theme, $primary }) =>
+    $primary ? theme.colors.primary_fixed : theme.colors.surface_container_low};
 `;
 
 export interface PaymentReceiptCardProps {
@@ -54,24 +69,29 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = React.memo(
     title,
     paidStatusLabel,
     amount,
-    downloadLabel,
-    disputeLabel,
     onDownloadInvoice,
     onRaiseDispute,
   }) => {
     const theme = useTheme();
     const isPaymentEnabled = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
-    const showInvoice = isPaymentEnabled;
-    const showDispute = isPaymentEnabled;
 
     if (!isPaymentEnabled) return null;
 
     return (
       <Card>
         <HeaderRow>
-          <Typography variant="title" size="sm" weight="bold">
-            {title}
-          </Typography>
+          <TitleBlock>
+            <Typography
+              variant="label"
+              size="xs"
+              color={theme.colors.on_surface_variant}
+            >
+              {title}
+            </Typography>
+            <Typography variant="title" size="md" weight="bold">
+              ₹{Number(amount || 0).toFixed(0)}
+            </Typography>
+          </TitleBlock>
           <StatusPill>
             <Typography
               variant="label"
@@ -84,35 +104,40 @@ export const PaymentReceiptCard: React.FC<PaymentReceiptCardProps> = React.memo(
           </StatusPill>
         </HeaderRow>
 
-        <Typography variant="title" size="md" weight="bold">
-          ₹{Number(amount || 0).toFixed(0)}
-        </Typography>
-
         <ActionsRow>
-          {showInvoice && (
-            <ActionCell>
-              <Button
-                variant="outline"
-                icon="receipt-long"
-                iconPosition="left"
-                onPress={onDownloadInvoice}
-              >
-                {downloadLabel}
-              </Button>
-            </ActionCell>
-          )}
-          {showDispute && (
-            <ActionCell>
-              <Button
-                variant="secondary"
-                icon="support-agent"
-                iconPosition="left"
-                onPress={onRaiseDispute}
-              >
-                {disputeLabel}
-              </Button>
-            </ActionCell>
-          )}
+          <ActionPill $primary onPress={onDownloadInvoice}>
+            <Icon
+              name="receipt-long"
+              size={moderateScale(16)}
+              color={theme.colors.primary}
+            />
+            <Typography
+              variant="label"
+              size="sm"
+              weight="bold"
+              color={theme.colors.primary}
+              numberOfLines={1}
+            >
+              Invoice
+            </Typography>
+          </ActionPill>
+
+          <ActionPill onPress={onRaiseDispute}>
+            <Icon
+              name="support-agent"
+              size={moderateScale(16)}
+              color={theme.colors.on_surface}
+            />
+            <Typography
+              variant="label"
+              size="sm"
+              weight="bold"
+              color={theme.colors.on_surface}
+              numberOfLines={1}
+            >
+              Get Help
+            </Typography>
+          </ActionPill>
         </ActionsRow>
       </Card>
     );

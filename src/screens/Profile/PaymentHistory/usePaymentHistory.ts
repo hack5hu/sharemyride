@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
-import { NotificationType, TicketCategory } from '@/constants/enums';
+import {
+  NotificationType,
+  PassbookEntryType,
+  TicketCategory,
+} from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   PaymentService,
-  type PaymentHistoryApiItem,
+  type PassbookEntryApi,
   type PaymentHistoryItem,
 } from '@/serviceManager/PaymentService';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -13,55 +17,58 @@ import { formatDateSafely } from '@/utils/date';
 import { generateAndShareInvoicePdf } from '@/utils/invoicePdf';
 import { Logger } from '@/utils/logger';
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 20;
 
-const paiseToRupees = (value?: number): number | undefined =>
-  typeof value === 'number' ? value / 100 : undefined;
+const paiseToRupees = (value?: number): number =>
+  typeof value === 'number' ? value / 100 : 0;
 
-const mapApiPaymentToItem = (
-  item: PaymentHistoryApiItem,
+const mapPassbookEntryToItem = (
+  entry: PassbookEntryApi,
 ): PaymentHistoryItem => {
-  const origin = item.sourceStopName || 'Pickup';
-  const dest = item.destinationStopName || 'Dropoff';
-  const departureIso = item.rideStartTime || item.paidAt;
+  const amountRupees = paiseToRupees(entry.amount);
+  const isRefund = entry.type === PassbookEntryType.REFUND;
 
   return {
-    id: `${item.paymentId}-${item.bookingId}`,
-    bookingId: item.bookingId,
-    rideId: String(item.rideId),
-    paymentId: item.paymentId,
-    orderId: item.orderId,
-    amount: (item.amount || 0) / 100,
-    currency: item.currency || 'INR',
-    status: item.status,
-    statusLabel: item.statusLabel,
-    bookingStatus: item.bookingStatus,
-    paymentMethod: 'Razorpay',
-    paidAt: item.paidAt,
-    routeLabel: `${origin} → ${dest}`,
-    departureLabel: departureIso
+    id: entry.entryId,
+    bookingId: entry.bookingId,
+    rideId: String(entry.rideId),
+    amount: amountRupees,
+    currency: 'INR',
+    status: entry.status,
+    statusLabel: entry.statusLabel || entry.status,
+    paymentMethod: entry.paymentMode || 'ONLINE',
+    paidAt: entry.date,
+    routeLabel: entry.subtitle || entry.title,
+    departureLabel: entry.date
       ? formatDateSafely(
-          departureIso,
-          { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' },
+          entry.date,
+          {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          },
           '',
           false,
         )
       : undefined,
-    seatCount: item.seatCount || 1,
-    netAmount: paiseToRupees(item.netAmount),
-    refundAmount: paiseToRupees(item.refundAmount),
-    cancellationFee: paiseToRupees(item.cancellationFee),
-    cancellationFeePercent: item.cancellationFeePercent,
-    refundStatus: item.refundStatus,
-    razorpayRefundId: item.razorpayRefundId,
-    refundedAt: item.refundedAt,
-    message: item.message,
+    refundAmount: isRefund ? amountRupees : undefined,
+    message: entry.note ?? undefined,
+    entryType: entry.type,
+    direction: entry.direction,
+    title: entry.title,
+    subtitle: entry.subtitle,
+    note: entry.note,
   };
 };
 
 export interface PaymentHistorySummary {
   totalPaid: number;
   totalRefunded: number;
+  totalEarned: number;
+  netSpent: number;
+  cancellationFees: number;
+  refundInProgress: number;
   totalElements: number;
 }
 
@@ -85,22 +92,27 @@ export const usePaymentHistory = () => {
       if (mode === 'more') setIsFetchingMore(true);
 
       try {
-        const res = await PaymentService.getPaymentHistory(
-          targetPage,
-          PAGE_SIZE,
-        );
-        const mapped = (res.payments || []).map(mapApiPaymentToItem);
+        const res = await PaymentService.getPassbook(targetPage, PAGE_SIZE);
+        const mapped = (res.entries || []).map(mapPassbookEntryToItem);
 
         setItems(prev => (targetPage === 0 ? mapped : [...prev, ...mapped]));
         setPage(res.currentPage ?? targetPage);
         setHasMore((res.currentPage ?? targetPage) + 1 < (res.totalPages ?? 1));
-        setSummary({
-          totalPaid: (res.totalPaid || 0) / 100,
-          totalRefunded: (res.totalRefunded || 0) / 100,
-          totalElements: res.totalElements || mapped.length,
-        });
+
+        const s = res.summary;
+        if (s) {
+          setSummary({
+            totalPaid: paiseToRupees(s.paidOnline) + paiseToRupees(s.paidInCash),
+            totalRefunded: paiseToRupees(s.refunded),
+            totalEarned: paiseToRupees(s.totalEarned),
+            netSpent: paiseToRupees(s.netSpent),
+            cancellationFees: paiseToRupees(s.cancellationFees),
+            refundInProgress: paiseToRupees(s.refundInProgress),
+            totalElements: res.totalElements || mapped.length,
+          });
+        }
       } catch (error) {
-        Logger.error('[PaymentHistory] Failed to load history:', error);
+        Logger.error('[Passbook] Failed to load passbook:', error);
         if (targetPage === 0) {
           showNotification(
             NotificationType.ERROR,
@@ -139,7 +151,7 @@ export const usePaymentHistory = () => {
           passengerPhone: user?.phoneNumber || user?.phone,
         });
       } catch (error) {
-        Logger.error('[PaymentHistory] Generate/share PDF invoice error:', error);
+        Logger.error('[Passbook] Generate/share PDF invoice error:', error);
         showNotification(
           NotificationType.ERROR,
           t('common.error'),

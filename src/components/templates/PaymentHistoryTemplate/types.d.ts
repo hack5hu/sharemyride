@@ -4,6 +4,10 @@ import { type PaymentHistoryItem } from '@/serviceManager/PaymentService';
 export interface PaymentHistorySummaryData {
   totalPaid: number;
   totalRefunded: number;
+  totalEarned: number;
+  netSpent: number;
+  cancellationFees: number;
+  refundInProgress: number;
   totalElements: number;
 }
 

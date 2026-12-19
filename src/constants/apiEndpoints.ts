@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     DELETE_PHOTO: '/user/profile/photo',
     VEHICLES: '/user/vehicle',
     REPORT: '/user/report',
+    PASSBOOK: '/user/passbook',
   },
   RIDE: {
     PUBLISH: '/ride',

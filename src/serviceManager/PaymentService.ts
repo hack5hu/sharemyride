@@ -125,6 +125,52 @@ export interface PaymentHistoryItem {
   razorpayRefundId?: string;
   refundedAt?: string;
   message?: string;
+  entryType?: string;
+  direction?: string;
+  title?: string;
+  subtitle?: string;
+  note?: string | null;
+}
+
+export interface PassbookSummaryApi {
+  paidOnline?: number;
+  paidInCash?: number;
+  refunded?: number;
+  refundInProgress?: number;
+  cancellationFees?: number;
+  netSpent?: number;
+  earnedOnline?: number;
+  earnedInCash?: number;
+  totalEarned?: number;
+  driverFeesDue?: number;
+  driverFeesPaid?: number;
+}
+
+export interface PassbookEntryApi {
+  entryId: string;
+  type: string;
+  direction: string;
+  amount: number; // in paise
+  amountText?: string;
+  title: string;
+  subtitle?: string;
+  status: string;
+  statusLabel?: string;
+  note?: string | null;
+  paymentMode?: string;
+  rideId: number | string;
+  bookingId: string;
+  date?: string;
+}
+
+export interface PassbookResponse {
+  status: string;
+  message?: string;
+  summary?: PassbookSummaryApi;
+  entries: PassbookEntryApi[];
+  currentPage: number;
+  totalPages: number;
+  totalElements: number;
 }
 
 export interface PaymentStatusResponse {
@@ -268,6 +314,17 @@ export const PaymentService = {
   ): Promise<PaymentStatusResponse> => {
     const response = await axiosClient.get<PaymentStatusResponse>(
       API_ENDPOINTS.PAYMENT.STATUS(bookingId),
+    );
+
+    return response.data;
+  },
+
+  getPassbook: async (
+    page: number = 0,
+    size: number = 20,
+  ): Promise<PassbookResponse> => {
+    const response = await axiosClient.get<PassbookResponse>(
+      `${API_ENDPOINTS.USER.PASSBOOK}?page=${page}&size=${size}`,
     );
 
     return response.data;

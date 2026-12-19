@@ -124,3 +124,17 @@ export enum CheckInRole {
   PASSENGER = 'PASSENGER',
 }
 
+export enum PassbookDirection {
+  CREDIT = 'CREDIT',
+  DEBIT = 'DEBIT',
+  INFO = 'INFO',
+}
+
+export enum PassbookEntryType {
+  PAYMENT = 'PAYMENT',
+  REFUND = 'REFUND',
+  EARNING = 'EARNING',
+  NO_SHOW = 'NO_SHOW',
+  FEE = 'FEE',
+}
+
