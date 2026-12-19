@@ -1,10 +1,8 @@
 import React from 'react';
-import { ConfirmationModal } from '@/components/organisms/ConfirmationModal';
 import { BookRideInfoTemplate } from '@/components/templates/BookRideInfoTemplate';
-import { useLocale } from '@/constants/localization';
 import { useBookRideInfo } from './useBookRideInfo';
 
-export const BookRideInfoScreen: React.FC = () => {
+export const BookRideInfoScreen: React.FC = React.memo(() => {
   const {
     pickup,
     destination,
@@ -29,59 +27,41 @@ export const BookRideInfoScreen: React.FC = () => {
     t,
     rideType,
     setRideType,
-    ratingPromptRide,
-    isRatingPromptVisible,
-    handleConfirmRating,
-    handleDismissRating,
+    pendingReview,
+    handleRateReview,
+    handleDismissReview,
   } = useBookRideInfo();
 
-  const { rating: tRating, common: tCommon } = useLocale();
-
-  const targetName =
-    ratingPromptRide?.role === 'DRIVER'
-      ? 'Passengers'
-      : ratingPromptRide?.driver?.name || 'Driver';
-
   return (
-    <>
-      <BookRideInfoTemplate
-        pickup={pickup}
-        destination={destination}
-        travelDate={travelDate}
-        peopleCount={peopleCount}
-        radiusKm={radiusKm}
-        isSearching={isSearching}
-        isSwapped={isSwapped}
-        recentSearches={recentSearches}
-        onPressPickup={handlePressPickup}
-        onPressDestination={handlePressDestination}
-        onSwapLocations={handleSwapLocations}
-        onOpenDatePicker={handleOpenDatePicker}
-        onIncrementPeople={incrementPeople}
-        onDecrementPeople={decrementPeople}
-        onIncrementRadius={handleIncrementRadius}
-        onDecrementRadius={handleDecrementRadius}
-        onSelectRadius={handleSetRadius}
-        onSearchRides={handleSearchRides}
-        onSelectRecentSearch={handleSelectRecentSearch}
-        onClearRecentSearches={clearRecentSearches}
-        t={t}
-        rideType={rideType}
-        onSetRideType={setRideType}
-      />
-
-      {isRatingPromptVisible && (
-        <ConfirmationModal
-          isVisible={isRatingPromptVisible}
-          onClose={handleDismissRating}
-          onConfirm={handleConfirmRating}
-          title={tRating.ratingCardTitle}
-          message={tRating.ratingCardSubtitle.replace('{{name}}', targetName)}
-          confirmLabel={tRating.rateButtonText}
-          cancelLabel={tCommon.cancel}
-          type="info"
-        />
-      )}
-    </>
+    <BookRideInfoTemplate
+      pickup={pickup}
+      destination={destination}
+      travelDate={travelDate}
+      peopleCount={peopleCount}
+      radiusKm={radiusKm}
+      isSearching={isSearching}
+      isSwapped={isSwapped}
+      recentSearches={recentSearches}
+      onPressPickup={handlePressPickup}
+      onPressDestination={handlePressDestination}
+      onSwapLocations={handleSwapLocations}
+      onOpenDatePicker={handleOpenDatePicker}
+      onIncrementPeople={incrementPeople}
+      onDecrementPeople={decrementPeople}
+      onIncrementRadius={handleIncrementRadius}
+      onDecrementRadius={handleDecrementRadius}
+      onSelectRadius={handleSetRadius}
+      onSearchRides={handleSearchRides}
+      onSelectRecentSearch={handleSelectRecentSearch}
+      onClearRecentSearches={clearRecentSearches}
+      t={t}
+      rideType={rideType}
+      onSetRideType={setRideType}
+      pendingReview={pendingReview}
+      onRateReview={handleRateReview}
+      onDismissReview={handleDismissReview}
+    />
   );
-};
+});
+
+BookRideInfoScreen.displayName = 'BookRideInfoScreen';

@@ -1,4 +1,5 @@
 import { type MyRidesTab } from '@/components/organisms/MyRidesHeader/types.d';
+import { type PendingReviewInfo } from '@/utils/pendingReview';
 
 export interface RideListItem {
   id: string;
@@ -45,8 +46,9 @@ export interface MyRidesHookData {
   drafts: any[];
   mappedRequests: any[];
   hasRequests: boolean;
-  pendingReview?: any;
-  onRateReview?: (review: any) => void;
+  pendingReview?: PendingReviewInfo | null;
+  onRateReview?: (review: PendingReviewInfo) => void;
+  onDismissReview?: (rideId: string) => void;
   onMenuPress: () => void;
   onProfilePress: () => void;
   onAcceptRide: (id: string) => void;

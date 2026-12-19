@@ -1002,6 +1002,13 @@ export const en: Translations = {
     ratingCardSubtitle: 'How was your experience with {{name}}?',
     rateButtonText: 'Rate Now',
     ratedStatus: 'Rated',
+    bannerDriverTitle: 'Rate co-riders for {{place}}',
+    bannerPassengerTitle: 'Rate your ride with {{name}}',
+    bannerDriverSubtitle: 'Share quick feedback on your co-riders.',
+    bannerPassengerSubtitle: 'Share how your ride went.',
+    bannerDismissAccessibility: 'Dismiss review reminder',
+    defaultTripLabel: 'your trip',
+    defaultDriverName: 'Driver',
   },
   suggestions: {
     title: 'Suggestions & Feedback',

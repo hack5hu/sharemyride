@@ -1,6 +1,7 @@
 import { RideType } from '@/constants/enums';
 import { type BookRideInfoTranslations } from '@/constants/localization/types';
 import { type RecentSearch } from '@/store/useBookRideStore';
+import { type PendingReviewInfo } from '@/utils/pendingReview';
 
 export interface BookRideInfoTemplateProps {
   pickup: string | null;
@@ -26,6 +27,9 @@ export interface BookRideInfoTemplateProps {
   t: BookRideInfoTranslations;
   rideType: RideType;
   onSetRideType: (type: RideType) => void;
+  pendingReview?: PendingReviewInfo | null;
+  onRateReview?: (review: PendingReviewInfo) => void;
+  onDismissReview?: (rideId: string) => void;
 }
 
 export interface BookingFormProps {

@@ -992,6 +992,13 @@ export const hi: Translations = {
     ratingCardSubtitle: '{{name}} के साथ आपका अनुभव कैसा रहा?',
     rateButtonText: 'अभी रेट करें',
     ratedStatus: 'रेट किया गया',
+    bannerDriverTitle: '{{place}} के सह-यात्रियों को रेट करें',
+    bannerPassengerTitle: '{{name}} के साथ अपने सफर को रेट करें',
+    bannerDriverSubtitle: 'अपने सह-यात्रियों पर त्वरित फीडबैक साझा करें।',
+    bannerPassengerSubtitle: 'बताएं आपका सफर कैसा रहा।',
+    bannerDismissAccessibility: 'समीक्षा रिमाइंडर बंद करें',
+    defaultTripLabel: 'आपकी यात्रा',
+    defaultDriverName: 'ड्राइवर',
   },
   suggestions: {
     title: 'सुझाव और प्रतिक्रिया',

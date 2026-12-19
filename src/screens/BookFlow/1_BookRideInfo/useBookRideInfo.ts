@@ -11,12 +11,10 @@ import { AnalyticsService, AnalyticsEvent } from '@/serviceManager/AnalyticsServ
 import { RideService, type SearchRidePayload } from '@/serviceManager/RideService';
 import { useBookRideStore, type RecentSearch } from '@/store/useBookRideStore';
 import { getErrorMessage } from '@/utils/error';
-import { storage } from '@/utils/storage';
-
-let globalSessionPrompted = false;
+import { usePendingReview } from './usePendingReview';
 
 export const useBookRideInfo = () => {
-  const { navigation, navigate } = useAppNavigation();
+  const { navigate } = useAppNavigation();
   const { bookRideInfo: t } = useLocale();
   const { t: translate } = useTranslation();
   const [isSearching, setIsSearching] = useState(false);
@@ -194,122 +192,17 @@ export const useBookRideInfo = () => {
     useBookRideStore.getState().clearRecentSearches();
   }, []);
 
-  const [ratingPromptRide, setRatingPromptRide] = useState<any>(null);
-  const [isRatingPromptVisible, setIsRatingPromptVisible] = useState(false);
-
-  const checkUnratedRides = useCallback(async () => {
-    // Only prompt once per app runtime session
-    if (globalSessionPrompted) return;
-
-    try {
-      // Fetch archived/past rides
-      const response = await RideService.getMyRides(2, 0, 10);
-      let rideList: any[] = [];
-      if (Array.isArray(response)) rideList = response;
-      else if (response?.rides && Array.isArray(response.rides))
-        {rideList = response.rides;}
-      else if (response?.data && Array.isArray(response.data))
-        {rideList = response.data;}
-      else if (response?.content && Array.isArray(response.content))
-        {rideList = response.content;}
-
-      // Find completed rides (sorted by most recent)
-      const completedRides = rideList.filter(
-        (r: any) => r.rideStatus === 'COMPLETED' || r.status === 'COMPLETED',
-      );
-
-      if (completedRides.length === 0) return;
-
-      // Only evaluate the MOST RECENT completed ride
-      const latestRide = completedRides[0];
-      const targetRideId =
-        latestRide.rideId ||
-        latestRide.bookingId ||
-        latestRide.id ||
-        latestRide._id;
-
-      if (!targetRideId) return;
-
-      // Get already rated/dismissed ride IDs from MMKV
-      const dismissedStr = storage.getString('dismissed_ratings') || '[]';
-      const dismissedIds: any[] = JSON.parse(dismissedStr);
-
-      // If the latest completed ride has already been dismissed or rated, do not prompt
-      const isLocallyDismissed = dismissedIds.some(
-        id => String(id) === String(targetRideId),
-      );
-      if (isLocallyDismissed) {
-        globalSessionPrompted = true;
-
-        return;
-      }
-
-      // Check if API response indicates the latest ride is already rated or has no passengers
-      const isDriver = latestRide.role === 'DRIVER';
-
-      if (isDriver) {
-        let passengers = latestRide.passengers || latestRide.coPassengers;
-        // If passengers list not present in summary, fetch detail to be 100% accurate
-        if (!Array.isArray(passengers)) {
-          try {
-            const detail = await RideService.getMyRideDetail(targetRideId);
-            passengers = detail?.passengers || detail?.coPassengers || [];
-          } catch {
-            passengers = [];
-          }
-        }
-
-        const hasNoPassengers =
-          !Array.isArray(passengers) ||
-          passengers.length === 0 ||
-          latestRide.bookedSeats === 0 ||
-          latestRide.totalBookedSeats === 0;
-
-        // If driver had 0 passengers or all passengers are already rated, do not prompt
-        const allRated =
-          Array.isArray(passengers) &&
-          passengers.length > 0 &&
-          passengers.every((p: any) => p.hasRated === true);
-
-        if (hasNoPassengers || allRated || latestRide.hasRated === true) {
-          if (!dismissedIds.some(id => String(id) === String(targetRideId))) {
-            dismissedIds.push(String(targetRideId));
-            storage.set('dismissed_ratings', JSON.stringify(dismissedIds));
-          }
-          globalSessionPrompted = true;
-
-          return;
-        }
-      } else {
-        const isPassengerRated =
-          latestRide.hasRated === true ||
-          latestRide.isRated === true ||
-          latestRide.driver?.hasRated === true ||
-          latestRide.myBooking?.hasRatedDriver === true;
-
-        if (isPassengerRated) {
-          if (!dismissedIds.some(id => String(id) === String(targetRideId))) {
-            dismissedIds.push(String(targetRideId));
-            storage.set('dismissed_ratings', JSON.stringify(dismissedIds));
-          }
-          globalSessionPrompted = true;
-
-          return;
-        }
-      }
-
-      globalSessionPrompted = true;
-      setRatingPromptRide(latestRide);
-      setIsRatingPromptVisible(true);
-    } catch (error) {
-      console.error('[RatingCheck] Failed to check unrated rides:', error);
-    }
-  }, []);
+  const {
+    pendingReview,
+    checkPendingReview,
+    handleRateReview,
+    handleDismissReview,
+  } = usePendingReview();
 
   useFocusEffect(
     useCallback(() => {
       setIsSearching(false);
-      checkUnratedRides();
+      checkPendingReview();
       let backPressCount = 0;
       const onBackPress = () => {
         if (backPressCount === 0) {
@@ -338,83 +231,8 @@ export const useBookRideInfo = () => {
       return () => {
         subscription.remove();
       };
-    }, [checkUnratedRides]),
+    }, [checkPendingReview]),
   );
-
-  const handleConfirmRating = useCallback(() => {
-    globalSessionPrompted = true;
-    if (!ratingPromptRide) return;
-
-    const targetRideId =
-      ratingPromptRide.rideId ||
-      ratingPromptRide.bookingId ||
-      ratingPromptRide.id ||
-      ratingPromptRide._id;
-
-    if (targetRideId) {
-      const dismissedStr = storage.getString('dismissed_ratings') || '[]';
-      const dismissedIds: any[] = JSON.parse(dismissedStr);
-      const exists = dismissedIds.some(
-        id => String(id) === String(targetRideId),
-      );
-      if (!exists) {
-        dismissedIds.push(String(targetRideId));
-        storage.set('dismissed_ratings', JSON.stringify(dismissedIds));
-      }
-    }
-
-    setIsRatingPromptVisible(false);
-
-    // Navigate based on role
-    const isUserDriver = ratingPromptRide.role === 'DRIVER';
-    if (isUserDriver) {
-      // Driver rates passenger(s) on RideDetails
-      (navigation.navigate as any)('RideDetails', {
-        rideId: String(targetRideId),
-        status: 'COMPLETED',
-      });
-    } else {
-      // Passenger rates driver on RatingScreen
-      (navigation.navigate as any)('Rating', {
-        rideId: String(targetRideId),
-        targetUserId:
-          ratingPromptRide.driver?.driverId ||
-          ratingPromptRide.driver?.userId ||
-          ratingPromptRide.driverId ||
-          ratingPromptRide.userId ||
-          'driver-1',
-        targetUserName: ratingPromptRide.driver?.name || 'Driver',
-        targetUserRole: 'DRIVER',
-      });
-    }
-  }, [navigation, ratingPromptRide]);
-
-  const handleDismissRating = useCallback(() => {
-    globalSessionPrompted = true;
-    if (!ratingPromptRide) {
-      setIsRatingPromptVisible(false);
-
-      return;
-    }
-    const targetRideId =
-      ratingPromptRide.rideId ||
-      ratingPromptRide.bookingId ||
-      ratingPromptRide.id ||
-      ratingPromptRide._id;
-
-    if (targetRideId) {
-      const dismissedStr = storage.getString('dismissed_ratings') || '[]';
-      const dismissedIds: any[] = JSON.parse(dismissedStr);
-      const exists = dismissedIds.some(
-        id => String(id) === String(targetRideId),
-      );
-      if (!exists) {
-        dismissedIds.push(String(targetRideId));
-        storage.set('dismissed_ratings', JSON.stringify(dismissedIds));
-      }
-    }
-    setIsRatingPromptVisible(false);
-  }, [ratingPromptRide]);
 
   return {
     pickup: startLocation?.address || '',
@@ -440,9 +258,8 @@ export const useBookRideInfo = () => {
     t,
     rideType,
     setRideType: handleSetRideType,
-    ratingPromptRide,
-    isRatingPromptVisible,
-    handleConfirmRating,
-    handleDismissRating,
+    pendingReview,
+    handleRateReview,
+    handleDismissReview,
   };
 };

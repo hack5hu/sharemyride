@@ -1062,6 +1062,13 @@ export interface RatingTranslations {
   ratingCardSubtitle: string;
   rateButtonText: string;
   ratedStatus: string;
+  bannerDriverTitle: string;
+  bannerPassengerTitle: string;
+  bannerDriverSubtitle: string;
+  bannerPassengerSubtitle: string;
+  bannerDismissAccessibility: string;
+  defaultTripLabel: string;
+  defaultDriverName: string;
 }
 
 export interface SuggestionsTranslations {

@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { PendingReviewCard } from '@/components/molecules/PendingReviewCard';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { BottomNav } from '@/components/organisms/BottomNav';
 import { type RecentSearch } from '@/store/useBookRideStore';
@@ -36,6 +37,9 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
       t,
       rideType,
       onSetRideType,
+      pendingReview,
+      onRateReview,
+      onDismissReview,
     }) => {
       const insets = useSafeAreaInsets();
 
@@ -90,6 +94,16 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
               onSetRideType={onSetRideType}
             />
 
+            {!!pendingReview && !!onRateReview && !!onDismissReview && (
+              <S.PendingReviewWrapper>
+                <PendingReviewCard
+                  review={pendingReview}
+                  onRatePress={onRateReview}
+                  onDismissPress={onDismissReview}
+                />
+              </S.PendingReviewWrapper>
+            )}
+
             {recentSearches.length > 0 && (
               <S.SectionContainer>
                 <S.RecentSearchesHeader>
@@ -128,6 +142,9 @@ export const BookRideInfoTemplate: React.FC<BookRideInfoTemplateProps> =
           t,
           rideType,
           onSetRideType,
+          pendingReview,
+          onRateReview,
+          onDismissReview,
         ],
       );
 

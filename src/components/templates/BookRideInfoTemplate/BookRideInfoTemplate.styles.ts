@@ -89,3 +89,8 @@ export const ClearButtonText = styled.Text`
 export const RecentSearchesHeader = styled(SectionHeader)`
   margin-bottom: ${verticalScale(12)}px;
 `;
+
+export const PendingReviewWrapper = styled.View`
+  padding-horizontal: ${scale(16)}px;
+  margin-top: ${verticalScale(16)}px;
+`;

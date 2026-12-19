@@ -48,6 +48,7 @@ export const MyRidesScreen: React.FC = memo(() => {
     mappedRequests,
     pendingReview,
     onRateReview,
+    onDismissReview,
     confirmModalConfig,
     hideConfirmModal,
   } = useMyRides();
@@ -135,6 +136,7 @@ export const MyRidesScreen: React.FC = memo(() => {
           requests={mappedRequests}
           pendingReview={pendingReview}
           onRatePress={onRateReview}
+          onDismissReview={onDismissReview}
         />
       );
 
@@ -186,6 +188,9 @@ export const MyRidesScreen: React.FC = memo(() => {
       renderItem,
       onLoadMore,
       onRefresh,
+      pendingReview,
+      onRateReview,
+      onDismissReview,
     ],
   );
 
