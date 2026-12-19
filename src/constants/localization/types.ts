@@ -526,6 +526,98 @@ export interface SplashTranslations {
   loadingText: string;
 }
 
+export interface ActiveRideBannerTranslations {
+  aboutToStartTitle: string;
+  inProgressTitle: string;
+  driverSubtitle: string;
+  passengerSubtitle: string;
+  driverActionButton: string;
+  passengerActionButton: string;
+}
+
+export interface ActiveRideDriverTranslations {
+  screenTitle: string;
+  nextStopLabel: string;
+  distanceLabel: string;
+  etaLabel: string;
+  distanceValue: string;
+  etaValue: string;
+  stopsTitle: string;
+  pickupSubtitle: string;
+  batteryRemaining: string;
+  safetyCenter: string;
+  callUser: string;
+  chatUser: string;
+  copyLocation: string;
+  copiedLocation: string;
+  openInMap: string;
+  seatsCount: string;
+  seatsCountPlural: string;
+  verifiedVehicle: string;
+  pickupSummary: string;
+  passengersToPickup: string;
+  atStop: string;
+  defaultDestination: string;
+}
+
+export interface ActiveRidePassengerTranslations {
+  screenTitle: string;
+  driverArrivingIn: string;
+  mins: string;
+  min: string;
+  distanceLabel: string;
+  driverTitle: string;
+  vehicleTitle: string;
+  chat: string;
+  call: string;
+  timelineTitle: string;
+  yourPickup: string;
+  expectedTime: string;
+  finalDestination: string;
+  safetyEmergencyCenter: string;
+  arrivingAt: string;
+  copyLocation: string;
+  copiedLocation: string;
+  openInMap: string;
+}
+
+export interface BoardingOtpTranslations {
+  driverCardTitle: string;
+  driverCardSubtitle: string;
+  passengerCardTitle: string;
+  passengerCardSubtitle: string;
+  loadingOtp: string;
+  copyOtp: string;
+  refreshOtp: string;
+  refreshingOtp: string;
+  retryLabel: string;
+  verifyButton: string;
+  verifyingButton: string;
+  verifiedTitle: string;
+  verifiedSubtitle: string;
+  verifiedAtLabel: string;
+  verifiedProgress: string;
+  passengersStatusTitle: string;
+  noPassengersYet: string;
+  enteredOtpValue: string;
+  waitingForOtp: string;
+  statusVerified: string;
+  statusPending: string;
+  statusInvalid: string;
+  statusLocked: string;
+  statusExpired: string;
+  statusLockedDetail: string;
+  statusExpiredDetail: string;
+  invalidOtpError: string;
+  attemptsRemaining: string;
+  otpCopiedTitle: string;
+  otpCopiedMessage: string;
+  otpRefreshedMessage: string;
+  bookingNotFound: string;
+  callingUnavailable: string;
+  mapOpenError: string;
+}
+
 export interface Translations {
   common: CommonTranslations;
   login: LoginTranslations;
@@ -573,6 +665,10 @@ export interface Translations {
   rating: RatingTranslations;
   otaUpdate: OtaUpdateTranslations;
   suggestions: SuggestionsTranslations;
+  activeRideBanner: ActiveRideBannerTranslations;
+  activeRideDriver: ActiveRideDriverTranslations;
+  activeRidePassenger: ActiveRidePassengerTranslations;
+  boardingOtp: BoardingOtpTranslations;
 }
 
 export interface NotificationTranslations {

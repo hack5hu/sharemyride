@@ -1,3 +1,8 @@
+export enum ActiveRideRole {
+  DRIVER = 'DRIVER',
+  PASSENGER = 'PASSENGER',
+}
+
 export type RootStackParamList = {
   Login: undefined;
   OTPVerification: {
@@ -76,6 +81,14 @@ export type RootStackParamList = {
     status?: string;
     cancellationReason?: string;
   };
+  ActiveRide:
+    | {
+        rideId?: string;
+        role?: ActiveRideRole;
+      }
+    | undefined;
+  ActiveRideDriver: { rideId?: string } | undefined;
+  ActiveRidePassenger: { rideId?: string } | undefined;
   CancelRide: {
     rideId?: string;
   };

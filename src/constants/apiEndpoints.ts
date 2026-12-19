@@ -34,6 +34,12 @@ export const API_ENDPOINTS = {
     DRIVER_PENDING_REQUESTS: '/ride/driver/pending-requests',
     UPDATE_LOCATION: (id: string | number) => `/ride/${id}/location`,
     SYNC_BACKLOG: (id: string | number) => `/ride/${id}/location/backlog`,
+    LIVE_STATUS: '/ride/live-status',
+    BOARDING_OTP: (id: string | number) => `/ride/${id}/boarding-otp`,
+    REFRESH_BOARDING_OTP: (id: string | number) =>
+      `/ride/${id}/boarding-otp/refresh`,
+    VERIFY_BOARDING_OTP: (bookingId: string | number) =>
+      `/ride/booking/${bookingId}/verify-boarding-otp`,
     SUBMIT_RATING: '/rating',
     GET_USER_RATINGS: (userId: string) => `/rating/user/${userId}`,
     REPORT: '/ride/report',

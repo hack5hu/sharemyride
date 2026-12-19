@@ -27,4 +27,5 @@ export interface RideDetailsTemplateProps {
   handleRatePassenger: ((passengerId: string, name: string) => void) | undefined;
   handleDownloadInvoice?: () => void;
   handleRaiseDispute?: () => void;
+  handleOpenBoardingOtp?: () => void;
 }

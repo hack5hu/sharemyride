@@ -33,6 +33,7 @@ export const RideDetailsScreen: React.FC<RideDetailsScreenProps> = memo(() => {
     handleRatePassenger,
     handleDownloadInvoice,
     handleRaiseDispute,
+    handleOpenBoardingOtp,
   } = useRideDetails();
 
   return (
@@ -65,6 +66,7 @@ export const RideDetailsScreen: React.FC<RideDetailsScreenProps> = memo(() => {
       handleRatePassenger={handleRatePassenger}
       handleDownloadInvoice={handleDownloadInvoice}
       handleRaiseDispute={handleRaiseDispute}
+      handleOpenBoardingOtp={handleOpenBoardingOtp}
     />
   );
 });

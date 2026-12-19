@@ -1,6 +1,7 @@
 import { RideType } from '@/constants/enums';
 import { type BookRideInfoTranslations } from '@/constants/localization/types';
 import { type RecentSearch } from '@/store/useBookRideStore';
+import { type ActiveRideLiveInfo } from '@/store/liveRideTypes';
 import { type PendingReviewInfo } from '@/utils/pendingReview';
 
 export interface BookRideInfoTemplateProps {
@@ -31,6 +32,9 @@ export interface BookRideInfoTemplateProps {
   pendingReviewCount?: number;
   onRateReview?: (review: PendingReviewInfo) => void;
   onDismissReview?: (rideId: string) => void;
+  activeRide?: ActiveRideLiveInfo | null;
+  isBannerDismissed?: boolean;
+  onPressActiveRide?: () => void;
 }
 
 export interface BookingFormProps {

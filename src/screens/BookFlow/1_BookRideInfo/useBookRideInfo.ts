@@ -10,6 +10,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import { AnalyticsService, AnalyticsEvent } from '@/serviceManager/AnalyticsService';
 import { RideService, type SearchRidePayload } from '@/serviceManager/RideService';
 import { useBookRideStore, type RecentSearch } from '@/store/useBookRideStore';
+import { useLiveRideStore } from '@/store/useLiveRideStore';
 import { getErrorMessage } from '@/utils/error';
 import { usePendingReview } from './usePendingReview';
 
@@ -200,10 +201,25 @@ export const useBookRideInfo = () => {
     handleDismissReview,
   } = usePendingReview();
 
+  const {
+    activeRide,
+    isBannerDismissed,
+    fetchLiveStatus,
+  } = useLiveRideStore();
+
+  const handlePressActiveRide = useCallback(() => {
+    if (!activeRide?.rideId) return;
+    navigate('ActiveRide', {
+      rideId: activeRide.rideId,
+      role: activeRide.role,
+    });
+  }, [activeRide, navigate]);
+
   useFocusEffect(
     useCallback(() => {
       setIsSearching(false);
       checkPendingReview();
+      fetchLiveStatus();
       let backPressCount = 0;
       const onBackPress = () => {
         if (backPressCount === 0) {
@@ -232,7 +248,7 @@ export const useBookRideInfo = () => {
       return () => {
         subscription.remove();
       };
-    }, [checkPendingReview]),
+    }, [checkPendingReview, fetchLiveStatus]),
   );
 
   return {
@@ -263,5 +279,8 @@ export const useBookRideInfo = () => {
     pendingReviewCount: pendingCount,
     handleRateReview,
     handleDismissReview,
+    activeRide,
+    isBannerDismissed,
+    handlePressActiveRide,
   };
 };

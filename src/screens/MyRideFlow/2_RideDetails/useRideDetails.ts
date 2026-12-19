@@ -7,6 +7,7 @@ import { NotificationType, TicketCategory } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { navigate } from '@/navigation/navigationService';
+import { ActiveRideRole } from '@/navigation/types.d';
 import { AnalyticsService, AnalyticsEvent } from '@/serviceManager/AnalyticsService';
 import { RideService } from '@/serviceManager/RideService';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -467,6 +468,13 @@ export const useRideDetails = () => {
     [t],
   );
 
+  const handleOpenBoardingOtp = useCallback(() => {
+    navigation.navigate('ActiveRide', {
+      rideId: String(rideId),
+      role: isDriver ? ActiveRideRole.DRIVER : ActiveRideRole.PASSENGER,
+    });
+  }, [isDriver, navigation, rideId]);
+
   return {
     ride: rideData,
     isLoading,
@@ -549,5 +557,6 @@ export const useRideDetails = () => {
     handleRatePassenger,
     handleDownloadInvoice,
     handleRaiseDispute,
+    handleOpenBoardingOtp,
   };
 };

@@ -93,3 +93,11 @@ export enum RazorpayErrorCode {
   NETWORK_ERROR = 2,
 }
 
+export enum BoardingOtpStatus {
+  PENDING = 'PENDING',
+  VERIFIED = 'VERIFIED',
+  INVALID = 'INVALID',
+  LOCKED = 'LOCKED',
+  EXPIRED = 'EXPIRED',
+}
+

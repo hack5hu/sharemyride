@@ -70,5 +70,6 @@ export interface MyRideDetailsTemplateProps {
   onRatePassenger?: (id: string, name: string) => void;
   onDownloadInvoice?: () => void;
   onRaiseDispute?: () => void;
+  onOpenBoardingOtp?: () => void;
   t: unknown;
 }

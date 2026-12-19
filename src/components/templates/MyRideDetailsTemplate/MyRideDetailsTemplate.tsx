@@ -4,6 +4,7 @@ import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
+import { ActiveRideBanner } from '@/components/molecules/ActiveRideBanner';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { RideTimeline } from '@/components/molecules/RideTimeline/RideTimeline';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
@@ -14,6 +15,8 @@ import { RideVehicleCard } from '@/components/organisms/RideVehicleCard/RideVehi
 import { CancellationReasonBox } from '@/components/templates/RideInformationTemplate/components/CancellationReasonBox';
 import { DriverCard } from '@/components/templates/RideInformationTemplate/components/DriverCard';
 import { useLocale } from '@/constants/localization';
+import { ActiveRideRole } from '@/navigation/types.d';
+import { isWithinBoardingWindow } from '@/utils/liveRideEligibility';
 import { PassengerSummarySection } from './components/PassengerSummarySection';
 import { PaymentReceiptCard } from './components/PaymentReceiptCard';
 import { RatingInvitationCard } from './components/RatingInvitationCard';
@@ -41,6 +44,7 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       onRatePassenger,
       onDownloadInvoice,
       onRaiseDispute,
+      onOpenBoardingOtp,
     }) => {
       const translations = useLocale();
       const theme = useTheme();
@@ -74,6 +78,11 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
       } = mapRideDetailsData(ride, translations, isDriver);
 
       const showFooter = !isArchived;
+      const showBoardingOtpBanner =
+        !isArchived &&
+        !isCompleted &&
+        Boolean(onOpenBoardingOtp) &&
+        isWithinBoardingWindow(ride.startTime, ride.rideStatus || ride.status);
       const resolvedRideId = String(ride.rideId ?? ride.id ?? ride.bookingId ?? '');
       const pinPassengersToTop = isCompleted && isDriver;
 
@@ -127,6 +136,17 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                       t={translations.rating}
                     />
                   )}
+
+                {showBoardingOtpBanner && onOpenBoardingOtp && (
+                  <ActiveRideBanner
+                    role={
+                      isDriver
+                        ? ActiveRideRole.DRIVER
+                        : ActiveRideRole.PASSENGER
+                    }
+                    onPress={onOpenBoardingOtp}
+                  />
+                )}
 
                 {pinPassengersToTop && passengerSection}
 
