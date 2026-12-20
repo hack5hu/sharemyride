@@ -1,12 +1,11 @@
 import React from 'react';
-import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { Typography } from '@/components/atoms/Typography';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { ReasonSelectorItem } from '@/components/molecules/ReasonSelectorItem';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
-import { moderateScale, verticalScale } from '@/styles';
+import { verticalScale } from '@/styles';
 import * as S from './CancelBookingTemplate.styles';
 import { type CancelBookingTemplateProps } from './types.d';
 
@@ -15,6 +14,8 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
     ({
       t,
       estimatedRefundText,
+      activeTier,
+      tiers,
       reasons,
       selectedReasonId,
       otherReasonText,
@@ -30,8 +31,6 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
         !selectedReasonId ||
         (selectedReasonId === 'other' && !otherReasonText.trim());
 
-      const tiers = [t.tier3Plus, t.tier2To3, t.tier1To2, t.tierUnder1];
-
       return (
         <S.Root>
           <ScreenShell noPaddingBottom title={t.headerTitle} onBack={onBack}>
@@ -46,7 +45,7 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
                   </Typography>
                   <Typography
                     variant="body"
-                    size="xs"
+                    size="sm"
                     color={theme.colors.on_surface_variant}
                   >
                     {t.policySubtitle}
@@ -69,26 +68,116 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
                     >
                       {estimatedRefundText}
                     </Typography>
+                    <Typography
+                      variant="body"
+                      size="xs"
+                      color={theme.colors.on_primary_fixed_variant}
+                    >
+                      {t.varyNote}
+                    </Typography>
                   </S.RefundHighlightBox>
 
-                  <S.TierList>
-                    {tiers.map(tierText => (
-                      <S.TierRow key={tierText}>
-                        <MaterialIcons
-                          name="info-outline"
-                          size={moderateScale(16)}
-                          color={theme.colors.primary}
-                        />
+                  <S.TierTable>
+                    <S.TierHeaderRow>
+                      <S.TierLabelCol>
                         <Typography
-                          variant="body"
+                          variant="label"
                           size="xs"
+                          weight="bold"
                           color={theme.colors.on_surface_variant}
                         >
-                          {tierText}
+                          Timing
                         </Typography>
-                      </S.TierRow>
-                    ))}
-                  </S.TierList>
+                      </S.TierLabelCol>
+                      <S.TierValueCol>
+                        <Typography
+                          variant="label"
+                          size="xs"
+                          weight="bold"
+                          color={theme.colors.on_surface_variant}
+                        >
+                          Retained
+                        </Typography>
+                      </S.TierValueCol>
+                      <S.TierValueCol>
+                        <Typography
+                          variant="label"
+                          size="xs"
+                          weight="bold"
+                          color={theme.colors.on_surface_variant}
+                        >
+                          Back
+                        </Typography>
+                      </S.TierValueCol>
+                    </S.TierHeaderRow>
+
+                    {tiers.map(row => {
+                      const isActive = row.tier === activeTier;
+                      const textColor = isActive
+                        ? theme.colors.on_primary_fixed
+                        : theme.colors.on_surface;
+
+                      return (
+                        <S.TierRow key={row.tier} $active={isActive}>
+                          <S.TierLabelCol>
+                            <Typography
+                              variant="body"
+                              size="sm"
+                              weight={isActive ? 'bold' : 'regular'}
+                              color={textColor}
+                            >
+                              {row.label}
+                            </Typography>
+                          </S.TierLabelCol>
+                          <S.TierValueCol>
+                            <Typography
+                              variant="body"
+                              size="sm"
+                              weight={isActive ? 'bold' : 'medium'}
+                              color={
+                                isActive
+                                  ? theme.colors.on_primary_fixed
+                                  : theme.colors.on_surface_variant
+                              }
+                            >
+                              {row.retainedPercent}%
+                            </Typography>
+                          </S.TierValueCol>
+                          <S.TierValueCol>
+                            <Typography
+                              variant="body"
+                              size="sm"
+                              weight="bold"
+                              color={
+                                isActive
+                                  ? theme.colors.primary
+                                  : theme.colors.on_surface
+                              }
+                            >
+                              {row.backPercent}%
+                            </Typography>
+                          </S.TierValueCol>
+                        </S.TierRow>
+                      );
+                    })}
+                  </S.TierTable>
+
+                  <S.NotesBox>
+                    <Typography
+                      variant="body"
+                      size="sm"
+                      color={theme.colors.on_surface_variant}
+                    >
+                      {t.rebookedNote}
+                    </Typography>
+                    <Typography
+                      variant="body"
+                      size="sm"
+                      color={theme.colors.on_surface_variant}
+                    >
+                      {t.checkedInNote}
+                    </Typography>
+                  </S.NotesBox>
                 </S.PolicyCard>
 
                 <S.ReasonSection>

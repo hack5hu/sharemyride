@@ -222,16 +222,6 @@ export const useRideDetails = () => {
   );
 
   const handleCancelOwnBooking = useCallback(() => {
-    if (!isFeatureEnabled(FeatureToggle.PAYMENT_GATEWAY)) {
-      handleOpenCancelModal(
-        'BOOKING',
-        rideData?.myBooking?.bookingId || 0,
-        true,
-      );
-
-      return;
-    }
-
     const bookingId = rideData?.myBooking?.bookingId || 0;
     const paidAmount = Number(
       rideData?.myBooking?.price ?? rideData?.price ?? 0,

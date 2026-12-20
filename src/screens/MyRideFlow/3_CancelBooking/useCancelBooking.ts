@@ -12,7 +12,10 @@ import {
 import { RideService } from '@/serviceManager/RideService';
 import { useMyRidesStore } from '@/store/useMyRidesStore';
 import { getErrorMessage } from '@/utils/error';
-import { calculateRefundEstimate } from '@/utils/refundPolicy';
+import {
+  calculateRefundEstimate,
+  RefundTier,
+} from '@/utils/refundPolicy';
 
 export const useCancelBooking = () => {
   const { goBack, pop } = useAppNavigation();
@@ -38,8 +41,51 @@ export const useCancelBooking = () => {
         refund: refundEstimate.estimatedRefundAmount.toFixed(0),
         percent: refundEstimate.refundPercentage,
         paid: paidAmount.toFixed(0),
+        fee: refundEstimate.feeAmount.toFixed(0),
       }),
     [paidAmount, refundEstimate, translate],
+  );
+
+  const tiers = useMemo(
+    () => [
+      {
+        tier: RefundTier.OVER_6_HOURS,
+        label: policy.tier6Plus,
+        retainedPercent: 3,
+        backPercent: 97,
+      },
+      {
+        tier: RefundTier.FOUR_TO_SIX_HOURS,
+        label: policy.tier4To6,
+        retainedPercent: 10,
+        backPercent: 90,
+      },
+      {
+        tier: RefundTier.TWO_TO_FOUR_HOURS,
+        label: policy.tier2To4,
+        retainedPercent: 20,
+        backPercent: 80,
+      },
+      {
+        tier: RefundTier.ONE_TO_TWO_HOURS,
+        label: policy.tier1To2,
+        retainedPercent: 30,
+        backPercent: 70,
+      },
+      {
+        tier: RefundTier.UNDER_1_HOUR,
+        label: policy.tierUnder1,
+        retainedPercent: 40,
+        backPercent: 60,
+      },
+      {
+        tier: RefundTier.AFTER_START,
+        label: policy.tierAfterStart,
+        retainedPercent: 50,
+        backPercent: 50,
+      },
+    ],
+    [policy],
   );
 
   const reasons = useMemo(
@@ -111,6 +157,8 @@ export const useCancelBooking = () => {
   return {
     t: policy,
     estimatedRefundText,
+    activeTier: refundEstimate.tier,
+    tiers,
     reasons,
     selectedReasonId,
     otherReasonText,

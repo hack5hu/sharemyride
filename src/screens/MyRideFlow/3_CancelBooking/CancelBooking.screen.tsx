@@ -6,6 +6,8 @@ export const CancelBookingScreen: React.FC = React.memo(() => {
   const {
     t,
     estimatedRefundText,
+    activeTier,
+    tiers,
     reasons,
     selectedReasonId,
     otherReasonText,
@@ -20,6 +22,8 @@ export const CancelBookingScreen: React.FC = React.memo(() => {
     <CancelBookingTemplate
       t={t}
       estimatedRefundText={estimatedRefundText}
+      activeTier={activeTier}
+      tiers={tiers}
       reasons={reasons}
       selectedReasonId={selectedReasonId}
       otherReasonText={otherReasonText}

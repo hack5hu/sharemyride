@@ -848,10 +848,15 @@ export interface CancelBookingPolicyTranslations {
   policySubtitle: string;
   estimatedRefundLabel: string;
   refundSummary: string;
-  tier3Plus: string;
-  tier2To3: string;
+  tier6Plus: string;
+  tier4To6: string;
+  tier2To4: string;
   tier1To2: string;
   tierUnder1: string;
+  tierAfterStart: string;
+  rebookedNote: string;
+  checkedInNote: string;
+  varyNote: string;
   reasonTitle: string;
   reasonPlansChanged: string;
   reasonFoundAnother: string;
