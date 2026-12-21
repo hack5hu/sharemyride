@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/error';
 
 export const useProfileSetup = () => {
   const { t } = useTranslation();
-  const { setProfileCompleted, fetchProfile } = useAuthStore();
+  const { user, setProfileCompleted, fetchProfile } = useAuthStore();
 
   const validationSchema = useMemo(
     () =>
@@ -52,8 +52,9 @@ export const useProfileSetup = () => {
   );
 
   const formik = useFormik({
+    enableReinitialize: true,
     initialValues: {
-      fullName: '',
+      fullName: user?.name ?? '',
       dob: '',
       gender: '',
       profileImage: null as any,

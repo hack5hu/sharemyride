@@ -48,7 +48,7 @@ export const VendorDriversTemplate: React.FC<VendorDriversTemplateProps> =
               keyboardShouldPersistTaps="handled"
               refreshControl={
                 <RefreshControl
-                  refreshing={isLoading}
+                  refreshing={isLoading && drivers.length > 0}
                   onRefresh={onRefresh}
                   tintColor={theme.colors.primary}
                   colors={[theme.colors.primary]}
@@ -75,6 +75,9 @@ export const VendorDriversTemplate: React.FC<VendorDriversTemplateProps> =
                     onChangeText={onChangePhone}
                     keyboardType="phone-pad"
                     maxLength={10}
+                    editable={!editingDriver}
+                    selectTextOnFocus={!editingDriver}
+                    $disabled={Boolean(editingDriver)}
                   />
                   {!!formError && (
                     <S.ErrorBox>
@@ -196,8 +199,8 @@ export const VendorDriversTemplate: React.FC<VendorDriversTemplateProps> =
             message={
               driverToDelete
                 ? tVendor.removeModalMessage
-                    .replace('{{name}}', driverToDelete.name)
-                    .replace('{{phone}}', driverToDelete.phoneNumber)
+                    .replace('{{name}}', driverToDelete.name ?? '')
+                    .replace('{{phone}}', driverToDelete.phoneNumber ?? '')
                 : ''
             }
             confirmLabel={

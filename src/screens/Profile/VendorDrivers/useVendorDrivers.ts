@@ -56,8 +56,8 @@ export const useVendorDrivers = () => {
 
   const handleStartEdit = useCallback((driver: VendorDriver) => {
     setEditingDriver(driver);
-    setName(driver.name);
-    setPhoneNumber(driver.phoneNumber.replace(/\D/g, '').slice(-10));
+    setName(driver.name ?? '');
+    setPhoneNumber((driver.phoneNumber ?? '').replace(/\D/g, '').slice(-10));
     setFormError(null);
   }, []);
 
@@ -112,7 +112,9 @@ export const useVendorDrivers = () => {
       handleCancelEdit();
       await fetchDrivers();
     } catch (error) {
-      setFormError(getErrorMessage(error, tVendor.errorSaveDriver));
+      const errorMessage = getErrorMessage(error, tVendor.errorSaveDriver);
+      setFormError(errorMessage);
+      showNotification(NotificationType.ERROR, tCommon.error, errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -122,6 +124,7 @@ export const useVendorDrivers = () => {
     handleCancelEdit,
     name,
     phoneNumber,
+    tCommon.error,
     tVendor.errorInvalidPhone,
     tVendor.errorNameRequired,
     tVendor.errorSaveDriver,
@@ -153,11 +156,13 @@ export const useVendorDrivers = () => {
       );
       await fetchDrivers();
     } catch (error) {
+      const errorMessage = getErrorMessage(error, tVendor.errorRemoveDriver);
       setDriverToDelete(null);
+      setFormError(errorMessage);
       showNotification(
         NotificationType.ERROR,
         tVendor.cannotRemoveTitle,
-        getErrorMessage(error, tVendor.errorRemoveDriver),
+        errorMessage,
       );
     } finally {
       setIsDeleting(false);

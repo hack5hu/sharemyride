@@ -30,13 +30,18 @@ export const FormCard = styled(Box)`
   shadow-radius: 8px;
 `;
 
-export const Input = styled.TextInput`
-  background-color: ${({ theme }) => theme.colors.surface_container_low};
+export const Input = styled.TextInput<{ $disabled?: boolean }>`
+  background-color: ${({ theme, $disabled }) =>
+    $disabled
+      ? theme.colors.surface_container
+      : theme.colors.surface_container_low};
   border-radius: ${moderateScale(12)}px;
   padding: ${verticalScale(12)}px ${scale(14)}px;
-  color: ${({ theme }) => theme.colors.on_surface};
+  color: ${({ theme, $disabled }) =>
+    $disabled ? theme.colors.on_surface_variant : theme.colors.on_surface};
   font-family: 'Plus Jakarta Sans';
   font-size: ${moderateScale(14)}px;
+  opacity: ${({ $disabled }) => ($disabled ? 0.7 : 1)};
 `;
 
 export const FormActions = styled(Box)`
