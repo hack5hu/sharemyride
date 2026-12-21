@@ -12,6 +12,7 @@ export const SelectDriverScreen: React.FC = React.memo(() => {
     handleSearchChange,
     handleSelectDriver,
     handleConfirm,
+    handleAddDriver,
     handleBack,
   } = useSelectDriver();
 
@@ -25,6 +26,7 @@ export const SelectDriverScreen: React.FC = React.memo(() => {
       onSearchChange={handleSearchChange}
       onSelectDriver={handleSelectDriver}
       onConfirm={handleConfirm}
+      onAddDriver={handleAddDriver}
       onBack={handleBack}
     />
   );

@@ -10,4 +10,5 @@ export interface SelectDriverTemplateProps {
   onSelectDriver: (driver: VendorDriver | null) => void;
   onBack: () => void;
   onConfirm: () => void;
+  onAddDriver?: () => void;
 }

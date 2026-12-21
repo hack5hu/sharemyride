@@ -124,6 +124,10 @@ export const useSelectDriver = () => {
     goBack();
   }, [goBack, navigate, nextScreen, selectedId, selectedName, setAssignedDriver]);
 
+  const handleAddDriver = useCallback(() => {
+    navigate('VendorDrivers');
+  }, [navigate]);
+
   return {
     drivers: filteredDrivers,
     selectedDriverId: selectedId,
@@ -136,6 +140,7 @@ export const useSelectDriver = () => {
     handleSearchChange: setSearchQuery,
     handleSelectDriver,
     handleConfirm,
+    handleAddDriver,
     handleBack: goBack,
   };
 };

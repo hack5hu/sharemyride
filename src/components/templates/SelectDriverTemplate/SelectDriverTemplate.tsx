@@ -3,6 +3,7 @@ import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Avatar } from '@/components/atoms/Avatar';
 import { Button } from '@/components/atoms/Button';
+import { IconButton } from '@/components/atoms/IconButton';
 import { Loader } from '@/components/atoms/Loader';
 import { Typography } from '@/components/atoms/Typography';
 import { EmptyState } from '@/components/molecules/EmptyState';
@@ -25,6 +26,7 @@ export const SelectDriverTemplate: React.FC<SelectDriverTemplateProps> =
       onSelectDriver,
       onBack,
       onConfirm,
+      onAddDriver,
     }) => {
       const theme = useTheme();
       const { vendor: tVendor } = useLocale();
@@ -35,6 +37,16 @@ export const SelectDriverTemplate: React.FC<SelectDriverTemplateProps> =
             noPaddingBottom
             title={tVendor.selectDriverHeader}
             onBack={onBack}
+            rightElement={
+              onAddDriver ? (
+                <IconButton
+                  icon="person-add"
+                  variant="surface"
+                  size="md"
+                  onPress={onAddDriver}
+                />
+              ) : undefined
+            }
           >
             <S.SearchWrapper>
               <S.SearchBox>
