@@ -34,6 +34,7 @@ const App = () => {
   );
   const themeMode = useSettingsStore(state => state.themeMode);
   const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+  const isProfileCompleted = useAuthStore(state => state.isProfileCompleted);
   const user = useAuthStore(state => state.user);
 
   const activeTheme = themeMode === 'dark' ? DarkTheme : LightTheme;
@@ -58,9 +59,9 @@ const App = () => {
   }, [initialize, initialiseDeviceId]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || !isProfileCompleted) return;
 
-    // Always refresh remote toggles once authenticated (covers cold start with session & fresh login)
+    // Always refresh remote toggles once fully logged in with a completed profile
     fetchFeatureToggles(true);
 
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -73,12 +74,12 @@ const App = () => {
     return () => {
       subscription.remove();
     };
-  }, [fetchFeatureToggles, isAuthenticated]);
+  }, [fetchFeatureToggles, isAuthenticated, isProfileCompleted]);
 
   useEffect(() => {
-    if (!isAuthenticated || !user?.userId) return;
+    if (!isAuthenticated || !isProfileCompleted || !user?.userId) return;
 
-    // Sync conversations on mount if authenticated
+    // Sync conversations on mount once fully logged in
     ChatService.syncConversations(user.userId).catch(() => undefined);
 
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -91,7 +92,7 @@ const App = () => {
     return () => {
       subscription.remove();
     };
-  }, [isAuthenticated, user?.userId]);
+  }, [isAuthenticated, isProfileCompleted, user?.userId]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

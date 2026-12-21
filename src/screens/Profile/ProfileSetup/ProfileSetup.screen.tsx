@@ -1,17 +1,29 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { BackHandler } from 'react-native';
+import * as Keychain from 'react-native-keychain';
+import { Box } from '@/components/atoms/Box';
 import { Button } from '@/components/atoms/Button';
+import { IconButton } from '@/components/atoms/IconButton';
 import { Typography } from '@/components/atoms/Typography';
 import { InfoBar } from '@/components/molecules/InfoBar';
 import { IdentityProfileCard } from '@/components/organisms/IdentityProfileCard';
 import { PreferencesSection } from '@/components/organisms/PreferencesSection';
 import { ProfileSetupTemplate } from '@/components/templates/ProfileSetupTemplate';
+import { useAuthStore } from '@/store/useAuthStore';
 import { verticalScale } from '@/styles';
 import { HeroSection } from './ProfileSetup.styles';
 import { useProfileSetup } from './useProfileSetup';
 
 export const ProfileSetupScreen: React.FC = () => {
   const { formik, t, handleFieldChange } = useProfileSetup();
+  const logout = useAuthStore(state => state.logout);
+
+  const handleLogout = useCallback(async () => {
+    await Keychain.resetGenericPassword({ service: 'auth_token' }).catch(
+      () => undefined,
+    );
+    logout();
+  }, [logout]);
 
   useEffect(() => {
     const backAction = () => true;
@@ -26,15 +38,29 @@ export const ProfileSetupScreen: React.FC = () => {
   const hero = useMemo(
     () => (
       <HeroSection>
-        <Typography variant="headline" size="lg" weight="bold">
-          {t('profileSetup.heroTitle')}
-        </Typography>
+        <Box
+          flexDirection="row"
+          justifyContent="space-between"
+          alignItems="flex-start"
+        >
+          <Box flex={1}>
+            <Typography variant="headline" size="lg" weight="bold">
+              {t('profileSetup.heroTitle')}
+            </Typography>
+          </Box>
+          <IconButton
+            icon="logout"
+            variant="surface"
+            size="md"
+            onPress={handleLogout}
+          />
+        </Box>
         <Typography variant="body" size="md" color="on_surface_variant">
           {t('profileSetup.heroSubtitle')}
         </Typography>
       </HeroSection>
     ),
-    [t],
+    [handleLogout, t],
   );
 
   const identityCard = useMemo(
