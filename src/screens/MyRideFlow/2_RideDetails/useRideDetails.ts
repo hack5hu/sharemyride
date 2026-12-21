@@ -290,16 +290,20 @@ export const useRideDetails = () => {
     });
   }, [rideData, rideId, t]);
 
-  const handleDriverProfile = useCallback(() => {
-    if (rideData?.driver?.id) {
-      navigate('UserProfileDetail', {
-        userId: rideData.driver.id,
-        isDriver: true,
-        canChat: true,
-        canCall: true,
-      });
-    }
-  }, [navigate, rideData]);
+  const handleDriverProfile = useCallback(
+    (overrideDriverId?: string) => {
+      const targetId = overrideDriverId || rideData?.driver?.id;
+      if (targetId) {
+        navigate('UserProfileDetail', {
+          userId: String(targetId),
+          isDriver: true,
+          canChat: true,
+          canCall: true,
+        });
+      }
+    },
+    [navigate, rideData],
+  );
 
   const handlePassengerProfile = useCallback(
     (id: string) => {

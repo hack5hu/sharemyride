@@ -41,7 +41,20 @@ export interface MyRideDetailsData {
   destinationStopId?: string;
   status: string;
   passengers?: unknown[];
-  driver?: unknown;
+  driver?:
+    | { id?: number | string; userId?: string; name?: string; phoneNumber?: string }
+    | unknown;
+  driverId?: number | string;
+  driverName?: string;
+  driverPhone?: string;
+  assignedDriverName?: string;
+  assignedDriverPhone?: string;
+  assignedDriver?: {
+    id?: number | string;
+    userId?: string;
+    name?: string;
+    phoneNumber?: string;
+  };
   cancellationReason?: string;
   rideStatus?: string;
   preferences?: {

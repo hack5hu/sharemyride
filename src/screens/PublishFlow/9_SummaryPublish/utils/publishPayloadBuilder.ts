@@ -147,5 +147,6 @@ export const buildPublishRidePayload = (
     frontSeatPrice: String(quote.frontSeatPrice),
     rideDates: dateObjects.map(date => format(date, 'yyyy-MM-dd')),
     rideType,
+    ...(params.driverId ? { driverId: params.driverId } : {}),
   };
 };

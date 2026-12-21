@@ -1,27 +1,36 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useTheme } from 'styled-components/native';
 import { RequestTypeTemplate } from '@/components/templates/RequestTypeTemplate';
+import { UserType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
 
 export const RequestTypeScreen: React.FC = () => {
   const theme = useTheme();
-  const navigation = useAppNavigation();
+  const { goBack, navigate } = useAppNavigation();
   const { requestType: t } = useLocale();
+  const user = useAuthStore(state => state.user);
+  const isVendor =
+    String(user?.userType || '').toUpperCase() === UserType.VENDOR;
 
-  // State for booking type: 'instant' or 'review'
   const [bookingType, setBookingType] = React.useState<'instant' | 'review'>(
     'instant',
   );
 
   const { setRequestType } = useRidePublishStore();
 
-  const handleBackPress = () => navigation.goBack();
-  const handleContinue = () => {
+  const handleBackPress = useCallback(() => goBack(), [goBack]);
+  const handleContinue = useCallback(() => {
     setRequestType(bookingType);
-    (navigation.navigate as any)('SummaryPublish');
-  };
+    if (isVendor) {
+      navigate('SelectDriver', { nextScreen: 'SummaryPublish' });
+
+      return;
+    }
+    navigate('SummaryPublish');
+  }, [bookingType, isVendor, navigate, setRequestType]);
 
   return (
     <RequestTypeTemplate

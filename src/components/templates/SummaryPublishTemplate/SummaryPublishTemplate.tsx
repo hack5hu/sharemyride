@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
 import { useTranslation } from '@/hooks/useTranslation';
+import { AssignedDriverCard } from './components/AssignedDriverCard';
 import { GridInfo } from './components/GridInfo';
 import { PreferenceList } from './components/PreferenceList';
 import { PublishFooter } from './components/PublishFooter';
@@ -44,6 +45,9 @@ export interface SummaryPublishTemplateProps {
   onEditVehicle: () => void;
   onEditSeats: () => void;
   onEditPreferences: () => void;
+  isVendor?: boolean;
+  assignedDriverName?: string | null;
+  onSelectDriver?: () => void;
   validationError?: string | null;
   canPublish?: boolean;
 }
@@ -62,6 +66,9 @@ export const SummaryPublishTemplate: React.FC<SummaryPublishTemplateProps> = ({
   onEditVehicle,
   onEditSeats,
   onEditPreferences,
+  isVendor = false,
+  assignedDriverName,
+  onSelectDriver,
   isPublishing,
   validationError,
   canPublish = true,
@@ -114,6 +121,14 @@ export const SummaryPublishTemplate: React.FC<SummaryPublishTemplateProps> = ({
           t={st}
           disabled={isPublishing}
         />
+
+        {isVendor && !!onSelectDriver && (
+          <AssignedDriverCard
+            driverName={assignedDriverName}
+            onEdit={onSelectDriver}
+            disabled={isPublishing}
+          />
+        )}
 
         <PreferenceList
           preferences={preferences}

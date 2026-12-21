@@ -54,4 +54,8 @@ export const API_ENDPOINTS = {
   CONFIG: {
     FEATURE_TOGGLES: '/app/toggles',
   },
+  VENDOR: {
+    DRIVERS: '/vendor/drivers',
+    DRIVER: (driverId: number | string) => `/vendor/drivers/${driverId}`,
+  },
 } as const;

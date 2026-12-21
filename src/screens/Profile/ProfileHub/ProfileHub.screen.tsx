@@ -10,6 +10,7 @@ export const ProfileHubScreen: React.FC = () => {
     handleAvatarEdit,
     navigateToEditProfile,
     navigateToVehicleDetails,
+    navigateToVendorDrivers,
     navigateToTravelPreferences,
     navigateToPaymentHistory,
     navigateToSettings,
@@ -36,6 +37,7 @@ export const ProfileHubScreen: React.FC = () => {
       handleAvatarEdit={handleAvatarEdit}
       navigateToEditProfile={navigateToEditProfile}
       navigateToVehicleDetails={navigateToVehicleDetails}
+      navigateToVendorDrivers={navigateToVendorDrivers}
       navigateToTravelPreferences={navigateToTravelPreferences}
       navigateToPaymentHistory={navigateToPaymentHistory}
       navigateToSettings={navigateToSettings}

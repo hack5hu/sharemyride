@@ -4,6 +4,7 @@ export interface ProfileHubUser {
   phoneNumber?: string;
   photoUrl?: string;
   profilePhotoUrl?: string;
+  userType?: string;
 }
 
 export interface ProfileHubTemplateProps {
@@ -13,6 +14,7 @@ export interface ProfileHubTemplateProps {
   handleAvatarEdit: () => void;
   navigateToEditProfile: () => void;
   navigateToVehicleDetails: () => void;
+  navigateToVendorDrivers?: () => void;
   navigateToTravelPreferences: () => void;
   navigateToPaymentHistory: () => void;
   navigateToSettings: () => void;

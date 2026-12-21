@@ -18,6 +18,7 @@ interface AuthUser {
   gender?: string;
   bio?: string;
   admin?: boolean;
+  userType?: string;
   [key: string]: unknown;
 }
 
@@ -88,9 +89,8 @@ export const useAuthStore = create<AuthState>()(
               token: credentials.password,
               isAuthenticated: true,
             });
-            if (useAuthStore.getState().isProfileCompleted) {
-              useAuthStore.getState().fetchProfile();
-            }
+            // Always fetch profile when a token exists (iOS Keychain persists across app reinstalls)
+            useAuthStore.getState().fetchProfile();
             const u = useAuthStore.getState().user;
             const uid = (u?.userId || u?.id) as string;
             if (uid) {

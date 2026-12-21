@@ -1,11 +1,12 @@
 import { type RouteProp, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
-import { NotificationType, RideType } from '@/constants/enums';
+import { NotificationType, RideType, UserType } from '@/constants/enums';
 import { PricingBound } from '@/constants/pricingPolicy';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useTranslation } from '@/hooks/useTranslation';
 import { type RootStackParamList } from '@/navigation/types';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
 import {
   isValidJourneyPrice,
@@ -29,6 +30,9 @@ export const usePriceSelection = () => {
   const storePercentage = useRidePublishStore(s => s.premiumPercentage);
   const storeSegments = useRidePublishStore(s => s.segmentPrices);
   const setPricing = useRidePublishStore(s => s.setPricing);
+  const user = useAuthStore(s => s.user);
+  const isVendor =
+    String(user?.userType || '').toUpperCase() === UserType.VENDOR;
   const isLocal = rideType === RideType.LOCAL;
   const distanceKm = (routeDetails?.totalDistanceMeters ?? 0) / 1000;
   const recommended = calculateSmartPrice(
@@ -135,8 +139,26 @@ export const usePriceSelection = () => {
       return;
     }
     setPricing(quote);
-    navigation.navigate(route.params?.returnTo ?? 'SummaryPublish');
-  }, [canContinue, notifyInvalid, setPricing, quote, navigation, route.params]);
+    if (route.params?.returnTo) {
+      navigation.navigate(route.params.returnTo);
+
+      return;
+    }
+    if (isVendor) {
+      navigation.navigate('SelectDriver', { nextScreen: 'SummaryPublish' });
+
+      return;
+    }
+    navigation.navigate('SummaryPublish');
+  }, [
+    canContinue,
+    isVendor,
+    notifyInvalid,
+    setPricing,
+    quote,
+    navigation,
+    route.params,
+  ]);
   const handleCustomizePricing = useCallback(() => setSheetVisible(true), []);
   const handleSheetClose = useCallback(() => setSheetVisible(false), []);
   const handleSaveSegmentPrices = useCallback(

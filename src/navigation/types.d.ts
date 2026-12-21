@@ -24,6 +24,8 @@ export type RootStackParamList = {
   TravelPreferences: undefined;
   VehicleList: undefined;
   VehicleDetails: { vehicleId?: string } | undefined;
+  VendorDrivers: undefined;
+  SelectDriver: { nextScreen?: 'SummaryPublish' } | undefined;
   PaymentHistory: undefined;
   ChatList: undefined;
   ChatDetails: {

@@ -103,6 +103,10 @@ export const useProfileHub = () => {
     navigation.navigate('VehicleList');
   }, [navigation]);
 
+  const navigateToVendorDrivers = useCallback(() => {
+    navigation.navigate('VendorDrivers');
+  }, [navigation]);
+
   const navigateToTravelPreferences = useCallback(() => {
     navigation.navigate('TravelPreferences');
   }, [navigation]);
@@ -177,6 +181,7 @@ export const useProfileHub = () => {
     handleRemoveAvatar,
     navigateToEditProfile,
     navigateToVehicleDetails,
+    navigateToVendorDrivers,
     navigateToTravelPreferences,
     navigateToPaymentHistory,
     navigateToSettings,

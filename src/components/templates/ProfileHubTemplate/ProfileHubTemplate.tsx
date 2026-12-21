@@ -5,6 +5,7 @@ import { ActionSheetModal } from '@/components/organisms/ActionSheetModal';
 import { BottomNav } from '@/components/organisms/BottomNav';
 import { ProfileHeader } from '@/components/organisms/ProfileHeader';
 import { FeatureToggle } from '@/config/featureToggles';
+import { UserType } from '@/constants/enums';
 import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import {
   Container,
@@ -24,6 +25,7 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
   handleAvatarEdit,
   navigateToEditProfile,
   navigateToVehicleDetails,
+  navigateToVendorDrivers,
   navigateToTravelPreferences,
   navigateToPaymentHistory,
   navigateToSettings,
@@ -42,6 +44,8 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
   isVerified,
 }) => {
   const showPaymentHistory = useFeatureToggle(FeatureToggle.PAYMENT_GATEWAY);
+  const isVendor =
+    String(user?.userType || '').toUpperCase() === UserType.VENDOR;
 
   return (
     <ScreenShell noPaddingBottom>
@@ -81,6 +85,14 @@ export const ProfileHubTemplate: React.FC<ProfileHubTemplateProps> = ({
                 subtitle={t('vehicleDetails.heroSubtitle')}
                 onPress={navigateToVehicleDetails}
               />
+              {isVendor && !!navigateToVendorDrivers && (
+                <ProfileMenuItem
+                  icon="badge"
+                  title={t('vendor.menuTitle')}
+                  subtitle={t('vendor.menuSubtitle')}
+                  onPress={navigateToVendorDrivers}
+                />
+              )}
               <ProfileMenuItem
                 icon="tune"
                 title={t('profileHub.travelPreferences')}

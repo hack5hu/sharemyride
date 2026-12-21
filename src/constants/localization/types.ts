@@ -688,6 +688,7 @@ export interface Translations {
   activeRideBanner: ActiveRideBannerTranslations;
   activeRideDriver: ActiveRideDriverTranslations;
   activeRidePassenger: ActiveRidePassengerTranslations;
+  vendor: VendorTranslations;
   boardingOtp: BoardingOtpTranslations;
 }
 
@@ -1235,4 +1236,48 @@ export interface OtaUpdateTranslations {
   title: string;
   message: string;
   confirmBtn: string;
+}
+
+export interface VendorTranslations {
+  menuTitle: string;
+  menuSubtitle: string;
+  assignedDriverTitle: string;
+  assignedDriverSubtitle: string;
+  selectDriverHeader: string;
+  searchPlaceholder: string;
+  loadingDrivers: string;
+  driveMyselfTitle: string;
+  driveMyselfSubtitle: string;
+  mePlaceholder: string;
+  noMatchingTitle: string;
+  noMatchingDesc: string;
+  busyForTime: string;
+  continueLabel: string;
+  doneLabel: string;
+  addDriverTitle: string;
+  editDriverTitle: string;
+  driverNamePlaceholder: string;
+  driverPhonePlaceholder: string;
+  saveChanges: string;
+  cancel: string;
+  noDriversTitle: string;
+  noDriversDesc: string;
+  driversCountLabel: string;
+  upcomingRidesSuffix: string;
+  removeModalTitle: string;
+  removeModalMessage: string;
+  removeLabel: string;
+  removingLabel: string;
+  errorLoadDrivers: string;
+  errorNameRequired: string;
+  errorInvalidPhone: string;
+  errorSaveDriver: string;
+  errorRemoveDriver: string;
+  successAddedTitle: string;
+  successAddedMessage: string;
+  successUpdatedTitle: string;
+  successUpdatedMessage: string;
+  successRemovedTitle: string;
+  successRemovedMessage: string;
+  cannotRemoveTitle: string;
 }

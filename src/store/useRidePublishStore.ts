@@ -46,6 +46,8 @@ const INITIAL_PUBLISH_STATE = {
   segmentPrices: {},
   requestType: 'instant' as const,
   editingDraftId: null,
+  driverId: null as number | null,
+  driverName: null as string | null,
 };
 
 export const useRidePublishStore = create<RidePublishState>(set => ({
@@ -166,6 +168,7 @@ export const useRidePublishStore = create<RidePublishState>(set => ({
   setPricing: pricing => set({ ...pricing }),
   setRequestType: requestType => set({ requestType }),
   setEditingDraftId: editingDraftId => set({ editingDraftId }),
+  setAssignedDriver: (driverId, driverName) => set({ driverId, driverName }),
 
   clearPublishState: () => set(INITIAL_PUBLISH_STATE),
 }));

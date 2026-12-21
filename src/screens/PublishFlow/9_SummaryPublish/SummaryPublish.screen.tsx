@@ -16,6 +16,9 @@ export const SummaryPublishScreen: React.FC = () => {
     handleEditVehicle,
     handleEditSeats,
     handleEditPreferences,
+    isVendor,
+    assignedDriverName,
+    handleSelectDriver,
     isPublishing,
     validationError,
     canPublish,
@@ -38,6 +41,9 @@ export const SummaryPublishScreen: React.FC = () => {
       onEditVehicle={handleEditVehicle}
       onEditSeats={handleEditSeats}
       onEditPreferences={handleEditPreferences}
+      isVendor={isVendor}
+      assignedDriverName={assignedDriverName}
+      onSelectDriver={handleSelectDriver}
     />
   );
 };

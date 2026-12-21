@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
+import { UserType } from '@/constants/enums';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
 import { formatDisplayAddress } from '@/utils/address';
 import { useSummaryActions } from './useSummaryActions';
@@ -8,8 +10,11 @@ import { buildPublishRidePayload } from './utils/publishPayloadBuilder';
 
 export const useSummaryPublish = () => {
   const navigation = useAppNavigation();
+  const user = useAuthStore(state => state.user);
   const publishStore = useRidePublishStore();
   const [isPublishing, setIsPublishing] = useState(false);
+  const isVendor =
+    String(user?.userType || '').toUpperCase() === UserType.VENDOR;
 
   const {
     startLocation,
@@ -94,5 +99,8 @@ export const useSummaryPublish = () => {
       (navigation.navigate as any)('TravelPreferences', {
         returnTo: 'SummaryPublish',
       }),
+    isVendor,
+    assignedDriverName: publishStore.driverName,
+    handleSelectDriver: () => navigation.navigate('SelectDriver'),
   };
 };

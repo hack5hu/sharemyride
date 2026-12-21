@@ -10,10 +10,7 @@ export const Container = styled.TouchableOpacity<{
   flex-direction: row;
   align-items: center;
   padding: ${moderateScale(16)}px;
-  background-color: ${({ theme, $needsRating }) =>
-    $needsRating
-      ? `${theme.colors.warning}14`
-      : theme.colors.surface_container_lowest};
+  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
   border-radius: ${moderateScale(20)}px;
   gap: ${scale(14)}px;
   margin-bottom: ${verticalScale(12)}px;

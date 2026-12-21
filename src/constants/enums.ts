@@ -138,3 +138,9 @@ export enum PassbookEntryType {
   FEE = 'FEE',
 }
 
+export enum UserType {
+  CUSTOMER = 'CUSTOMER',
+  VENDOR = 'VENDOR',
+  DRIVER = 'DRIVER',
+}
+

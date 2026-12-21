@@ -78,6 +78,8 @@ export interface RidePublishState {
 
   // UI / Meta
   editingDraftId: string | null;
+  driverId: number | null;
+  driverName: string | null;
 
   // Setters
   setRideType: (rideType: RideType) => void;
@@ -107,6 +109,7 @@ export interface RidePublishState {
   }) => void;
   setRequestType: (type: 'instant' | 'review') => void;
   setEditingDraftId: (id: string | null) => void;
+  setAssignedDriver: (driverId: number | null, driverName: string | null) => void;
   clearPublishState: () => void;
 }
 

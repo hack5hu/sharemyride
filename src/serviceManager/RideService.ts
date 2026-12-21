@@ -32,6 +32,7 @@ export interface PublishRidePayload {
   frontSeatPrice: number | string;
   rideDates?: string[];
   rideType?: RideType;
+  driverId?: number;
 }
 
 export interface TravelPreferenceData {

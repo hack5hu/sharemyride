@@ -1,5 +1,9 @@
 import React from 'react';
+import { Pressable } from 'react-native';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
+import { Avatar } from '@/components/atoms/Avatar';
+import { Box } from '@/components/atoms/Box';
 import { Button } from '@/components/atoms/Button';
 import { IconButton } from '@/components/atoms/IconButton';
 import { Loader } from '@/components/atoms/Loader';
@@ -15,8 +19,10 @@ import { RideStatsStrip } from '@/components/organisms/RideStatsStrip/RideStatsS
 import { RideVehicleCard } from '@/components/organisms/RideVehicleCard/RideVehicleCard';
 import { CancellationReasonBox } from '@/components/templates/RideInformationTemplate/components/CancellationReasonBox';
 import { DriverCard } from '@/components/templates/RideInformationTemplate/components/DriverCard';
-import { BoardingOtpStatus } from '@/constants/enums';
+import { BoardingOtpStatus, UserType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
+import { useAuthStore } from '@/store/useAuthStore';
+import { moderateScale, scale } from '@/styles';
 import { PassengerSummarySection } from './components/PassengerSummarySection';
 import { PaymentReceiptCard } from './components/PaymentReceiptCard';
 import { RatingInvitationCard } from './components/RatingInvitationCard';
@@ -48,6 +54,9 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
     }) => {
       const translations = useLocale();
       const theme = useTheme();
+      const userType = useAuthStore(state => state.user?.userType);
+      const isVendor =
+        String(userType || '').toUpperCase() === UserType.VENDOR;
 
       if (isLoading) {
         return (
@@ -79,8 +88,28 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
 
       const showFooter = !isArchived;
       const showCheckIn = !isArchived && Boolean(rideCheckIn?.checkInEnabled);
-      const resolvedRideId = String(ride.rideId ?? ride.id ?? ride.bookingId ?? '');
+      const resolvedRideId = String(
+        ride.rideId ?? ride.id ?? ride.bookingId ?? '',
+      );
       const pinPassengersToTop = isCompleted && isDriver;
+      const driverObj = (ride.assignedDriver || ride.driver) as
+        | {
+            id?: number | string;
+            userId?: string;
+            name?: string;
+            phoneNumber?: string;
+          }
+        | undefined;
+      const assignedDriverId = driverObj?.userId
+        ? String(driverObj.userId)
+        : '';
+      const assignedDriverName =
+        ride.assignedDriverName || ride.driverName || driverObj?.name || '';
+      const assignedDriverPhone =
+        ride.assignedDriverPhone ||
+        ride.driverPhone ||
+        driverObj?.phoneNumber ||
+        '';
 
       const passengerSection = (
         <PassengerManagement
@@ -228,6 +257,54 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
                     showChat={true}
                     isCompleted={isCompleted}
                   />
+                )}
+
+                {isVendor && isDriver && !!assignedDriverName && (
+                  <Pressable
+                    disabled={!assignedDriverId || !handleDriverProfile}
+                    onPress={() => handleDriverProfile?.(assignedDriverId)}
+                  >
+                    <S.SectionCard>
+                      <S.SectionLabelRow>
+                        <Typography
+                          variant="label"
+                          size="xs"
+                          weight="bold"
+                          color="on_surface_variant"
+                        >
+                          {translations.vendor.assignedDriverTitle.toUpperCase()}
+                        </Typography>
+                      </S.SectionLabelRow>
+                      <Box
+                        flexDirection="row"
+                        alignItems="center"
+                        gap={scale(12)}
+                      >
+                        <Avatar placeholder={assignedDriverName} size="sm" />
+                        <Box flex={1}>
+                          <Typography variant="title" size="sm" weight="bold">
+                            {assignedDriverName}
+                          </Typography>
+                          {!!assignedDriverPhone && (
+                            <Typography
+                              variant="body"
+                              size="xs"
+                              color="on_surface_variant"
+                            >
+                              {assignedDriverPhone}
+                            </Typography>
+                          )}
+                        </Box>
+                        {!!assignedDriverId && !!handleDriverProfile && (
+                          <Icon
+                            name="chevron-right"
+                            size={moderateScale(20)}
+                            color={theme.colors.on_surface_variant}
+                          />
+                        )}
+                      </Box>
+                    </S.SectionCard>
+                  </Pressable>
                 )}
 
                 <RideComfortSection

@@ -73,11 +73,9 @@ export const useOTPVerification = () => {
           userProfileCompleted,
         );
 
-        // Background sync Profile, Vehicles, and Preferences immediately only if the profile is completed
-        if (userProfileCompleted) {
-          const { fetchProfile } = useAuthStore.getState();
-          fetchProfile();
-        }
+        // Always sync profile immediately after OTP verification succeeds
+        const { fetchProfile } = useAuthStore.getState();
+        fetchProfile();
 
         AnalyticsService.logEvent(AnalyticsEvent.USER_LOGIN, {
           user_id: userId,
