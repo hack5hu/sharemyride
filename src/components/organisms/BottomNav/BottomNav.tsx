@@ -2,7 +2,9 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
+import { UserType } from '@/constants/enums';
 import { useBottomSafeArea } from '@/hooks/useBottomSafeArea';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useChatStore } from '@/store/useChatStore';
 import { usePendingReviewStore } from '@/store/usePendingReviewStore';
 import { verticalScale } from '@/styles';
@@ -21,6 +23,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab }) => {
   const theme = useTheme();
   const { t, handlePress } = useBottomNav(activeTab);
   const { conversations, myUserId } = useChatStore();
+  const userType = useAuthStore(state => state.user?.userType);
+  const isDriverUser =
+    String(userType || '').toUpperCase() === UserType.DRIVER;
   const pendingReviewCount = usePendingReviewStore(state => state.pendingCount);
 
   const unreadConversationsCount = conversations.filter(
@@ -78,7 +83,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab }) => {
       $paddingBottom={bottomPadding}
     >
       {renderItem('BOOK', 'directions-car', 'navBook')}
-      {renderItem('PUBLISH', 'add-circle', 'navPublish')}
+      {!isDriverUser && renderItem('PUBLISH', 'add-circle', 'navPublish')}
       {renderItem('MY_RIDES', 'history', 'navMyRides')}
       {renderItem('CHATS', 'forum', 'navChats')}
       {renderItem('PROFILE', 'account-circle', 'navProfile')}
