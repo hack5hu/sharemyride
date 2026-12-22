@@ -238,6 +238,21 @@ export const sanitizeContact = (phone?: string): string | undefined => {
   return digits.length >= 10 ? digits : undefined;
 };
 
+export const isRazorpayTimeout = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false;
+  const rzpError = error as Partial<PaymentErrorData> & { message?: string };
+  const text = [rzpError.description, rzpError.reason, rzpError.message]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  return (
+    text.includes('timeout') ||
+    text.includes('timed out') ||
+    text.includes('expired')
+  );
+};
+
 export const isRazorpayCancellation = (error: unknown): boolean => {
   if (!error || typeof error !== 'object') return false;
   const rzpError = error as Partial<PaymentErrorData>;

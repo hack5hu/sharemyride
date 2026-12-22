@@ -712,6 +712,8 @@ export interface NotificationTranslations {
   activeBookingOverlap: string;
   paymentCancelledTitle: string;
   paymentCancelledMessage: string;
+  paymentTimeoutTitle: string;
+  paymentTimeoutMessage: string;
   paymentFailedTitle: string;
   paymentFailedMessage: string;
   paymentVerifying: string;

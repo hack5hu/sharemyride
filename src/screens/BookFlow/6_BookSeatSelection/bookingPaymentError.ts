@@ -8,6 +8,7 @@ import {
   PAYMENT_CONFIG_MISSING_ERROR,
   extractRazorpayErrorMessage,
   isRazorpayCancellation,
+  isRazorpayTimeout,
 } from '@/serviceManager/PaymentService';
 import { getErrorMessage } from '@/utils/error';
 import { Logger } from '@/utils/logger';
@@ -66,6 +67,20 @@ export const handleBookingPaymentError = (
     reportError(
       t('notification.paymentFailedTitle'),
       t('notification.paymentConfigMissing'),
+    );
+
+    return;
+  }
+
+  if (isRazorpayTimeout(error)) {
+    setPaymentStatus(PaymentStatus.FAILED);
+    AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_FAILED, {
+      ride_id: rideId,
+      reason: 'timeout',
+    });
+    reportError(
+      t('notification.paymentTimeoutTitle'),
+      t('notification.paymentTimeoutMessage'),
     );
 
     return;

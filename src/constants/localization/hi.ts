@@ -943,6 +943,9 @@ export const hi: Translations = {
       'इस समय के दौरान आपकी पहले से ही एक एक्टिव बुकिंग है। कृपया इसे पहले पूरा या कैंसल करें।',
     paymentCancelledTitle: 'पेमेंट कैंसल हुआ',
     paymentCancelledMessage: 'आपका पेमेंट कैंसल हो गया। कोई राशि नहीं काटी गई है।',
+    paymentTimeoutTitle: 'पेमेंट सेशन समाप्त हो गया',
+    paymentTimeoutMessage:
+      'पेमेंट पूरा होने से पहले आपका सेशन समाप्त हो गया। कृपया अपनी सीट बुक करने के लिए फिर से कोशिश करें।',
     paymentFailedTitle: 'पेमेंट असफल',
     paymentFailedMessage: 'पेमेंट पूरा नहीं हो सका। कृपया फिर से कोशिश करें।',
     paymentVerifying: 'आपका पेमेंट सत्यापित किया जा रहा है...',

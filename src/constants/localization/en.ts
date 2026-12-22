@@ -953,6 +953,9 @@ export const en: Translations = {
       'You already have an active booking during this time. Please complete or cancel it first.',
     paymentCancelledTitle: 'Payment Cancelled',
     paymentCancelledMessage: 'Your payment was cancelled. No amount was charged.',
+    paymentTimeoutTitle: 'Payment Session Expired',
+    paymentTimeoutMessage:
+      'Your payment session expired before completion. Please try again to hold your seat.',
     paymentFailedTitle: 'Payment Failed',
     paymentFailedMessage: 'We could not complete your payment. Please try again.',
     paymentVerifying: 'Verifying your payment...',
