@@ -6,7 +6,7 @@ import {
   OLA_MAP_STYLE_URL as ENV_OLA_MAP_STYLE_URL,
 } from '@env';
 
-export const OLA_API_KEY = ENV_OLA_API_KEY || 'LqlaA77D09ngpTaBVVAnHAEsvBycEoGmb76reivs';
+export const OLA_API_KEY = ENV_OLA_API_KEY;
 export const OLA_MAP_STYLE_URL =
   ENV_OLA_MAP_STYLE_URL ||
   'https://api.olamaps.io/tiles/vector/v1/styles/default-light-standard/style.json';
