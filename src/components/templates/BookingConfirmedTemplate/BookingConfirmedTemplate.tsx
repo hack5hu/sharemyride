@@ -23,159 +23,158 @@ export const BookingConfirmedTemplate: React.FC<
   return (
     <S.Container>
       <ScreenShell>
-      <S.MainContent showsVerticalScrollIndicator={false}>
-        {/* Success Header */}
-        <S.SuccessArea>
-          <S.SuccessGlowRing>
-            <S.SuccessIconContainer
-              colors={[
-                theme.colors.primary,
-                theme.colors.primary_container || '#0070eb',
-              ]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
-              <MaterialIcons
-                name="check"
-                size={moderateScale(40)}
-                color={theme.colors.on_primary}
-              />
-            </S.SuccessIconContainer>
-          </S.SuccessGlowRing>
-          <S.SuccessTitle>{t.successTitle}</S.SuccessTitle>
-          <S.SuccessSubtitle>{t.successSubtitle}</S.SuccessSubtitle>
-        </S.SuccessArea>
+        <S.MainContent showsVerticalScrollIndicator={false}>
+          {/* Success Header */}
+          <S.SuccessArea>
+            <S.SuccessGlowRing>
+              <S.SuccessIconContainer
+                colors={[
+                  theme.colors.primary,
+                  theme.colors.primary_container || '#0070eb',
+                ]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+              >
+                <MaterialIcons
+                  name="check"
+                  size={moderateScale(40)}
+                  color={theme.colors.on_primary}
+                />
+              </S.SuccessIconContainer>
+            </S.SuccessGlowRing>
+            <S.SuccessTitle>{t.successTitle}</S.SuccessTitle>
+            <S.SuccessSubtitle>{t.successSubtitle}</S.SuccessSubtitle>
+          </S.SuccessArea>
 
-        {/* Bento Grid */}
-        <S.RideSummaryGrid>
-          {/* Driver Info */}
-          <S.DriverCard>
-            <S.AvatarWrapper>
-              <Avatar
-                size="md"
-                source={{ uri: rideData.driver.avatar }}
-                placeholder={rideData.driver.name}
-              />
-              <S.BadgePin>
-                <VerifiedBadge size={18} />
-              </S.BadgePin>
-            </S.AvatarWrapper>
+          {/* Bento Grid */}
+          <S.RideSummaryGrid>
+            {/* Driver Info */}
+            <S.DriverCard>
+              <S.AvatarWrapper>
+                <Avatar
+                  size="md"
+                  source={{ uri: rideData.driver.avatar }}
+                  placeholder={rideData.driver.name}
+                />
+                <S.BadgePin>
+                  <VerifiedBadge size={18} />
+                </S.BadgePin>
+              </S.AvatarWrapper>
 
-            <S.DriverMeta>
-              <Typography variant="title" size="sm" weight="bold">
-                {rideData.driver.name}
-              </Typography>
-              <S.RatingRow>
-                <S.RatingPill>
-                  <MaterialIcons
-                    name="star"
-                    size={moderateScale(13)}
-                    color={theme.colors.warning || '#f59e0b'}
-                  />
-                  <Typography
-                    variant="label"
-                    size="xs"
-                    weight="bold"
-                    color={theme.colors.on_surface}
-                  >
-                    {typeof rideData.driver.rating === 'number'
-                      ? rideData.driver.rating.toFixed(1)
-                      : rideData.driver.rating || '5.0'}
-                  </Typography>
-                </S.RatingPill>
-
-                {rideData.driver.car ? (
-                  <S.MetaBadge>
+              <S.DriverMeta>
+                <Typography variant="title" size="sm" weight="bold">
+                  {rideData.driver.name}
+                </Typography>
+                <S.RatingRow>
+                  <S.RatingPill>
+                    <MaterialIcons
+                      name="star"
+                      size={moderateScale(13)}
+                      color={theme.colors.warning || '#f59e0b'}
+                    />
                     <Typography
                       variant="label"
                       size="xs"
-                      weight="medium"
-                      color={theme.colors.on_surface_variant}
+                      weight="bold"
+                      color={theme.colors.on_surface}
                     >
-                      {rideData.driver.car}
+                      {typeof rideData.driver.rating === 'number'
+                        ? rideData.driver.rating.toFixed(1)
+                        : rideData.driver.rating || '5.0'}
                     </Typography>
-                  </S.MetaBadge>
-                ) : null}
-              </S.RatingRow>
-            </S.DriverMeta>
-          </S.DriverCard>
+                  </S.RatingPill>
 
-          {/* Time & Seat details */}
-          <S.Row>
-            <BookingDetailCard
-              iconName="schedule"
-              label={t.pickupTimeLabel}
-              value={rideData.pickupTime}
-              subValue={rideData.departureDate}
-            />
+                  {rideData.driver.car ? (
+                    <S.MetaBadge>
+                      <Typography
+                        variant="label"
+                        size="xs"
+                        weight="medium"
+                        color={theme.colors.on_surface_variant}
+                      >
+                        {rideData.driver.car}
+                      </Typography>
+                    </S.MetaBadge>
+                  ) : null}
+                </S.RatingRow>
+              </S.DriverMeta>
+            </S.DriverCard>
 
-            <BookingDetailCard
-              iconName="event-seat"
-              label={t.seatsBookedLabel}
-              value={rideData.seatNumber}
-              subValue={rideData.seatPreference}
-            />
-          </S.Row>
+            {/* Time & Seat details */}
+            <S.Row>
+              <BookingDetailCard
+                iconName="schedule"
+                label={t.pickupTimeLabel}
+                value={rideData.pickupTime}
+                subValue={rideData.departureDate}
+              />
 
-          {/* Payment Confirmation */}
-          {showPayment && rideData.paidAmount !== undefined ? (
-            <S.SafetyBadge>
-              <S.SafetyIconBox>
-                <MaterialIcons
-                  name="payments"
-                  size={moderateScale(22)}
-                  color={theme.colors.primary}
-                />
-              </S.SafetyIconBox>
-              <S.SafetyMeta>
-                <Typography
-                  variant="body"
-                  size="sm"
-                  weight="bold"
-                  color={theme.colors.on_surface}
-                >
-                  {t.paymentSuccessTitle}
-                </Typography>
-                <S.SafetySubtitleText
-                  variant="label"
-                  size="xs"
-                  color={theme.colors.on_surface_variant}
-                >
-                  {t.paymentPaidAmount.replace(
-                    '{amount}',
-                    rideData.paidAmount.toFixed(0),
-                  )}
-                  {rideData.paymentId ? ` • ${rideData.paymentId}` : ''}
-                </S.SafetySubtitleText>
-              </S.SafetyMeta>
-            </S.SafetyBadge>
-          ) : null}
+              <BookingDetailCard
+                iconName="event-seat"
+                label={t.seatsBookedLabel}
+                value={rideData.seatNumber}
+                subValue={rideData.seatPreference}
+              />
+            </S.Row>
 
-        </S.RideSummaryGrid>
+            {/* Payment Confirmation */}
+            {showPayment && rideData.paidAmount !== undefined ? (
+              <S.SafetyBadge>
+                <S.SafetyIconBox>
+                  <MaterialIcons
+                    name="payments"
+                    size={moderateScale(22)}
+                    color={theme.colors.primary}
+                  />
+                </S.SafetyIconBox>
+                <S.SafetyMeta>
+                  <Typography
+                    variant="body"
+                    size="sm"
+                    weight="bold"
+                    color={theme.colors.on_surface}
+                  >
+                    {t.paymentSuccessTitle}
+                  </Typography>
+                  <S.SafetySubtitleText
+                    variant="label"
+                    size="xs"
+                    color={theme.colors.on_surface_variant}
+                  >
+                    {t.paymentPaidAmount.replace(
+                      '{amount}',
+                      rideData.paidAmount.toFixed(2),
+                    )}
+                    {rideData.paymentId ? ` • ${rideData.paymentId}` : ''}
+                  </S.SafetySubtitleText>
+                </S.SafetyMeta>
+              </S.SafetyBadge>
+            ) : null}
+          </S.RideSummaryGrid>
 
-        {/* Final Actions */}
-        <S.ActionArea>
-          <Button
-            onPress={handleGoToMyRides}
-            icon="arrow-forward"
-            iconPosition="right"
-          >
-            {t.primaryCTA}
-          </Button>
-
-          {showShareDetails && (
+          {/* Final Actions */}
+          <S.ActionArea>
             <Button
-              onPress={handleShareDetails}
-              variant="secondary"
-              icon="share"
-              iconPosition="left"
+              onPress={handleGoToMyRides}
+              icon="arrow-forward"
+              iconPosition="right"
             >
-              {t.secondaryCTA}
+              {t.primaryCTA}
             </Button>
-          )}
-        </S.ActionArea>
-      </S.MainContent>
-    </ScreenShell>
+
+            {showShareDetails && (
+              <Button
+                onPress={handleShareDetails}
+                variant="secondary"
+                icon="share"
+                iconPosition="left"
+              >
+                {t.secondaryCTA}
+              </Button>
+            )}
+          </S.ActionArea>
+        </S.MainContent>
+      </ScreenShell>
     </S.Container>
   );
 };

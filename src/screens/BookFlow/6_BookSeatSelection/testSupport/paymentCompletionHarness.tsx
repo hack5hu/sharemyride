@@ -14,16 +14,15 @@ export const props = {
   vehicleType: 'CAR_5_SEATER',
 };
 
-export const renderBooking = async () => {
+export const renderBooking = async (overrides: Partial<typeof props> = {}) => {
   const result: { current: ReturnType<typeof useRazorpayBooking> | null } = {
     current: null,
   };
   const Booking = () => {
-    result.current = useRazorpayBooking(props);
+    result.current = useRazorpayBooking({ ...props, ...overrides });
 
     return null;
   };
-
   await act(async () => {
     ReactTestRenderer.create(
       <ThemeProvider theme={LightTheme}>

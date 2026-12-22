@@ -86,6 +86,12 @@ export enum PaymentStatus {
   CANCELLED = 'CANCELLED',
 }
 
+export enum BookingPaymentStatus {
+  CONFIRMED = 'CONFIRMED',
+  CANCELLED = 'CANCELLED',
+  REJECTED = 'REJECTED',
+}
+
 export enum PaymentCurrency {
   INR = 'INR',
 }

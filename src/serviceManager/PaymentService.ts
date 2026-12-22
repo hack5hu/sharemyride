@@ -180,7 +180,7 @@ export interface PaymentStatusResponse {
   paid: boolean;
   orderId?: string;
   paymentId?: string;
-  amount?: number;
+  amount?: number; // in paise
   paidAt?: string | null;
   holdExpiresAt?: string | null;
   message?: string;

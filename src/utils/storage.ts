@@ -21,6 +21,12 @@ export const storage = createMMKV({
   encryptionKey: getEncryptionKey(),
 });
 
+// Payment references survive logout so the same account can recover a payment.
+export const paymentRecoveryStorage = createMMKV({
+  id: 'tuktuk-payment-recovery',
+  encryptionKey: getEncryptionKey(),
+});
+
 export const mmkvStorage: StateStorage = {
   setItem: (name, value) => storage.set(name, value),
   getItem: name => storage.getString(name) ?? null,

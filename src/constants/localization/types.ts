@@ -845,6 +845,15 @@ export interface BookingSummaryTranslations {
   paymentMethodTitle: string;
   paymentMethodSubtitle: string;
   confirmAndPay: string;
+  recoveryTitle: string;
+  recoveryMessage: string;
+  recoveryReference: string;
+  recoveryUnavailable: string;
+  checkStatus: string;
+  later: string;
+  fareUpdated: string;
+  paymentClosed: string;
+  checkoutUnavailable: string;
 }
 
 export interface CancelBookingPolicyTranslations {

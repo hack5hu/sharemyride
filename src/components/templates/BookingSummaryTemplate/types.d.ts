@@ -23,10 +23,14 @@ export interface BookingSummaryTemplateProps {
   driver: BookingSummaryDriver;
   isBooking: boolean;
   isVerifying: boolean;
+  isRecoveryRequired: boolean;
+  recoveryReference?: string;
+  fareUpdated: boolean;
   verificationMessage: string;
   paymentError?: { title: string; message: string } | null;
   errorConfirmLabel?: string;
   onDismissPaymentError?: () => void;
   onBack: () => void;
   onConfirmAndPay: () => void;
+  onCheckStatus: () => void;
 }

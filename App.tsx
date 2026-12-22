@@ -15,6 +15,7 @@ import { useFeatureToggleStore } from '@/store/useFeatureToggleStore';
 import { useSettingsStore } from '@/store/settings';
 import { NetworkLoggerModal } from '@/components/organisms/NetworkLoggerModal';
 import { GlobalNotification } from '@/components/organisms/GlobalNotification';
+import { PaymentRecoveryNotice } from '@/components/organisms/PaymentRecoveryNotice';
 import { StallionUpdateModal } from '@/components/organisms/StallionUpdateModal';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import NativeSplash from '@/specs/NativeSplash';
@@ -23,6 +24,7 @@ import { ChatService } from '@/serviceManager/ChatService';
 
 import { navigationRef } from '@/navigation/navigationService';
 import { AnalyticsService } from '@/serviceManager/AnalyticsService';
+import { notifyPaymentRecoveryChanged } from '@/serviceManager/paymentRecoveryStore';
 import { withStallion } from 'react-native-stallion';
 
 const App = () => {
@@ -108,8 +110,10 @@ const App = () => {
               ref={navigationRef}
               onReady={() => {
                 routeNameRef.current = navigationRef.current?.getCurrentRoute()?.name;
+                notifyPaymentRecoveryChanged();
               }}
               onStateChange={async () => {
+                notifyPaymentRecoveryChanged();
                 const previousRouteName = routeNameRef.current;
                 const currentRouteName = navigationRef.current?.getCurrentRoute()?.name;
 
@@ -123,6 +127,7 @@ const App = () => {
             </NavigationContainer>
             <NetworkLoggerModal />
             <GlobalNotification />
+            <PaymentRecoveryNotice />
             <StallionUpdateModal />
           </ThemeProvider>
         </KeyboardProvider>

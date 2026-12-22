@@ -13,12 +13,16 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
     driver,
     isBooking,
     isVerifying,
+    isRecoveryRequired,
+    recoveryReference,
+    fareUpdated,
     verificationMessage,
     paymentError,
     errorConfirmLabel,
     handleDismissPaymentError,
     handleBack,
     handleConfirmAndPay,
+    handleCheckStatus,
   } = useBookingSummary();
 
   return (
@@ -32,12 +36,16 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
       driver={driver}
       isBooking={isBooking}
       isVerifying={isVerifying}
+      isRecoveryRequired={isRecoveryRequired}
+      recoveryReference={recoveryReference}
+      fareUpdated={fareUpdated}
       verificationMessage={verificationMessage}
       paymentError={paymentError}
       errorConfirmLabel={errorConfirmLabel}
       onDismissPaymentError={handleDismissPaymentError}
       onBack={handleBack}
       onConfirmAndPay={handleConfirmAndPay}
+      onCheckStatus={handleCheckStatus}
     />
   );
 });
