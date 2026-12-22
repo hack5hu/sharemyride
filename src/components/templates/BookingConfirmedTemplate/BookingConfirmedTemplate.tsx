@@ -21,7 +21,8 @@ export const BookingConfirmedTemplate: React.FC<
   const showShareDetails = useFeatureToggle(FeatureToggle.SHARE_RIDE_DETAILS);
 
   return (
-    <ScreenShell>
+    <S.Container>
+      <ScreenShell>
       <S.MainContent showsVerticalScrollIndicator={false}>
         {/* Success Header */}
         <S.SuccessArea>
@@ -150,34 +151,6 @@ export const BookingConfirmedTemplate: React.FC<
             </S.SafetyBadge>
           ) : null}
 
-          {/* Safety Guard */}
-          <S.SafetyBadge>
-            <S.SafetyIconBox>
-              <MaterialIcons
-                name="verified-user"
-                size={moderateScale(22)}
-                color={theme.colors.primary}
-              />
-            </S.SafetyIconBox>
-            <S.SafetyMeta>
-              <Typography
-                variant="body"
-                size="sm"
-                weight="bold"
-                color={theme.colors.on_surface}
-              >
-                {t.safetyGuardTitle || 'Safety Guard Active'}
-              </Typography>
-              <S.SafetySubtitleText
-                variant="label"
-                size="xs"
-                color={theme.colors.on_surface_variant}
-              >
-                {t.safetyGuardSubtitle ||
-                  'Your journey is GPS tracked with 24/7 support.'}
-              </S.SafetySubtitleText>
-            </S.SafetyMeta>
-          </S.SafetyBadge>
         </S.RideSummaryGrid>
 
         {/* Final Actions */}
@@ -203,5 +176,6 @@ export const BookingConfirmedTemplate: React.FC<
         </S.ActionArea>
       </S.MainContent>
     </ScreenShell>
+    </S.Container>
   );
 };

@@ -16,9 +16,9 @@ export const PublishSuccessScreen: React.FC = () => {
   const params = route.params as any;
   const skippedMessage: string | undefined = params?.skippedMessage;
 
-  // Disable header back button
+  // Disable header back button & swipe-back gesture
   useEffect(() => {
-    navigation.setOptions({ headerLeft: () => null });
+    navigation.setOptions({ headerLeft: () => null, gestureEnabled: false });
   }, [navigation]);
 
   // Disable hardware back button (Android)
@@ -31,7 +31,10 @@ export const PublishSuccessScreen: React.FC = () => {
   );
 
   const handleGoToMyRides = () => {
-    navigate('MyRides');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'MyRides' }],
+    });
   };
 
   const handleShareResult = () => {

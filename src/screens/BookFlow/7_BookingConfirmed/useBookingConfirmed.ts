@@ -149,8 +149,11 @@ export const useBookingConfirmed = () => {
   }, [rideRaw, bookedSeats, route.params, t]);
 
   const handleGoToMyRides = useCallback(() => {
-    navigate('MyRides');
-  }, [navigate]);
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'MyRides' }],
+    });
+  }, [navigation]);
 
   const handleShareDetails = useCallback(async () => {
     try {
