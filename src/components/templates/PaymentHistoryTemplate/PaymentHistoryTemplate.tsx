@@ -203,7 +203,7 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
               : item.direction === PassbookDirection.INFO
                 ? theme.colors.on_surface_variant
                 : theme.colors.on_surface;
-          const showActions = isPaymentEnabled && !isInfo;
+          const showInvoice = isPaymentEnabled && !isInfo;
           const shortRoute = extractShortRoute(item.subtitle);
           const dateStatus = [
             item.departureLabel,
@@ -281,12 +281,15 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                   </Typography>
                 </S.BottomText>
 
-                {showActions && (
-                  <S.LinksRow>
-                    <S.LinkButton onPress={() => onDownloadInvoice(item)}>
+                <S.LinksRow>
+                  {showInvoice && (
+                    <S.LinkButton
+                      $variant="primary"
+                      onPress={() => onDownloadInvoice(item)}
+                    >
                       <Icon
                         name="receipt-long"
-                        size={moderateScale(13)}
+                        size={moderateScale(14)}
                         color={theme.colors.primary}
                       />
                       <Typography
@@ -298,19 +301,27 @@ export const PaymentHistoryTemplate: React.FC<PaymentHistoryTemplateProps> =
                         Invoice
                       </Typography>
                     </S.LinkButton>
+                  )}
 
-                    <S.LinkButton onPress={() => onRaiseDispute(item)}>
-                      <Typography
-                        variant="label"
-                        size="xs"
-                        weight="bold"
-                        color={theme.colors.on_surface_variant}
-                      >
-                        Help
-                      </Typography>
-                    </S.LinkButton>
-                  </S.LinksRow>
-                )}
+                  <S.LinkButton
+                    $variant="neutral"
+                    onPress={() => onRaiseDispute(item)}
+                  >
+                    <Icon
+                      name="help-outline"
+                      size={moderateScale(14)}
+                      color={theme.colors.on_surface_variant}
+                    />
+                    <Typography
+                      variant="label"
+                      size="xs"
+                      weight="bold"
+                      color={theme.colors.on_surface_variant}
+                    >
+                      Help
+                    </Typography>
+                  </S.LinkButton>
+                </S.LinksRow>
               </S.BottomRow>
 
               {!!(item.note || item.message) && (

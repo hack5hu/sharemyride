@@ -112,12 +112,18 @@ export const BottomText = styled.View`
 export const LinksRow = styled.View`
   flex-direction: row;
   align-items: center;
-  gap: ${scale(14)}px;
+  gap: ${scale(8)}px;
 `;
 
-export const LinkButton = styled.Pressable`
+export const LinkButton = styled.Pressable<{ $variant?: 'primary' | 'neutral' }>`
   flex-direction: row;
   align-items: center;
   gap: ${scale(4)}px;
-  padding-vertical: ${verticalScale(2)}px;
+  padding-vertical: ${verticalScale(6)}px;
+  padding-horizontal: ${scale(10)}px;
+  border-radius: ${moderateScale(8)}px;
+  background-color: ${({ theme, $variant }) =>
+    $variant === 'primary'
+      ? theme.colors.primary_fixed
+      : theme.colors.surface_container_low};
 `;
