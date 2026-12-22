@@ -135,7 +135,13 @@ export const useBookingSummary = () => {
     [selectedSeatIds],
   );
 
-  const { isBooking, isVerifying, handleConfirm } = useRazorpayBooking({
+  const {
+    isBooking,
+    isVerifying,
+    paymentError,
+    clearPaymentError,
+    handleConfirm,
+  } = useRazorpayBooking({
     rideId,
     sourceStopId,
     destinationStopId,
@@ -192,6 +198,9 @@ export const useBookingSummary = () => {
     isBooking,
     isVerifying,
     verificationMessage: translate('notification.paymentVerifying'),
+    paymentError,
+    errorConfirmLabel: translate('common.ok'),
+    handleDismissPaymentError: clearPaymentError,
     handleBack,
     handleConfirmAndPay: handleConfirm,
   };

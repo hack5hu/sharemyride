@@ -24,6 +24,9 @@ export interface BookingSummaryTemplateProps {
   isBooking: boolean;
   isVerifying: boolean;
   verificationMessage: string;
+  paymentError?: { title: string; message: string } | null;
+  errorConfirmLabel?: string;
+  onDismissPaymentError?: () => void;
   onBack: () => void;
   onConfirmAndPay: () => void;
 }

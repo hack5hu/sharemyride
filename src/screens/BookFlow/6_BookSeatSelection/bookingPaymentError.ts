@@ -32,15 +32,23 @@ export const handleBookingPaymentError = (
   rideId: string,
   t: TranslateFn,
   setPaymentStatus: (status: PaymentStatus) => void,
+  onError?: (title: string, message: string) => void,
 ): void => {
+  const reportError = (title: string, message: string) => {
+    if (onError) {
+      onError(title, message);
+    } else {
+      showNotification(NotificationType.ERROR, title, message);
+    }
+  };
+
   if (error instanceof PaymentVerificationError) {
     setPaymentStatus(PaymentStatus.FAILED);
     Logger.error('[Payment] Verification failed after capture:', {
       paymentId: error.paymentId,
       message: error.message,
     });
-    showNotification(
-      NotificationType.ERROR,
+    reportError(
       t('notification.paymentFailedTitle'),
       t('notification.paymentVerificationFailed', {
         paymentId: error.paymentId,
@@ -55,8 +63,7 @@ export const handleBookingPaymentError = (
     error.message === PAYMENT_CONFIG_MISSING_ERROR
   ) {
     setPaymentStatus(PaymentStatus.FAILED);
-    showNotification(
-      NotificationType.ERROR,
+    reportError(
       t('notification.paymentFailedTitle'),
       t('notification.paymentConfigMissing'),
     );
@@ -83,8 +90,7 @@ export const handleBookingPaymentError = (
   AnalyticsService.logEvent(AnalyticsEvent.PAYMENT_FAILED, {
     ride_id: rideId,
   });
-  showNotification(
-    NotificationType.ERROR,
+  reportError(
     t('notification.paymentFailedTitle'),
     extractRazorpayErrorMessage(
       error,

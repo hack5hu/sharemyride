@@ -14,6 +14,9 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
     isBooking,
     isVerifying,
     verificationMessage,
+    paymentError,
+    errorConfirmLabel,
+    handleDismissPaymentError,
     handleBack,
     handleConfirmAndPay,
   } = useBookingSummary();
@@ -30,6 +33,9 @@ export const BookingSummaryScreen: React.FC = React.memo(() => {
       isBooking={isBooking}
       isVerifying={isVerifying}
       verificationMessage={verificationMessage}
+      paymentError={paymentError}
+      errorConfirmLabel={errorConfirmLabel}
+      onDismissPaymentError={handleDismissPaymentError}
       onBack={handleBack}
       onConfirmAndPay={handleConfirmAndPay}
     />

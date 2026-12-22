@@ -8,6 +8,7 @@ import { Typography } from '@/components/atoms/Typography';
 import { VerifiedBadge } from '@/components/atoms/VerifiedBadge';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
+import { ConfirmationModal } from '@/components/organisms/ConfirmationModal';
 import { moderateScale, verticalScale } from '@/styles';
 import * as S from './BookingSummaryTemplate.styles';
 import { type BookingSummaryTemplateProps } from './types.d';
@@ -25,6 +26,9 @@ export const BookingSummaryTemplate: React.FC<BookingSummaryTemplateProps> =
       isBooking,
       isVerifying,
       verificationMessage,
+      paymentError,
+      errorConfirmLabel,
+      onDismissPaymentError,
       onBack,
       onConfirmAndPay,
     }) => {
@@ -196,6 +200,17 @@ export const BookingSummaryTemplate: React.FC<BookingSummaryTemplateProps> =
               </Button>
             </FixedFooter>
           </ScreenShell>
+
+          <ConfirmationModal
+            isVisible={Boolean(paymentError)}
+            onClose={() => onDismissPaymentError?.()}
+            onConfirm={() => onDismissPaymentError?.()}
+            title={paymentError?.title || ''}
+            message={paymentError?.message || ''}
+            confirmLabel={errorConfirmLabel || 'OK'}
+            showCancel={false}
+            type="danger"
+          />
         </S.Root>
       );
     },

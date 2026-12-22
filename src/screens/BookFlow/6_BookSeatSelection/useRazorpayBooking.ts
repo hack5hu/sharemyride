@@ -54,6 +54,14 @@ export const useRazorpayBooking = ({
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>(
     PaymentStatus.IDLE,
   );
+  const [paymentError, setPaymentError] = useState<{
+    title: string;
+    message: string;
+  } | null>(null);
+
+  const clearPaymentError = useCallback(() => {
+    setPaymentError(null);
+  }, []);
 
   const isBooking = paymentStatus !== PaymentStatus.IDLE;
 
@@ -186,7 +194,13 @@ export const useRazorpayBooking = ({
         total_price: totalPrice,
       });
     } catch (error) {
-      handleBookingPaymentError(error, rideId, t, setPaymentStatus);
+      handleBookingPaymentError(
+        error,
+        rideId,
+        t,
+        setPaymentStatus,
+        (title, message) => setPaymentError({ title, message }),
+      );
     } finally {
       setPaymentStatus(PaymentStatus.IDLE);
     }
@@ -213,6 +227,8 @@ export const useRazorpayBooking = ({
     paymentStatus,
     isBooking,
     isVerifying: paymentStatus === PaymentStatus.VERIFYING,
+    paymentError,
+    clearPaymentError,
     handleConfirm,
   };
 };
