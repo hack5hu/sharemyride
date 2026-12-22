@@ -284,7 +284,7 @@ export const useRideDetails = () => {
     ).toFixed(0);
 
     navigate('Suggestions', {
-      initialCategory: TicketCategory.REPORT_ISSUE_BUG,
+      initialCategory: TicketCategory.PAYMENT_ISSUE,
       initialSummary: t('rideDetails.disputeSummaryPrefix').replace(
         '{bookingId}',
         bookingId,

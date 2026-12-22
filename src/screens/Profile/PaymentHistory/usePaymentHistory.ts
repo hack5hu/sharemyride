@@ -165,7 +165,7 @@ export const usePaymentHistory = () => {
   const handleRaiseDispute = useCallback(
     (item: PaymentHistoryItem) => {
       navigate('Suggestions', {
-        initialCategory: TicketCategory.REPORT_ISSUE_BUG,
+        initialCategory: TicketCategory.PAYMENT_ISSUE,
         initialSummary: t('rideDetails.disputeSummaryPrefix').replace(
           '{bookingId}',
           item.bookingId,

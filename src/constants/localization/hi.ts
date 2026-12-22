@@ -1022,6 +1022,7 @@ export const hi: Translations = {
     categoryLabel: 'श्रेणी',
     categoryFeature: 'नया फीचर सुझाव',
     categoryBug: 'समस्या / बग रिपोर्ट',
+    categoryPayment: 'पेमेंट से जुड़ी समस्या',
     categoryImprovement: 'सुधार का विचार',
     categoryOther: 'अन्य सुझाव',
     summaryLabel: 'प्रतिक्रिया का सारांश',

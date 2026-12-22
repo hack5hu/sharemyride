@@ -41,6 +41,7 @@ export const SuggestionsTemplate: React.FC<SuggestionsTemplateProps> = React.mem
     const categories = React.useMemo(() => [
       { id: TicketCategory.NEW_FEATURE_SUGGESTION, label: t.categoryFeature },
       { id: TicketCategory.REPORT_ISSUE_BUG, label: t.categoryBug },
+      { id: TicketCategory.PAYMENT_ISSUE, label: t.categoryPayment },
       { id: TicketCategory.IMPROVEMENT_IDEA, label: t.categoryImprovement },
       { id: TicketCategory.OTHER_SUGGESTIONS, label: t.categoryOther },
     ], [t]);

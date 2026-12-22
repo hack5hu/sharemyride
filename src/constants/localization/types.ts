@@ -1207,6 +1207,7 @@ export interface SuggestionsTranslations {
   categoryLabel: string;
   categoryFeature: string;
   categoryBug: string;
+  categoryPayment: string;
   categoryImprovement: string;
   categoryOther: string;
   summaryLabel: string;

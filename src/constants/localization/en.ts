@@ -1032,6 +1032,7 @@ export const en: Translations = {
     categoryLabel: 'Category',
     categoryFeature: 'New Feature Suggestion',
     categoryBug: 'Report an Issue / Bug',
+    categoryPayment: 'Payment Related Issue',
     categoryImprovement: 'Improvement Idea',
     categoryOther: 'Other Suggestions',
     summaryLabel: 'Feedback Summary',
