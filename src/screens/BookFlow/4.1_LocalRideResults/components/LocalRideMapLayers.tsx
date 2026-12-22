@@ -67,7 +67,7 @@ export const LocalRideMapLayers: React.FC<LocalRideMapLayersProps> = React.memo(
         activeRide && activeRide.sourceCoords.latitude !== 0
           ? pointFeature(activeRide.sourceCoords.longitude, activeRide.sourceCoords.latitude)
           : null,
-      [activeRide?.sourceCoords.latitude, activeRide?.sourceCoords.longitude],
+      [activeRide],
     );
 
     const driverDropoffPinGeo = useMemo(
@@ -75,12 +75,12 @@ export const LocalRideMapLayers: React.FC<LocalRideMapLayersProps> = React.memo(
         activeRide && activeRide.destCoords.latitude !== 0
           ? pointFeature(activeRide.destCoords.longitude, activeRide.destCoords.latitude)
           : null,
-      [activeRide?.destCoords.latitude, activeRide?.destCoords.longitude],
+      [activeRide],
     );
 
     const userPickupPinGeo = useMemo(
       () => (startLocation ? pointFeature(startLocation.longitude, startLocation.latitude) : null),
-      [startLocation?.latitude, startLocation?.longitude],
+      [startLocation],
     );
 
     const userDropoffPinGeo = useMemo(
@@ -88,7 +88,7 @@ export const LocalRideMapLayers: React.FC<LocalRideMapLayersProps> = React.memo(
         destinationLocation
           ? pointFeature(destinationLocation.longitude, destinationLocation.latitude)
           : null,
-      [destinationLocation?.latitude, destinationLocation?.longitude],
+      [destinationLocation],
     );
 
     return (

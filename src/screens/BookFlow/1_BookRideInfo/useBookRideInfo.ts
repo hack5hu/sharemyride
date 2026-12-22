@@ -165,7 +165,7 @@ export const useBookRideInfo = () => {
         setIsSearching(false);
       }
     }
-  }, [navigate]);
+  }, [navigate, translate]);
 
   const handleSelectRecentSearch = useCallback(
     (search: RecentSearch) => {

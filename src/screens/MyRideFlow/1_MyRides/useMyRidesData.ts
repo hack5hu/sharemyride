@@ -112,7 +112,7 @@ export const useMyRidesData = (activeTab: MyRidesTab) => {
         setIsRefreshing(false);
       }
     },
-    [setRides, appendRides, isRefreshing],
+    [setRides, appendRides, isRefreshing, t],
   );
 
   const fetchInitialRides = useCallback(() => {

@@ -3,7 +3,7 @@ import {
   type TruecallerAndroidResponse,
 } from '@ajitpatel28/react-native-truecaller';
 import { useState, useCallback, useEffect } from 'react';
-import { Keyboard, Alert } from 'react-native';
+import { Keyboard } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { NotificationType } from '@/constants/enums';
 import { useTranslation } from '@/hooks/useTranslation';

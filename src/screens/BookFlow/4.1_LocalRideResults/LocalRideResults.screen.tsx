@@ -106,7 +106,7 @@ export const LocalRideResultsScreen: React.FC = React.memo(() => {
 
       return () => clearTimeout(timer);
     }
-  }, [activeRide?.id, startLocation, destinationLocation, driverRouteGeoJSON, isMapReady]);
+  }, [activeRide, startLocation, destinationLocation, driverRouteGeoJSON, isMapReady]);
 
   const mapChildren = useMemo(
     () => (

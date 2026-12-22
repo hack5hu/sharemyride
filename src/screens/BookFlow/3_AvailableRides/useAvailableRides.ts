@@ -463,7 +463,7 @@ export const useAvailableRides = () => {
         setIsLoading(false);
       }
     },
-    [mapFiltersToPayload, selectedFilters, translate],
+    [mapFiltersToPayload, translate],
   );
 
   const handleViewDetails = useCallback((rideId: string) => {

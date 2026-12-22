@@ -127,7 +127,7 @@ export const useTravelPreferences = () => {
         getErrorMessage(error, 'Failed to update preferences.'),
       );
     }
-  }, [navigation, preferences, savePreferences, storedPrefs?.maxBackSeats]);
+  }, [navigation, preferences, savePreferences, storedPrefs?.maxBackSeats, t]);
 
   return {
     preferences,

@@ -1,5 +1,5 @@
 import { useCallback, useState, useEffect } from 'react';
-import { Alert, Clipboard, Linking, Platform } from 'react-native';
+import { Clipboard, Linking, Platform } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { isFeatureEnabled, FeatureToggle } from '@/config';
 import { NotificationType } from '@/constants/enums';
@@ -86,7 +86,13 @@ export const useRideInformation = (
       }
     };
     fetchDetail();
-  }, [rideId, sourceStopId, destinationStopId]);
+  }, [
+    rideId,
+    sourceStopId,
+    destinationStopId,
+    locale.notification.defaultErrorMessage,
+    locale.notification.defaultErrorTitle,
+  ]);
 
   const ride = useRideDataMapper(
     rideRaw,

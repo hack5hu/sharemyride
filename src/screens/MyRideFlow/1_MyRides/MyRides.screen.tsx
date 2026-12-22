@@ -1,8 +1,7 @@
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import React, { useCallback, memo, useMemo, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Dimensions,
   RefreshControl,
 } from 'react-native';
@@ -58,7 +57,7 @@ export const MyRidesScreen: React.FC = memo(() => {
     hideConfirmModal,
   } = useMyRides();
 
-  const flatListRef = useRef<FlatList>(null);
+  const flatListRef = useRef<FlashListRef<(typeof TABS)[number]>>(null);
 
   const TABS = useMemo(() => {
     const all = ['requests', 'upcoming', 'drafts', 'archive'] as const;
@@ -243,9 +242,8 @@ export const MyRidesScreen: React.FC = memo(() => {
         }
         bottomNav={<BottomNav activeTab="MY_RIDES" />}
       >
-        <FlatList
+        <FlashList
           ref={flatListRef}
-          style={{ flex: 1 }}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
@@ -253,14 +251,6 @@ export const MyRidesScreen: React.FC = memo(() => {
           keyExtractor={item => item}
           renderItem={renderTabContent}
           onMomentumScrollEnd={onMomentumScrollEnd}
-          initialNumToRender={1}
-          maxToRenderPerBatch={2}
-          windowSize={3}
-          getItemLayout={(data, index) => ({
-            length: SCREEN_WIDTH,
-            offset: SCREEN_WIDTH * index,
-            index,
-          })}
         />
       </MyRidesTemplate>
       <Loader visible={isActionLoading} />

@@ -70,6 +70,7 @@ export const API_ENDPOINTS = {
   PAYMENT: {
     CHECKOUT: (rideId: string | number) => `/payment/checkout/${rideId}`,
     CREATE_ORDER: '/payment/create-order',
+    VERIFY: '/payment/verify',
     STATUS: (bookingId: string | number) => `/payment/status/${bookingId}`,
     HISTORY: '/payment/history',
   },

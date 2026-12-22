@@ -170,6 +170,7 @@ export const useSeatSelection = () => {
     flow,
     setSeatCount,
     setSelectedSeatIds,
+    route.params,
     setPublishVehicleType,
     publishVehicleType,
     returnTo,

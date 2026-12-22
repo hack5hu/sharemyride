@@ -96,12 +96,13 @@ export const useMyRides = (): MyRidesHookData => {
     setActiveTab(tab);
   }, []);
 
+  const requestsData = rides?.[3]?.data;
   const mappedRequests = useMemo(
     () =>
-      (rides?.[3]?.data || []).map(r =>
+      (requestsData || []).map(r =>
         mapBackendRideToUI(r, 'requests' as any, t),
       ),
-    [rides?.[3]?.data, t],
+    [requestsData, t],
   );
 
   const hasRequests = mappedRequests.length > 0;
@@ -135,16 +136,16 @@ export const useMyRides = (): MyRidesHookData => {
     });
   }, [drafts]);
 
+  const upcomingData = rides?.[1]?.data;
   const mappedUpcoming = useMemo(
-    () =>
-      (rides?.[1]?.data || []).map(r => mapBackendRideToUI(r, 'upcoming', t)),
-    [rides?.[1]?.data, t],
+    () => (upcomingData || []).map(r => mapBackendRideToUI(r, 'upcoming', t)),
+    [upcomingData, t],
   );
 
+  const archiveListData = rides?.[2]?.data;
   const mappedArchive = useMemo(
-    () =>
-      (rides?.[2]?.data || []).map(r => mapBackendRideToUI(r, 'archive', t)),
-    [rides?.[2]?.data, t],
+    () => (archiveListData || []).map(r => mapBackendRideToUI(r, 'archive', t)),
+    [archiveListData, t],
   );
 
   const getTabData = useCallback(

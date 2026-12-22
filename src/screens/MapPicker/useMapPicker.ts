@@ -1,6 +1,6 @@
 import { useRoute, type RouteProp, useFocusEffect } from '@react-navigation/native';
 import debounce from 'lodash/debounce';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { BackHandler } from 'react-native';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { type RootStackParamList } from '@/navigation/types';
@@ -135,9 +135,10 @@ export const useMapPicker = () => {
   const handleZoomIn = useCallback(() => handleZoom(1), [handleZoom]);
   const handleZoomOut = useCallback(() => handleZoom(-1), [handleZoom]);
 
-  // Debounced search logic – memoized via useCallback to avoid recreation on each render
-  const debouncedSearch = useCallback(
-    debounce(async (query: string) => {
+  // Debounced search logic – memoized via useMemo to avoid recreation on each render
+  const debouncedSearch = useMemo(
+    () =>
+      debounce(async (query: string) => {
       if (query.trim().length > 2) {
         try {
           const predictions = await LocationService.autocomplete(query);
@@ -247,8 +248,9 @@ export const useMapPicker = () => {
   }, []);
 
   // Debounced reverse geocoding to prevent rapid API calls while panning
-  const debouncedReverseGeocode = useCallback(
-    debounce(async (lat: number, lng: number) => {
+  const debouncedReverseGeocode = useMemo(
+    () =>
+      debounce(async (lat: number, lng: number) => {
       try {
         const geoData = await LocationService.reverseGeocode(lat, lng);
         setSelectedLocation(prev => ({

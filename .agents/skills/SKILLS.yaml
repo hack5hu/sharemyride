@@ -24,3 +24,7 @@ skills:
     description: "Consuming and declaring localized copy across English and Hindi using useTranslation and base localization assets."
     tags: [localization, translations, i18n]
     path: ".agents/skills/localization/SKILL.md"
+  - name: "security-review"
+    description: "Audit ShareMyRide (ZyncRide) for security vulnerabilities and emit machine-readable findings in security-review.json and security-review.html."
+    tags: [security, audit, review, vulnerabilities]
+    path: ".agents/skills/security-review/SKILL.md"

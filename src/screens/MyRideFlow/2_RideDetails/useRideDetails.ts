@@ -1,6 +1,6 @@
 import { useRoute, useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState, useMemo } from 'react';
-import { Alert, Clipboard, Linking } from 'react-native';
+import { Clipboard, Linking } from 'react-native';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { FeatureToggle, isFeatureEnabled } from '@/config';
 import { NotificationType, TicketCategory } from '@/constants/enums';
@@ -59,7 +59,13 @@ export const useRideDetails = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [rideId, sourceStopId, destinationStopId, route.params]);
+  }, [
+    rideId,
+    sourceStopId,
+    destinationStopId,
+    route.params,
+    t,
+  ]);
 
   useFocusEffect(
     useCallback(() => {
@@ -302,7 +308,7 @@ export const useRideDetails = () => {
         });
       }
     },
-    [navigate, rideData],
+    [rideData],
   );
 
   const handlePassengerProfile = useCallback(
@@ -314,7 +320,7 @@ export const useRideDetails = () => {
         canCall: isDriver,
       });
     },
-    [navigate, isDriver],
+    [isDriver],
   );
 
   const handleChat = useCallback(() => {

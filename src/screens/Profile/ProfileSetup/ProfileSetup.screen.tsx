@@ -110,17 +110,18 @@ export const ProfileSetupScreen: React.FC = () => {
     [formik.isValid, formik.values.fullName, formik.values.dob, t],
   );
 
+  const handleSubmitForm = formik.handleSubmit;
   const footer = useMemo(
     () => (
       <Button
         variant="primary"
-        onPress={() => formik.handleSubmit()}
+        onPress={() => handleSubmitForm()}
         loading={formik.isSubmitting}
       >
         {t('profileSetup.completeSetup')}
       </Button>
     ),
-    [formik.isSubmitting, formik.handleSubmit, t],
+    [formik.isSubmitting, handleSubmitForm, t],
   );
 
   return (

@@ -2,6 +2,7 @@ import React from 'react';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Avatar } from '@/components/atoms/Avatar';
+import { Box } from '@/components/atoms/Box';
 import { useTranslation } from '@/hooks/useTranslation';
 import { moderateScale } from '@/styles';
 import { type UpcomingRideCardProps } from './types.d';
@@ -48,7 +49,7 @@ export const UpcomingRideCard: React.FC<UpcomingRideCardProps> = React.memo(
               <S.TimerPillText>{timerLabel}</S.TimerPillText>
             </S.TimerPill>
           ) : (
-            <S.Box />
+            <Box />
           )}
 
           <S.HeaderRight>
