@@ -1,2 +1,2 @@
 export * from './ActiveRideCarousel';
-export * from './types';
+export * from './types.d';
