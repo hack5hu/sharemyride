@@ -66,7 +66,11 @@ export const InfoBar: React.FC<InfoBarProps> = ({
           <Typography
             variant="label"
             size="sm"
-            color={theme.colors.on_surface_variant}
+            color={
+              variant === 'success'
+                ? colors.text
+                : theme.colors.on_surface_variant
+            }
             style={titleStyle}
           >
             {subtitle}

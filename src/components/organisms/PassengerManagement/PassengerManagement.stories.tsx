@@ -1,7 +1,6 @@
+import { type Meta, type StoryObj } from '@storybook/react-native';
 import React from 'react';
-import { View } from 'react-native';
 import { PassengerManagement } from './PassengerManagement';
-import type { Meta, StoryObj } from '@storybook/react-native';
 
 const meta = {
   title: 'Organisms/PassengerManagement',
@@ -13,6 +12,27 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    t: {},
+    isDriver: false,
+    seatsLeft: 0,
+    passengers: [
+      {
+        id: '1',
+        name: 'Seven',
+        segment: 'Dholi Pyau → Gurugram',
+        seatsBooked: 1,
+      },
+      {
+        id: '2',
+        name: 'Eight',
+        segment: 'Dholi Pyau → Gurugram',
+        seatsBooked: 1,
+      },
+      {
+        id: '3',
+        name: 'Sahil Bansal',
+        segment: 'Dholi Pyau → Gurugram',
+        seatsBooked: 1,
+      },
+    ],
   },
 };

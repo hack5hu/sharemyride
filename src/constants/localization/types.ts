@@ -885,6 +885,10 @@ export interface CancelBookingPolicyTranslations {
 export interface BookingConfirmedTranslations {
   successTitle: string;
   successSubtitle: string;
+  boardingNoticeTitle: string;
+  boardingNoticeText: string;
+  rideDetailsTitle: string;
+  paymentReferenceLabel: string;
   driverLabel: string;
   verifiedLabel: string;
   pickupTimeLabel: string;
@@ -1063,6 +1067,8 @@ export interface PublishSuccessTranslations {
   headerTitle: string;
   title: string;
   subtitle: string;
+  boardingNoticeTitle: string;
+  boardingNoticeText: string;
   infoTitle: string;
   infoText: string;
   primaryCTA: string;

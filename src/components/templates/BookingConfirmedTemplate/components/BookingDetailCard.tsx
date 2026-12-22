@@ -2,6 +2,7 @@ import React from 'react';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
+import { moderateScale } from '@/styles';
 import * as S from '../BookingConfirmedTemplate.styles';
 
 export interface BookingDetailCardProps {
@@ -25,7 +26,7 @@ export const BookingDetailCard: React.FC<BookingDetailCardProps> = ({
         <S.IconBox>
           <MaterialIcons
             name={iconName}
-            size={20}
+            size={moderateScale(18)}
             color={theme.colors.primary}
           />
         </S.IconBox>

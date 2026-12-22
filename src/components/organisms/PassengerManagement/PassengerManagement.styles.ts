@@ -3,20 +3,15 @@ import { scale, verticalScale, moderateScale } from '@/styles';
 
 export const SectionCard = styled.View`
   background-color: ${({ theme }) => theme.colors.surface_container_lowest};
-  border-radius: ${moderateScale(20)}px;
-  padding: ${moderateScale(18)}px ${moderateScale(20)}px;
-  shadow-color: ${({ theme }) => theme.colors.shadow};
-  shadow-offset: 0px 4px;
-  shadow-opacity: 0.06;
-  shadow-radius: 16px;
-  elevation: 3;
+  border-radius: ${moderateScale(16)}px;
+  padding: ${verticalScale(12)}px ${scale(14)}px;
 `;
 
 export const SectionLabelRow = styled.View`
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: ${verticalScale(16)}px;
+  margin-bottom: ${verticalScale(4)}px;
 `;
 
 export const SectionLabelLeft = styled.View`
@@ -39,22 +34,30 @@ export const SectionDot = styled.View<{ color?: string }>`
   margin-right: ${scale(8)}px;
 `;
 
-export const PassengerList = styled.View`
-  gap: ${verticalScale(10)}px;
-`;
+export const PassengerList = styled.View``;
 
 export const PassengerCard = styled.TouchableOpacity`
   flex-direction: row;
   align-items: center;
-  padding: ${moderateScale(14)}px ${moderateScale(16)}px;
-  background-color: ${({ theme }) => theme.colors.surface_container_low};
-  border-radius: ${moderateScale(16)}px;
-  gap: ${scale(12)}px;
+  padding-vertical: ${verticalScale(9)}px;
+  border-bottom-width: 1px;
+  border-bottom-color: ${({ theme }) => `${theme.colors.outline}24`};
+  gap: ${scale(10)}px;
 `;
 
 export const PassengerInfo = styled.View`
   flex: 1;
-  gap: ${verticalScale(4)}px;
+  gap: ${verticalScale(2)}px;
+`;
+
+export const NameRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  gap: ${scale(6)}px;
+`;
+
+export const NameContent = styled.View`
+  flex-shrink: 1;
 `;
 
 export const RightActionsGroup = styled.View`
@@ -63,38 +66,15 @@ export const RightActionsGroup = styled.View`
   gap: ${scale(8)}px;
 `;
 
-export const SegmentRow = styled.View`
-  flex-direction: row;
-  align-items: center;
-  gap: ${scale(4)}px;
-`;
-
 export const SeatBadge = styled.View`
   align-self: flex-start;
   flex-direction: row;
   align-items: center;
   gap: ${scale(4)}px;
   background-color: ${({ theme }) => `${theme.colors.primary}12`};
-  padding-horizontal: ${scale(8)}px;
-  padding-vertical: ${verticalScale(3)}px;
+  padding-horizontal: ${scale(5)}px;
+  padding-vertical: ${verticalScale(2)}px;
   border-radius: ${moderateScale(6)}px;
-  margin-top: ${verticalScale(2)}px;
-`;
-
-export const CoRidersList = styled.ScrollView`
-  width: auto;
-  margin-horizontal: -20px;
-`;
-
-export const CoRiderCapsule = styled.View`
-  flex-direction: row;
-  align-items: center;
-  gap: ${scale(8)}px;
-  background-color: ${({ theme }) => theme.colors.surface_container_low};
-  padding-left: ${scale(14)}px;
-  padding-right: ${scale(14)}px;
-  padding-vertical: ${verticalScale(8)}px;
-  border-radius: ${moderateScale(16)}px;
 `;
 
 export const RemoveButton = styled.TouchableOpacity`
@@ -126,19 +106,9 @@ export const RatedBadge = styled.View`
   border-radius: ${moderateScale(12)}px;
 `;
 
-// Empty State Styles
 export const EmptyStateContainer = styled.View`
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  padding-vertical: ${verticalScale(20)}px;
-  gap: ${verticalScale(12)}px;
-`;
-
-export const EmptyIconCircle = styled.View`
-  width: ${moderateScale(64)}px;
-  height: ${moderateScale(64)}px;
-  border-radius: ${moderateScale(32)}px;
-  background-color: ${({ theme }) => `${theme.colors.tertiary}12`};
-  align-items: center;
-  justify-content: center;
+  gap: ${scale(8)}px;
+  padding-vertical: ${verticalScale(10)}px;
 `;

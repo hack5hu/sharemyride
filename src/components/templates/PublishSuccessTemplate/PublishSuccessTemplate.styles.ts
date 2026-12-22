@@ -1,4 +1,3 @@
-import LinearGradient from 'react-native-linear-gradient';
 import styled from 'styled-components/native';
 import { moderateScale, scale, verticalScale, responsiveFont } from '@/styles';
 
@@ -7,11 +6,20 @@ export const Container = styled.View`
   background-color: ${({ theme }) => theme.colors.surface};
 `;
 
-export const MainContent = styled.View`
+export const MainContent = styled.ScrollView`
   flex: 1;
+`;
+
+export const CenteredContent = styled.View`
   align-items: center;
-  justify-content: center;
   padding-horizontal: ${scale(32)}px;
+  padding-top: ${verticalScale(32)}px;
+  padding-bottom: ${verticalScale(24)}px;
+`;
+
+export const BoardingNotice = styled.View`
+  width: 100%;
+  margin-top: ${verticalScale(24)}px;
 `;
 
 export const SuccessIconWrapper = styled.View`

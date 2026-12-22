@@ -1,4 +1,8 @@
-import { useRoute, type RouteProp, useFocusEffect } from '@react-navigation/native';
+import {
+  useRoute,
+  type RouteProp,
+  useFocusEffect,
+} from '@react-navigation/native';
 import { useCallback, useEffect, useMemo } from 'react';
 import { Share, BackHandler } from 'react-native';
 import { useLocale } from '@/constants/localization';
@@ -9,14 +13,13 @@ import { useBookRideStore } from '@/store/useBookRideStore';
 import { formatTimeSafely } from '@/utils/date';
 
 export const useBookingConfirmed = () => {
-  const { navigate } = useAppNavigation();
-  const navigation = useAppNavigation();
+  const { reset, setOptions } = useAppNavigation();
 
   useEffect(() => {
-    navigation.setOptions({ headerLeft: () => null, gestureEnabled: false });
-  }, [navigation]);
+    setOptions({ headerLeft: () => null, gestureEnabled: false });
+  }, [setOptions]);
   const route = useRoute<RouteProp<RootStackParamList, 'BookingConfirmed'>>();
-  const { bookingConfirmed: t } = useLocale();
+  const { bookingConfirmed: t, common } = useLocale();
   const searchResults = useBookRideStore(state => state.searchResults);
 
   // Prevent hardware back button on Android
@@ -47,6 +50,7 @@ export const useBookingConfirmed = () => {
           stops?: RouteStop[];
           driverName?: string;
           driverPhotoUrl?: string;
+          driverRating?: number;
           vehicleType?: string;
           vehicleRegistration?: string;
         }) => r.id === rideId,
@@ -79,63 +83,23 @@ export const useBookingConfirmed = () => {
           })
         : '');
 
-    const getSeatDescription = (
-      seatId: string | number,
-      vType?: string,
-    ): string => {
-      const id = String(seatId);
-      const typeStr = (vType || '').toUpperCase();
-      const is7Seater = typeStr.includes('7') || typeStr === '7';
-
-      if (id === '1' || id === 'driver') return t.seatPositions.driver;
-      if (id === '2') return t.seatPositions.frontPassenger;
-
-      if (is7Seater) {
-        switch (id) {
-          case '3':
-            return t.seatPositions.middleLeft;
-          case '4':
-            return t.seatPositions.middleCenter;
-          case '5':
-            return t.seatPositions.middleRight;
-          case '6':
-            return t.seatPositions.backLeft;
-          case '7':
-            return t.seatPositions.backRight;
-        }
-      } else {
-        // 5 Seater or default
-        switch (id) {
-          case '3':
-            return t.seatPositions.backLeft;
-          case '4':
-            return t.seatPositions.backCenter;
-          case '5':
-            return t.seatPositions.backRight;
-        }
-      }
-
-      return t.seatPositions.defaultSeat.replace('{id}', id);
-    };
-
     const seatsList = bookedSeats || [];
     const seatCount = seatsList.length > 0 ? seatsList.length : 1;
-    const formattedSeats = `${seatCount} ${seatCount === 1 ? 'Seat' : 'Seats'}`;
+    const formattedSeats = `${seatCount} ${
+      seatCount === 1 ? common.seat : common.seats
+    }`;
 
     return {
       driver: {
-        name: rideRaw?.driverName || 'Host',
-        rating: 4.9,
-        avatar:
-          rideRaw?.driverPhotoUrl ||
-          'https://ui-avatars.com/api/?name=' + (rideRaw?.driverName || 'H'),
-        isVerified: true,
+        name: rideRaw?.driverName || t.driverLabel,
+        rating: rideRaw?.driverRating > 0 ? rideRaw.driverRating : undefined,
+        avatar: rideRaw?.driverPhotoUrl || '',
         car:
           vehicleType
             ?.replace('CAR_', '')
             .replace('_', '-')
             .toLowerCase()
-            .replace(/\b\w/g, (c: string) => c.toUpperCase()) || 'Vehicle',
+            .replace(/\b\w/g, (c: string) => c.toUpperCase()) || '',
         plate: rideRaw?.vehicleRegistration || '...',
       },
       pickupTime,
@@ -146,14 +110,14 @@ export const useBookingConfirmed = () => {
       paidAmount: route.params?.paidAmount,
       paymentId: route.params?.paymentId,
     };
-  }, [rideRaw, bookedSeats, route.params, t]);
+  }, [rideRaw, bookedSeats, route.params, t, common]);
 
   const handleGoToMyRides = useCallback(() => {
-    navigation.reset({
+    reset({
       index: 0,
       routes: [{ name: 'MyRides' }],
     });
-  }, [navigation]);
+  }, [reset]);
 
   const handleShareDetails = useCallback(async () => {
     try {

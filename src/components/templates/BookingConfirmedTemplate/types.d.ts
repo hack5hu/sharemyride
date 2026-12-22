@@ -4,7 +4,7 @@ export interface ConfirmedRideData {
   driver: {
     avatar: string;
     name: string;
-    rating: number | string;
+    rating?: number | string;
     car: string;
   };
   pickupTime: string;
