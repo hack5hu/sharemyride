@@ -202,7 +202,7 @@ export const useBookRideInfo = () => {
   } = usePendingReview();
 
   const {
-    upcomingRide,
+    upcomingRides,
     checkUpcomingRide,
     handleOpenUpcomingRide,
   } = useUpcomingCheckInRide();
@@ -271,7 +271,7 @@ export const useBookRideInfo = () => {
     pendingReviewCount: pendingCount,
     handleRateReview,
     handleDismissReview,
-    upcomingRide,
+    upcomingRides,
     handleOpenUpcomingRide,
   };
 };

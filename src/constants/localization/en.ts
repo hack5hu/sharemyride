@@ -1074,6 +1074,7 @@ export const en: Translations = {
     passengerSubtitle: 'Tap to enter your 3-digit boarding OTP',
     driverActionButton: 'Show OTP',
     passengerActionButton: 'Enter OTP',
+    slideHint: 'Swipe for more ({{current}}/{{total}})',
   },
   activeRideDriver: {
     screenTitle: 'Active Ride',

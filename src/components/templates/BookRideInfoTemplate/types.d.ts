@@ -32,8 +32,8 @@ export interface BookRideInfoTemplateProps {
   pendingReviewCount?: number;
   onRateReview?: (review: PendingReviewInfo) => void;
   onDismissReview?: (rideId: string) => void;
-  upcomingRide?: UpcomingCheckInRide | null;
-  onPressUpcomingRide?: () => void;
+  upcomingRides?: UpcomingCheckInRide[];
+  onPressUpcomingRide?: (rideId: string) => void;
 }
 
 export interface BookingFormProps {

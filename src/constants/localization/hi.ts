@@ -1064,6 +1064,7 @@ export const hi: Translations = {
     passengerSubtitle: '3-अंकों का बोर्डिंग OTP दर्ज करने के लिए टैप करें',
     driverActionButton: 'OTP देखें',
     passengerActionButton: 'OTP दर्ज करें',
+    slideHint: 'और देखें ({{current}}/{{total}})',
   },
   activeRideDriver: {
     screenTitle: 'सक्रिय राइड',

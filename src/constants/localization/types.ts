@@ -534,6 +534,7 @@ export interface ActiveRideBannerTranslations {
   passengerSubtitle: string;
   driverActionButton: string;
   passengerActionButton: string;
+  slideHint: string;
 }
 
 export interface ActiveRideDriverTranslations {
