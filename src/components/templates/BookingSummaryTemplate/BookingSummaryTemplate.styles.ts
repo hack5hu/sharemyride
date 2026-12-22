@@ -42,7 +42,7 @@ export const StopRow = styled.View`
 `;
 
 export const TimeColumn = styled.View`
-  width: ${scale(54)}px;
+  width: ${scale(76)}px;
   padding-top: ${verticalScale(2)}px;
 `;
 
