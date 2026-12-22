@@ -214,6 +214,7 @@ export interface BuildCheckoutOptionsParams {
   themeColor: string;
   prefill?: RazorpayPrefill;
   notes?: Record<string, string>;
+  timeoutSeconds?: number;
 }
 
 export const PAYMENT_CONFIG_MISSING_ERROR = 'PAYMENT_CONFIG_MISSING';
@@ -259,6 +260,8 @@ export const extractRazorpayErrorMessage = (
   return rzpError.description || rzpError.reason || fallback;
 };
 
+const CHECKOUT_TIMEOUT_BUFFER_SECONDS = 30;
+
 export const buildCheckoutOptions = ({
   key,
   amountInPaise,
@@ -268,8 +271,18 @@ export const buildCheckoutOptions = ({
   themeColor,
   prefill,
   notes,
+  timeoutSeconds,
 }: BuildCheckoutOptionsParams): RazorpayOptions => {
   const configId = (RAZORPAY_CONFIG_ID || '').trim();
+  const rawTimeout =
+    typeof timeoutSeconds === 'number' && timeoutSeconds > 0
+      ? Math.floor(timeoutSeconds)
+      : undefined;
+  const validTimeout = rawTimeout
+    ? rawTimeout > CHECKOUT_TIMEOUT_BUFFER_SECONDS
+      ? rawTimeout - CHECKOUT_TIMEOUT_BUFFER_SECONDS
+      : rawTimeout
+    : undefined;
 
   return {
     key,
@@ -281,6 +294,7 @@ export const buildCheckoutOptions = ({
     ...(orderId ? { order_id: orderId } : {}),
     ...(prefill ? { prefill } : {}),
     ...(notes ? { notes } : {}),
+    ...(validTimeout ? { timeout: validTimeout } : {}),
     theme: { color: themeColor },
   };
 };

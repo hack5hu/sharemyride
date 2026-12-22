@@ -126,6 +126,16 @@ export const useRazorpayBooking = ({
       const seatWord =
         selectedSeats.size === 1 ? t('common.seat') : t('common.seats');
 
+      const holdExpiresAt = order.holdExpiresAt || booking?.holdExpiresAt;
+      const derivedTimeout = holdExpiresAt
+        ? Math.floor((new Date(holdExpiresAt).getTime() - Date.now()) / 1000)
+        : undefined;
+      const timeoutSeconds =
+        typeof order.checkoutTimeoutSeconds === 'number' &&
+        order.checkoutTimeoutSeconds > 0
+          ? order.checkoutTimeoutSeconds
+          : derivedTimeout;
+
       const options = buildCheckoutOptions({
         key,
         amountInPaise,
@@ -145,6 +155,7 @@ export const useRazorpayBooking = ({
           rideId,
           bookingId: booking?.bookingId || order.bookingId || '',
         },
+        timeoutSeconds,
       });
 
       setPaymentStatus(PaymentStatus.CHECKOUT_OPEN);
