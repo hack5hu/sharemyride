@@ -37,6 +37,41 @@ interface UseRazorpayBookingParams {
   vehicleType: string;
 }
 
+const STATUS_POLL_MAX_ATTEMPTS = 5;
+const STATUS_POLL_INTERVAL_MS = 5000;
+
+const waitMs = (ms: number): Promise<void> =>
+  new Promise(resolve => {
+    setTimeout(resolve, ms);
+  });
+
+const pollPaymentStatus = async (
+  bookingId: string | number,
+): Promise<PaymentStatusResponse> => {
+  let latest: PaymentStatusResponse | undefined;
+
+  for (let attempt = 1; attempt <= STATUS_POLL_MAX_ATTEMPTS; attempt += 1) {
+    latest = await PaymentService.getPaymentStatus(bookingId);
+
+    if (latest.paid && latest.paymentStatus === PaymentStatus.PAID) {
+      return latest;
+    }
+
+    if (
+      latest.paymentStatus === PaymentStatus.FAILED ||
+      latest.paymentStatus === PaymentStatus.CANCELLED
+    ) {
+      return latest;
+    }
+
+    if (attempt < STATUS_POLL_MAX_ATTEMPTS) {
+      await waitMs(STATUS_POLL_INTERVAL_MS);
+    }
+  }
+
+  return latest as PaymentStatusResponse;
+};
+
 export const useRazorpayBooking = ({
   rideId,
   sourceStopId,
@@ -170,7 +205,7 @@ export const useRazorpayBooking = ({
           throw new Error('Missing booking ID for payment status check');
         }
 
-        statusRes = await PaymentService.getPaymentStatus(resolvedBookingId);
+        statusRes = await pollPaymentStatus(resolvedBookingId);
         if (!statusRes.paid || statusRes.paymentStatus !== PaymentStatus.PAID) {
           throw new Error(
             statusRes.message || 'Payment verification pending or failed',

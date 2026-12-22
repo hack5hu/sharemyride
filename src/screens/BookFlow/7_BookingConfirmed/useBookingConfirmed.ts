@@ -13,7 +13,7 @@ export const useBookingConfirmed = () => {
   const navigation = useAppNavigation();
 
   useEffect(() => {
-    navigation.setOptions({ headerLeft: () => null });
+    navigation.setOptions({ headerLeft: () => null, gestureEnabled: false });
   }, [navigation]);
   const route = useRoute<RouteProp<RootStackParamList, 'BookingConfirmed'>>();
   const { bookingConfirmed: t } = useLocale();
