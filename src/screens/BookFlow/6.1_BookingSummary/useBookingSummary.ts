@@ -199,7 +199,7 @@ export const useBookingSummary = () => {
     isVerifying,
     verificationMessage: translate('notification.paymentVerifying'),
     paymentError,
-    errorConfirmLabel: translate('common.ok'),
+    errorConfirmLabel: translate('common.done'),
     handleDismissPaymentError: clearPaymentError,
     handleBack,
     handleConfirmAndPay: handleConfirm,

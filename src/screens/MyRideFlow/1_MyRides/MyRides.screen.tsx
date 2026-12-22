@@ -1,11 +1,11 @@
-import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { FlashList } from '@shopify/flash-list';
 import React, { useCallback, memo, useMemo, useRef, useEffect } from 'react';
 import {
   ActivityIndicator,
   Dimensions,
   RefreshControl,
 } from 'react-native';
-import { useTheme } from 'styled-components/native';
+import styled, { useTheme } from 'styled-components/native';
 import { Box } from '@/components/atoms/Box';
 import { Loader } from '@/components/atoms/Loader';
 import { EmptyState } from '@/components/molecules/EmptyState';
@@ -24,6 +24,14 @@ import { useMyRides } from './useMyRides';
 const USER_AVATAR =
   'https://lh3.googleusercontent.com/aida-public/AB6AXuDExpYK8xVP2mpLZ72YLG07-Nvi79pQHHE3Bf4HEGBRuFOCym2D4P_hlE3flaGGaR4XKpWguxkVxRruV_VNmRQoLa2Sg179Af0ZYu5OuAE0XnhnyKnoGtEty2IKdSCPEpm4wlGP2YlXb08qxB2BkWjHpVIUO0XH8BgWiYyR4o6Ku2xPiwHS4dYGdV-aBsCeqKoBrDgJExj0TgYQDrb9mu-4Y4YSLPxze3tWxwjfF5l8SSkYi3zPx0RDth6HTJ54yE4zdBFrhiC14HB5';
 const SCREEN_WIDTH = Dimensions.get('window').width;
+
+const PagerScrollView = styled.ScrollView<{
+  ref?: React.RefObject<{
+    scrollTo: (opts: { x: number; animated?: boolean }) => void;
+  } | null>;
+}>`
+  flex: 1;
+`;
 
 export const MyRidesScreen: React.FC = memo(() => {
   const { t } = useTranslation();
@@ -57,7 +65,9 @@ export const MyRidesScreen: React.FC = memo(() => {
     hideConfirmModal,
   } = useMyRides();
 
-  const flatListRef = useRef<FlashListRef<(typeof TABS)[number]>>(null);
+  const pagerRef = useRef<{
+    scrollTo: (opts: { x: number; animated?: boolean }) => void;
+  } | null>(null);
 
   const TABS = useMemo(() => {
     const all = ['requests', 'upcoming', 'drafts', 'archive'] as const;
@@ -68,8 +78,8 @@ export const MyRidesScreen: React.FC = memo(() => {
   // Sync tab clicks to horizontal scroll
   useEffect(() => {
     const index = TABS.indexOf(activeTab as any);
-    if (index >= 0 && flatListRef.current) {
-      flatListRef.current.scrollToIndex({ index, animated: true });
+    if (index >= 0 && pagerRef.current) {
+      pagerRef.current.scrollTo({ x: index * SCREEN_WIDTH, animated: true });
     }
   }, [activeTab, TABS]);
 
@@ -242,16 +252,19 @@ export const MyRidesScreen: React.FC = memo(() => {
         }
         bottomNav={<BottomNav activeTab="MY_RIDES" />}
       >
-        <FlashList
-          ref={flatListRef}
+        <PagerScrollView
+          ref={pagerRef}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
-          data={TABS}
-          keyExtractor={item => item}
-          renderItem={renderTabContent}
           onMomentumScrollEnd={onMomentumScrollEnd}
-        />
+        >
+          {TABS.map(tab => (
+            <React.Fragment key={tab}>
+              {renderTabContent({ item: tab })}
+            </React.Fragment>
+          ))}
+        </PagerScrollView>
       </MyRidesTemplate>
       <Loader visible={isActionLoading} />
       {confirmModalConfig.isVisible && (

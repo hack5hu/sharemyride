@@ -91,7 +91,7 @@ export const handleBookingPaymentError = (
     ride_id: rideId,
   });
   reportError(
-    t('notification.paymentFailedTitle'),
+    t('notification.defaultErrorTitle'),
     extractRazorpayErrorMessage(
       error,
       getErrorMessage(error, t('notification.paymentFailedMessage')),
