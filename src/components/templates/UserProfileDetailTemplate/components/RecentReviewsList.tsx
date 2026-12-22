@@ -29,17 +29,9 @@ export const RecentReviewsList: React.FC<RecentReviewsListProps> = React.memo(
 
     return (
       <TS.SectionCard>
-        <TS.SectionLabelRow>
-          <TS.SectionDot color={theme.colors.tertiary} />
-          <Typography
-            variant="label"
-            size="xs"
-            weight="bold"
-            color="on_surface_variant"
-          >
-            {(t.recentReviews || 'RECENT REVIEWS').toUpperCase()}
-          </Typography>
-        </TS.SectionLabelRow>
+        <TS.SectionHeaderLabel>
+          {t.recentReviews || 'Recent Reviews'}
+        </TS.SectionHeaderLabel>
 
         {reviews.slice(0, 3).map(review => (
           <S.ReviewItem key={review.id}>

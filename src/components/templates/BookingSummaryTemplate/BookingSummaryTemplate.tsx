@@ -208,7 +208,7 @@ export const BookingSummaryTemplate: React.FC<BookingSummaryTemplateProps> =
             title={paymentError?.title || ''}
             message={paymentError?.message || ''}
             confirmLabel={errorConfirmLabel || 'OK'}
-            showCancel={false}
+            hideCancel
             type="danger"
           />
         </S.Root>

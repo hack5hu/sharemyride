@@ -55,17 +55,9 @@ export const VehicleBentoCard: React.FC<VehicleBentoCardProps> = React.memo(
 
     return (
       <S.SectionCard>
-        <S.SectionLabelRow>
-          <S.SectionDot color={theme.colors.primary} />
-          <Typography
-            variant="label"
-            size="xs"
-            weight="bold"
-            color="on_surface_variant"
-          >
-            {(t.vehicleInfo || 'ASSIGNED VEHICLE').toUpperCase()}
-          </Typography>
-        </S.SectionLabelRow>
+        <S.SectionHeaderLabel>
+          {t.vehicleInfo || 'Assigned Vehicle'}
+        </S.SectionHeaderLabel>
 
         <VehicleContent>
           <VehicleIconBox>
