@@ -1,8 +1,8 @@
 /* eslint-disable max-lines */
 import Clipboard from '@react-native-clipboard/clipboard';
 import { FlashList } from '@shopify/flash-list';
-import React, { useState } from 'react';
-import { Modal } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { BackHandler } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
@@ -146,18 +146,44 @@ export const NetworkLoggerModal: React.FC = React.memo(() => {
   const isApkBuild = Boolean(buildEnv?.isApkBuild);
   const showDebugger = __DEV__ || isSuperAdmin || isApkBuild;
 
+  useEffect(() => {
+    if (!isModalVisible) {
+      return;
+    }
+
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => {
+        if (selectedLog) {
+          setSelectedLog(null);
+
+          return true;
+        }
+        setModalVisible(false);
+
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [isModalVisible, selectedLog, setModalVisible]);
+
   if (!showDebugger) {
     return null;
   }
 
   return (
     <>
-      <S.FloatingButton onPress={() => setModalVisible(true)}>
+      <S.FloatingButton
+        activeOpacity={0.8}
+        onPress={() => setModalVisible(true)}
+      >
         <Icon name="bug-report" size={24} color={theme.colors.on_primary} />
       </S.FloatingButton>
 
-      <Modal visible={isModalVisible} animationType="slide" transparent>
-        <S.ModalWrapper>
+      {isModalVisible && (
+        <S.OverlayContainer>
+          <S.ModalWrapper>
           {selectedLog ? (
             <>
               <S.DetailModalHeader>
@@ -386,14 +412,13 @@ export const NetworkLoggerModal: React.FC = React.memo(() => {
                   renderItem={renderItem}
                   keyExtractor={item => item.id}
                   ListEmptyComponent={renderEmpty}
-                  // @ts-ignore
-                  estimatedItemSize={100}
                 />
               </S.Container>
             </>
           )}
-        </S.ModalWrapper>
-      </Modal>
+          </S.ModalWrapper>
+        </S.OverlayContainer>
+      )}
     </>
   );
 });

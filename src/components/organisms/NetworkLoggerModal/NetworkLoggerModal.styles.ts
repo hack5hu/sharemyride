@@ -23,6 +23,17 @@ export const FloatingButton = styled.TouchableOpacity`
   z-index: 9999;
 `;
 
+export const OverlayContainer = styled(Box)`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: ${({ theme }) => theme.colors.backdrop};
+  z-index: 10000;
+  elevation: 30;
+`;
+
 export const ModalWrapper = styled(SafeAreaView)`
   flex: 1;
   background-color: ${({ theme }) => theme.colors.surface};
