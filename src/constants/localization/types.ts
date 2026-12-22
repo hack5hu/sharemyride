@@ -368,6 +368,7 @@ export interface CancelRideTranslations {
   reasonWaitLong: string;
   reasonOther: string;
   confirmCancel: string;
+  cancelling: string;
   keepRide: string;
   otherReasonPlaceholder: string;
   reasonPlansChanged: string;

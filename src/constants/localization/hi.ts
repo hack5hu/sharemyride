@@ -371,6 +371,7 @@ export const hi: Translations = {
     successMessage: 'सफलतापूर्वक कैंसल हो गया।',
     errorMessage: 'कैंसल नहीं हो सका।',
     confirmCancel: 'हाँ, कैंसल करें',
+    cancelling: 'कैंसल हो रहा है...',
     keepRide: 'नहीं, राइड चालू रखें',
     otherReasonPlaceholder: 'कृपया कारण बताएं...',
   },

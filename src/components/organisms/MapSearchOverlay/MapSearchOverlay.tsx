@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useTheme } from 'styled-components/native';
 import { useLocale } from '@/constants/localization';
@@ -41,6 +41,15 @@ export const MapSearchOverlay: React.FC<MapSearchOverlayProps> = ({
   const [isFocused, setIsFocused] = useState(false);
    
   const inputRef = React.useRef<any>(null);
+
+  useEffect(() => {
+    if (externalCondensed) return;
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [externalCondensed]);
 
   // The list is hidden (condensed) when the parent says so (map is showing)
   // AND the input is not focused. Focusing the input always expands the list.

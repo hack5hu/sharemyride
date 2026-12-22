@@ -2,6 +2,8 @@ import React from 'react';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { Button } from '@/components/atoms/Button';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import { moderateScale } from '@/styles';
 import {
   MainContent,
@@ -26,6 +28,8 @@ export const PublishSuccessTemplate: React.FC<PublishSuccessTemplateProps> = ({
   theme,
   skippedMessage,
 }) => {
+  const showShareDetails = useFeatureToggle(FeatureToggle.SHARE_RIDE_DETAILS);
+
   return (
     <ScreenShell>
       <MainContent>
@@ -75,12 +79,14 @@ export const PublishSuccessTemplate: React.FC<PublishSuccessTemplateProps> = ({
           {t.primaryCTA}
         </Button>
 
-        <Button
-          onPress={handleShareResult}
-          variant="secondary"
-        >
-          {t.secondaryCTA}
-        </Button>
+        {showShareDetails && (
+          <Button
+            onPress={handleShareResult}
+            variant="secondary"
+          >
+            {t.secondaryCTA}
+          </Button>
+        )}
       </ActionArea>
     </ScreenShell>
   );

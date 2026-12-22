@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
 import React, { useState } from 'react';
+import { ActivityIndicator } from 'react-native';
 import styled, { useTheme } from 'styled-components/native';
 
 const CategoryWrapper = styled.View`
@@ -13,11 +14,11 @@ const ModalPressable = styled.Pressable`
 import { Box } from '@/components/atoms/Box';
 import { type CategoryIconVariant } from '@/components/atoms/CategoryIcon';
 import { IconButton } from '@/components/atoms/IconButton';
-import { Loader } from '@/components/atoms/Loader';
 import { ModalBackdrop } from '@/components/atoms/ModalBackdrop';
 import { Typography } from '@/components/atoms/Typography';
 import { CategoryButton } from '@/components/molecules/CategoryButton';
 import { TrustInfoBar } from '@/components/molecules/TrustInfoBar';
+import { useLocale } from '@/constants/localization';
 import {
   ActionModalContainer as ModalContainer,
   ActionModalHeader as Header,
@@ -45,6 +46,7 @@ export const CancelRideModal: React.FC<CancelRideModalProps> = ({
   isLoading,
 }) => {
   const theme = useTheme();
+  const { cancelRide: tCancel } = useLocale();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [description, setDescription] = useState('');
 
@@ -157,12 +159,6 @@ export const CancelRideModal: React.FC<CancelRideModalProps> = ({
         onPress={e => e.stopPropagation()}
       >
         <ModalContainer>
-          {isLoading && (
-            <LoadingOverlay>
-              <Loader message="Cancelling..." transparent />
-            </LoadingOverlay>
-          )}
-
           <Header bgColorTint="error_container">
             <HeaderLeft>
               <IconButton
@@ -240,20 +236,42 @@ export const CancelRideModal: React.FC<CancelRideModalProps> = ({
               onPress={handleSubmit}
               activeOpacity={0.85}
             >
-              {selectedCategory && !isLoading ? (
+              {selectedCategory ? (
                 <GradientBtn
                   colors={[theme.colors.error, '#dc2626']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                 >
-                  <Typography
-                    variant="title"
-                    size="sm"
-                    weight="bold"
-                    color="on_error"
-                  >
-                    Confirm Cancellation
-                  </Typography>
+                  {isLoading ? (
+                    <Box
+                      flexDirection="row"
+                      alignItems="center"
+                      justifyContent="center"
+                      gap={8}
+                    >
+                      <ActivityIndicator
+                        size="small"
+                        color={theme.colors.on_error}
+                      />
+                      <Typography
+                        variant="title"
+                        size="sm"
+                        weight="bold"
+                        color="on_error"
+                      >
+                        {tCancel.cancelling}
+                      </Typography>
+                    </Box>
+                  ) : (
+                    <Typography
+                      variant="title"
+                      size="sm"
+                      weight="bold"
+                      color="on_error"
+                    >
+                      {tCancel.confirmCancel}
+                    </Typography>
+                  )}
                 </GradientBtn>
               ) : (
                 <Box
@@ -284,7 +302,7 @@ export const CancelRideModal: React.FC<CancelRideModalProps> = ({
                 weight="bold"
                 color="on_surface_variant"
               >
-                Keep Ride
+                {tCancel.keepRide}
               </Typography>
             </CancelButton>
           </Footer>

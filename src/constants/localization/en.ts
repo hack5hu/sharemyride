@@ -378,6 +378,7 @@ export const en: Translations = {
     successMessage: 'Cancellation successful.',
     errorMessage: 'Cancellation failed.',
     confirmCancel: 'Confirm Cancellation',
+    cancelling: 'Cancelling...',
     keepRide: 'Keep Ride',
     otherReasonPlaceholder: 'Please specify...',
   },
