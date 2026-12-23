@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Box } from '@/components/atoms/Box';
@@ -23,7 +23,6 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
       isStartingRide = false,
       isCompletingRide = false,
       errorMessage,
-      onCopyOtp,
       onStartRide,
       onEndRide,
       onRetry,
@@ -48,12 +47,6 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
             .replace('{{total}}', String(totalPassengers)),
         [t.checkInProgress, verifiedCount, totalPassengers],
       );
-
-      const handleCopy = useCallback(() => {
-        if (hasCode) {
-          onCopyOtp(sanitizedOtp);
-        }
-      }, [hasCode, onCopyOtp, sanitizedOtp]);
 
       return (
         <S.Card>
@@ -136,38 +129,16 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
             </S.ErrorBox>
           )}
 
-          {!completed && (
+          {!completed && onRetry && !hasCode && !isLoading && (
             <S.ActionsRow>
-              {hasCode && (
-                <S.ActionPill
-                  onPress={handleCopy}
-                  accessibilityLabel={t.copyOtp}
-                >
-                  <Icon
-                    name="content-copy"
-                    size={moderateScale(14)}
-                    color={theme.colors.primary}
-                  />
-                  <Typography
-                    variant="label"
-                    size="sm"
-                    weight="bold"
-                    color={theme.colors.primary}
-                  >
-                    {t.copyOtp}
-                  </Typography>
-                </S.ActionPill>
-              )}
-
-              {onRetry && !hasCode && !isLoading && (
-                <S.ActionPill
-                  onPress={onRetry}
-                  accessibilityLabel={t.retryLabel}
-                >
-                  <Icon
-                    name="refresh"
-                    size={moderateScale(14)}
-                    color={theme.colors.on_surface_variant}
+              <S.ActionPill
+                onPress={onRetry}
+                accessibilityLabel={t.retryLabel}
+              >
+                <Icon
+                  name="refresh"
+                  size={moderateScale(14)}
+                  color={theme.colors.on_surface_variant}
                   />
                   <Typography
                     variant="label"
@@ -178,7 +149,6 @@ export const BoardingOtpDriverCard: React.FC<BoardingOtpDriverCardProps> =
                     {t.retryLabel}
                   </Typography>
                 </S.ActionPill>
-              )}
             </S.ActionsRow>
           )}
 
