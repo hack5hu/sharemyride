@@ -9,6 +9,9 @@ export const SeatSelectionScreen: React.FC = React.memo(() => {
     vehicleType,
     seatIdsLabel,
     onSeatPress,
+    maxSeats,
+    onIncrementSeat,
+    onDecrementSeat,
     vehicles,
     selectedVehicleId,
     onVehicleSelect,
@@ -25,6 +28,9 @@ export const SeatSelectionScreen: React.FC = React.memo(() => {
       vehicleType={vehicleType}
       seatIdsLabel={seatIdsLabel}
       onSeatPress={onSeatPress}
+      maxSeats={maxSeats}
+      onIncrementSeat={onIncrementSeat}
+      onDecrementSeat={onDecrementSeat}
       vehicles={vehicles}
       selectedVehicleId={selectedVehicleId}
       onVehicleSelect={onVehicleSelect}

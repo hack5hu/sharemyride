@@ -1,4 +1,4 @@
-export const BASE_URL = 'https://user-service-2-qj5p.onrender.com';
+export const BASE_URL = 'https://user-service-54en.onrender.com';
 
 export const API_ENDPOINTS = {
   // Authentication & Session

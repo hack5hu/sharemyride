@@ -91,3 +91,26 @@ export const EmptyStateContainer = styled.View`
 export const EmptyStateText = styled(Typography as any)`
   text-align: center;
 `;
+
+export const CounterCard = styled.View`
+  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
+  border-radius: ${moderateScale(20)}px;
+  padding: ${moderateScale(24)}px;
+  margin-horizontal: ${scale(24)}px;
+  margin-top: ${verticalScale(24)}px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  elevation: 2;
+  shadow-color: ${({ theme }) => theme.colors.shadow};
+  shadow-offset: 0px 4px;
+  shadow-opacity: 0.06;
+  shadow-radius: 16px;
+`;
+
+export const CounterValueWrapper = styled.View`
+  align-items: center;
+  justify-content: center;
+  min-width: ${scale(80)}px;
+  gap: ${verticalScale(4)}px;
+`;

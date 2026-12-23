@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
+import { CounterButton } from '@/components/atoms/CounterButton';
 import { Typography } from '@/components/atoms/Typography';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
@@ -11,6 +12,8 @@ import {
   FIVE_SEATER_ROWS,
   SEVEN_SEATER_ROWS,
 } from '@/components/organisms/CarFloorPlan';
+import { FeatureToggle } from '@/config/featureToggles';
+import { useFeatureToggle } from '@/hooks/useFeatureToggle';
 import * as S from './SeatSelectionTemplate.styles';
 import { type SeatSelectionTemplateProps } from './types';
 
@@ -20,6 +23,10 @@ export const SeatSelectionTemplate: React.FC<SeatSelectionTemplateProps> =
       selectedSeats,
       vehicleType,
       onSeatPress,
+      minSeats = 1,
+      maxSeats,
+      onIncrementSeat,
+      onDecrementSeat,
       vehicles,
       selectedVehicleId,
       onVehicleSelect,
@@ -29,7 +36,12 @@ export const SeatSelectionTemplate: React.FC<SeatSelectionTemplateProps> =
       t,
     }) => {
       const theme = useTheme();
+      const isSeatSelectionEnabled = useFeatureToggle(
+        FeatureToggle.SEAT_SELECTION,
+      );
       const rows = vehicleType === '7' ? SEVEN_SEATER_ROWS : FIVE_SEATER_ROWS;
+      const resolvedMaxSeats = maxSeats ?? (vehicleType === '7' ? 6 : 4);
+      const seatCount = selectedSeats.size;
 
       const renderSeatSelection = () => {
         if (!selectedVehicleId) {
@@ -43,6 +55,35 @@ export const SeatSelectionTemplate: React.FC<SeatSelectionTemplateProps> =
                 {t.selectVehicleFirst}
               </S.EmptyStateText>
             </S.EmptyStateContainer>
+          );
+        }
+
+        if (!isSeatSelectionEnabled) {
+          return (
+            <S.CounterCard>
+              <CounterButton
+                type="remove"
+                onPress={() => onDecrementSeat?.()}
+                disabled={seatCount <= minSeats}
+              />
+              <S.CounterValueWrapper>
+                <Typography variant="headline" size="lg" weight="bold">
+                  {String(seatCount)}
+                </Typography>
+                <Typography
+                  variant="body"
+                  size="sm"
+                  color={theme.colors.on_surface_variant}
+                >
+                  {seatCount === 1 ? t.seatSelected : t.seatsSelected}
+                </Typography>
+              </S.CounterValueWrapper>
+              <CounterButton
+                type="add"
+                onPress={() => onIncrementSeat?.()}
+                disabled={seatCount >= resolvedMaxSeats}
+              />
+            </S.CounterCard>
           );
         }
 

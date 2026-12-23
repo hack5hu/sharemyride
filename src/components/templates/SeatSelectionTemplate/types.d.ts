@@ -11,6 +11,10 @@ export interface SeatSelectionTemplateProps {
   vehicleType: VehicleType;
   seatIdsLabel: string;
   onSeatPress: (id: string | number) => void;
+  maxSeats?: number;
+  minSeats?: number;
+  onIncrementSeat?: () => void;
+  onDecrementSeat?: () => void;
   vehicles: Vehicle[];
   selectedVehicleId: string | null;
   onVehicleSelect: (id: string) => void;

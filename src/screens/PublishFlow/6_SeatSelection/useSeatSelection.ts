@@ -6,6 +6,14 @@ import { type RootStackParamList } from '@/navigation/types.d';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
 import { useVehicleStore } from '@/store/useVehicleStore';
 
+export const getSeatOrder = (seater?: '5' | '7' | string): number[] => {
+  if (seater === '7') {
+    return [2, 3, 5, 6, 7, 4];
+  }
+
+  return [2, 3, 5, 4];
+};
+
 export const getDefaultSelectedSeats = (
   seater?: '5' | '7' | string,
 ): Set<string | number> => {
@@ -132,6 +140,29 @@ export const useSeatSelection = () => {
     });
   }, []);
 
+  const maxSeats = useMemo(
+    () => getSeatOrder(publishVehicleType).length,
+    [publishVehicleType],
+  );
+
+  const onIncrementSeat = useCallback(() => {
+    const order = getSeatOrder(publishVehicleType);
+    setSelectedSeats(prev => {
+      if (prev.size >= order.length) return prev;
+
+      return new Set(order.slice(0, prev.size + 1));
+    });
+  }, [publishVehicleType]);
+
+  const onDecrementSeat = useCallback(() => {
+    const order = getSeatOrder(publishVehicleType);
+    setSelectedSeats(prev => {
+      if (prev.size <= 1) return prev;
+
+      return new Set(order.slice(0, prev.size - 1));
+    });
+  }, [publishVehicleType]);
+
   const onAddNewVehicle = useCallback(() => {
     (navigation.navigate as any)('VehicleDetails');
   }, [navigation]);
@@ -182,6 +213,9 @@ export const useSeatSelection = () => {
     vehicleType: publishVehicleType,
     seatIdsLabel,
     onSeatPress,
+    maxSeats,
+    onIncrementSeat,
+    onDecrementSeat,
     vehicles,
     selectedVehicleId,
     onVehicleSelect: handleVehicleSelect,
