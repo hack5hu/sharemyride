@@ -1,3 +1,4 @@
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import styled from 'styled-components/native';
 import { Box } from '@/components/atoms/Box';
 import { moderateScale, scale, verticalScale } from '@/styles';
@@ -7,7 +8,11 @@ export const Root = styled(Box)`
   background-color: ${({ theme }) => theme.colors.surface};
 `;
 
-export const ScrollContent = styled.ScrollView`
+export const ScrollContent = styled(KeyboardAwareScrollView).attrs({
+  bottomOffset: verticalScale(100),
+  extraKeyboardSpace: verticalScale(24),
+  keyboardShouldPersistTaps: 'handled',
+})`
   flex: 1;
 `;
 
@@ -73,14 +78,36 @@ export const NotesBox = styled(Box)`
 `;
 
 export const ReasonSection = styled(Box)`
+  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
+  border-radius: ${moderateScale(20)}px;
+  padding: ${moderateScale(16)}px;
   gap: ${verticalScale(10)}px;
+  elevation: 2;
+  shadow-color: ${({ theme }) => theme.colors.shadow};
+  shadow-offset: 0px 2px;
+  shadow-opacity: 0.06;
+  shadow-radius: 8px;
+`;
+
+export const ReasonList = styled(Box)`
+  gap: ${verticalScale(6)}px;
+`;
+
+export const ReasonRow = styled.TouchableOpacity<{ $selected: boolean }>`
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: ${moderateScale(10)}px;
+  padding: ${verticalScale(10)}px ${scale(12)}px;
+  background-color: ${({ theme, $selected }) =>
+    $selected ? theme.colors.primary_fixed : theme.colors.surface_container_low};
 `;
 
 export const OtherInput = styled.TextInput`
-  background-color: ${({ theme }) => theme.colors.surface_container_lowest};
-  border-radius: ${moderateScale(12)}px;
-  padding: ${moderateScale(14)}px;
-  min-height: ${verticalScale(88)}px;
+  background-color: ${({ theme }) => theme.colors.surface_container_low};
+  border-radius: ${moderateScale(10)}px;
+  padding: ${moderateScale(12)}px;
+  min-height: ${verticalScale(68)}px;
   color: ${({ theme }) => theme.colors.on_surface};
   font-family: 'Plus Jakarta Sans';
   font-size: ${moderateScale(14)}px;

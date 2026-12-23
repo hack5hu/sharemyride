@@ -1,11 +1,11 @@
 import React from 'react';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { Typography } from '@/components/atoms/Typography';
 import { FixedFooter } from '@/components/molecules/FixedFooter';
-import { ReasonSelectorItem } from '@/components/molecules/ReasonSelectorItem';
 import { ScreenShell } from '@/components/molecules/ScreenShell';
-import { verticalScale } from '@/styles';
+import { moderateScale, verticalScale } from '@/styles';
 import * as S from './CancelBookingTemplate.styles';
 import { type CancelBookingTemplateProps } from './types.d';
 
@@ -36,6 +36,7 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
           <ScreenShell noPaddingBottom title={t.headerTitle} onBack={onBack}>
             <S.ScrollContent
               showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
               contentContainerStyle={{ paddingBottom: verticalScale(140) }}
             >
               <S.Content>
@@ -181,29 +182,59 @@ export const CancelBookingTemplate: React.FC<CancelBookingTemplateProps> =
                 </S.PolicyCard>
 
                 <S.ReasonSection>
-                  <Typography variant="title" size="sm" weight="bold">
+                  <Typography variant="title" size="md" weight="bold">
                     {t.reasonTitle}
                   </Typography>
 
-                  {reasons.map(reason => (
-                    <ReasonSelectorItem
-                      key={reason.id}
-                      label={reason.label}
-                      isSelected={selectedReasonId === reason.id}
-                      onPress={() => onSelectReason(reason.id)}
-                    />
-                  ))}
+                  <S.ReasonList>
+                    {reasons.map(reason => {
+                      const isSelected = selectedReasonId === reason.id;
 
-                  {selectedReasonId === 'other' && (
-                    <S.OtherInput
-                      placeholder={t.otherPlaceholder}
-                      placeholderTextColor={theme.colors.on_surface_variant}
-                      value={otherReasonText}
-                      onChangeText={onOtherReasonChange}
-                      multiline
-                      textAlignVertical="top"
-                    />
-                  )}
+                      return (
+                        <S.ReasonRow
+                          key={reason.id}
+                          $selected={isSelected}
+                          activeOpacity={0.7}
+                          onPress={() => onSelectReason(reason.id)}
+                        >
+                          <Typography
+                            variant="body"
+                            size="sm"
+                            weight={isSelected ? 'bold' : 'medium'}
+                            color={
+                              isSelected
+                                ? theme.colors.on_primary_fixed
+                                : theme.colors.on_surface
+                            }
+                          >
+                            {reason.label}
+                          </Typography>
+                          <Icon
+                            name={
+                              isSelected
+                                ? 'radio-button-checked'
+                                : 'radio-button-unchecked'
+                            }
+                            size={moderateScale(20)}
+                            color={
+                              isSelected
+                                ? theme.colors.primary
+                                : theme.colors.on_surface_variant
+                            }
+                          />
+                        </S.ReasonRow>
+                      );
+                    })}
+                  </S.ReasonList>
+
+                  <S.OtherInput
+                    placeholder={t.otherPlaceholder}
+                    placeholderTextColor={theme.colors.on_surface_variant}
+                    value={otherReasonText}
+                    onChangeText={onOtherReasonChange}
+                    multiline
+                    textAlignVertical="top"
+                  />
                 </S.ReasonSection>
               </S.Content>
             </S.ScrollContent>
