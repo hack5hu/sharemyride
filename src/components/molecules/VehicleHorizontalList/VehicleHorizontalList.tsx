@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
@@ -34,11 +38,35 @@ export const VehicleHorizontalList: React.FC<VehicleHorizontalListProps> = ({
 }) => {
   const theme = useTheme();
   const { activeRideBanner: t } = useLocale();
+  const totalItems = vehicles.length + 1;
   const selectedIndex = vehicles.findIndex(v => v.id === selectedId);
-  const activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
+  const [activeIndex, setActiveIndex] = useState(
+    selectedIndex >= 0 ? selectedIndex : 0,
+  );
+
+  useEffect(() => {
+    if (selectedIndex >= 0) {
+      setActiveIndex(selectedIndex);
+    }
+  }, [selectedIndex]);
+
+  const handleScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      const { contentOffset, contentSize, layoutMeasurement } =
+        event.nativeEvent;
+      const maxOffset = contentSize.width - layoutMeasurement.width;
+      if (maxOffset <= 0 || totalItems <= 1) return;
+
+      const ratio = Math.max(0, Math.min(1, contentOffset.x / maxOffset));
+      const nextIndex = Math.round(ratio * (totalItems - 1));
+      setActiveIndex(prev => (prev === nextIndex ? prev : nextIndex));
+    },
+    [totalItems],
+  );
+
   const hintText = t.slideHint
-    .replace('{{current}}', String(activeIndex + 1))
-    .replace('{{total}}', String(vehicles.length));
+    .replace('{{current}}', String(Math.min(activeIndex + 1, totalItems)))
+    .replace('{{total}}', String(totalItems));
 
   return (
     <Container>
@@ -53,7 +81,12 @@ export const VehicleHorizontalList: React.FC<VehicleHorizontalListProps> = ({
         </StyledTitle>
       </HeaderRow>
 
-      <StyledScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <StyledScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+      >
         {vehicles.map(vehicle => (
           <VehicleCard
             key={vehicle.id}
@@ -70,12 +103,13 @@ export const VehicleHorizontalList: React.FC<VehicleHorizontalListProps> = ({
         <VehicleCard isAddButton model="" seater="" onPress={onAddNew} />
       </StyledScrollView>
 
-      {vehicles.length > 1 && (
+      {totalItems > 1 && (
         <PagerRow>
           <DotsRow>
             {vehicles.map((vehicle, idx) => (
               <Dot key={vehicle.id} $active={idx === activeIndex} />
             ))}
+            <Dot key="add-new" $active={activeIndex === vehicles.length} />
           </DotsRow>
           <HintRow>
             <Typography
