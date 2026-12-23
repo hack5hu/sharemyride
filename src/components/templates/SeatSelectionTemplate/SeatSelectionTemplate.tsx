@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
 import { Button } from '@/components/atoms/Button';
 import { CounterButton } from '@/components/atoms/CounterButton';
@@ -14,6 +15,7 @@ import {
 } from '@/components/organisms/CarFloorPlan';
 import { FeatureToggle } from '@/config/featureToggles';
 import { useFeatureToggle } from '@/hooks/useFeatureToggle';
+import { moderateScale } from '@/styles';
 import * as S from './SeatSelectionTemplate.styles';
 import { type SeatSelectionTemplateProps } from './types';
 
@@ -61,28 +63,50 @@ export const SeatSelectionTemplate: React.FC<SeatSelectionTemplateProps> =
         if (!isSeatSelectionEnabled) {
           return (
             <S.CounterCard>
-              <CounterButton
-                type="remove"
-                onPress={() => onDecrementSeat?.()}
-                disabled={seatCount <= minSeats}
-              />
-              <S.CounterValueWrapper>
-                <Typography variant="headline" size="lg" weight="bold">
-                  {String(seatCount)}
-                </Typography>
-                <Typography
-                  variant="body"
-                  size="sm"
-                  color={theme.colors.on_surface_variant}
-                >
-                  {seatCount === 1 ? t.seatSelected : t.seatsSelected}
-                </Typography>
-              </S.CounterValueWrapper>
-              <CounterButton
-                type="add"
-                onPress={() => onIncrementSeat?.()}
-                disabled={seatCount >= resolvedMaxSeats}
-              />
+              <S.SeatIconsRow>
+                {Array.from({ length: resolvedMaxSeats }, (_, index) => {
+                  const isActive = index < seatCount;
+
+                  return (
+                    <S.SeatIconBadge key={index} $active={isActive}>
+                      <Icon
+                        name="airline-seat-recline-normal"
+                        size={moderateScale(22)}
+                        color={
+                          isActive
+                            ? theme.colors.on_primary
+                            : theme.colors.on_surface_variant
+                        }
+                      />
+                    </S.SeatIconBadge>
+                  );
+                })}
+              </S.SeatIconsRow>
+
+              <S.CounterRow>
+                <CounterButton
+                  type="remove"
+                  onPress={() => onDecrementSeat?.()}
+                  disabled={seatCount <= minSeats}
+                />
+                <S.CounterValueWrapper>
+                  <S.CounterNumber variant="headline" size="lg" weight="bold">
+                    {String(seatCount)}
+                  </S.CounterNumber>
+                  <Typography
+                    variant="body"
+                    size="md"
+                    color={theme.colors.on_surface_variant}
+                  >
+                    {seatCount === 1 ? t.seatSelected : t.seatsSelected}
+                  </Typography>
+                </S.CounterValueWrapper>
+                <CounterButton
+                  type="add"
+                  onPress={() => onIncrementSeat?.()}
+                  disabled={seatCount >= resolvedMaxSeats}
+                />
+              </S.CounterRow>
             </S.CounterCard>
           );
         }

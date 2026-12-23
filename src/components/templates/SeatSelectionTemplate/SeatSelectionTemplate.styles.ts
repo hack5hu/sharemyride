@@ -1,6 +1,6 @@
 import styled from 'styled-components/native';
 import { Typography } from '@/components/atoms/Typography';
-import { scale, verticalScale, moderateScale } from '@/styles';
+import { scale, verticalScale, moderateScale, responsiveFont } from '@/styles';
 
 
 export const ContentScroll = styled.ScrollView.attrs({
@@ -94,13 +94,13 @@ export const EmptyStateText = styled(Typography as any)`
 
 export const CounterCard = styled.View`
   background-color: ${({ theme }) => theme.colors.surface_container_lowest};
-  border-radius: ${moderateScale(20)}px;
-  padding: ${moderateScale(24)}px;
+  border-radius: ${moderateScale(24)}px;
+  padding-horizontal: ${scale(24)}px;
+  padding-vertical: ${verticalScale(32)}px;
   margin-horizontal: ${scale(24)}px;
   margin-top: ${verticalScale(24)}px;
-  flex-direction: row;
   align-items: center;
-  justify-content: space-between;
+  gap: ${verticalScale(24)}px;
   elevation: 2;
   shadow-color: ${({ theme }) => theme.colors.shadow};
   shadow-offset: 0px 4px;
@@ -108,9 +108,40 @@ export const CounterCard = styled.View`
   shadow-radius: 16px;
 `;
 
+export const CounterRow = styled.View`
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding-horizontal: ${scale(8)}px;
+`;
+
 export const CounterValueWrapper = styled.View`
   align-items: center;
   justify-content: center;
-  min-width: ${scale(80)}px;
+  min-width: ${scale(100)}px;
   gap: ${verticalScale(4)}px;
+`;
+
+export const CounterNumber = styled(Typography)`
+  font-size: ${responsiveFont(56)}px;
+  line-height: ${responsiveFont(64)}px;
+`;
+
+export const SeatIconsRow = styled.View`
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: ${scale(10)}px;
+  flex-wrap: wrap;
+`;
+
+export const SeatIconBadge = styled.View<{ $active: boolean }>`
+  width: ${moderateScale(44)}px;
+  height: ${moderateScale(44)}px;
+  border-radius: ${moderateScale(14)}px;
+  align-items: center;
+  justify-content: center;
+  background-color: ${({ theme, $active }) =>
+    $active ? theme.colors.primary : theme.colors.surface_container_high};
 `;

@@ -1,10 +1,18 @@
 import React from 'react';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useTheme } from 'styled-components/native';
+import { Typography } from '@/components/atoms/Typography';
+import { useLocale } from '@/constants/localization';
 import { type Vehicle } from '@/store/useVehicleStore';
+import { moderateScale } from '@/styles';
 import { VehicleCard } from '../VehicleCard/VehicleCard';
 import {
   Container,
+  DotsRow,
+  Dot,
   HeaderRow,
+  HintRow,
+  PagerRow,
   StyledTitle,
   StyledScrollView,
 } from './VehicleHorizontalList.styles';
@@ -25,6 +33,12 @@ export const VehicleHorizontalList: React.FC<VehicleHorizontalListProps> = ({
   title = 'Your Vehicles',
 }) => {
   const theme = useTheme();
+  const { activeRideBanner: t } = useLocale();
+  const selectedIndex = vehicles.findIndex(v => v.id === selectedId);
+  const activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
+  const hintText = t.slideHint
+    .replace('{{current}}', String(activeIndex + 1))
+    .replace('{{total}}', String(vehicles.length));
 
   return (
     <Container>
@@ -55,6 +69,30 @@ export const VehicleHorizontalList: React.FC<VehicleHorizontalListProps> = ({
         ))}
         <VehicleCard isAddButton model="" seater="" onPress={onAddNew} />
       </StyledScrollView>
+
+      {vehicles.length > 1 && (
+        <PagerRow>
+          <DotsRow>
+            {vehicles.map((vehicle, idx) => (
+              <Dot key={vehicle.id} $active={idx === activeIndex} />
+            ))}
+          </DotsRow>
+          <HintRow>
+            <Typography
+              variant="label"
+              size="xs"
+              color={theme.colors.on_surface_variant}
+            >
+              {hintText}
+            </Typography>
+            <Icon
+              name="swipe"
+              size={moderateScale(14)}
+              color={theme.colors.on_surface_variant}
+            />
+          </HintRow>
+        </PagerRow>
+      )}
     </Container>
   );
 };
