@@ -36,6 +36,25 @@ export const SelectDriverTemplate: React.FC<SelectDriverTemplateProps> =
             noPaddingBottom
             title={tVendor.selectDriverHeader}
             onBack={onBack}
+            rightElement={
+              onAddDriver ? (
+                <S.HeaderAddButton onPress={onAddDriver} activeOpacity={0.7}>
+                  <Icon
+                    name="person-add"
+                    size={moderateScale(16)}
+                    color={theme.colors.primary}
+                  />
+                  <Typography
+                    variant="label"
+                    size="sm"
+                    weight="bold"
+                    color={theme.colors.primary}
+                  >
+                    {tVendor.addDriverTitle}
+                  </Typography>
+                </S.HeaderAddButton>
+              ) : undefined
+            }
           >
             <S.SearchWrapper>
               <S.SearchBox>
@@ -154,17 +173,6 @@ export const SelectDriverTemplate: React.FC<SelectDriverTemplateProps> =
                         </S.OptionCard>
                       );
                     })
-                  )}
-
-                  {!!onAddDriver && (
-                    <Button
-                      variant="outline"
-                      icon="person-add"
-                      iconPosition="left"
-                      onPress={onAddDriver}
-                    >
-                      {tVendor.addDriverTitle}
-                    </Button>
                   )}
                 </S.List>
               </S.ScrollContent>

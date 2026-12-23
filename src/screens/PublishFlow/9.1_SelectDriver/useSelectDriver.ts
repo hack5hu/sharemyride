@@ -3,41 +3,19 @@ import {
   useRoute,
   type RouteProp,
 } from '@react-navigation/native';
-import { addSeconds, format } from 'date-fns';
 import { useCallback, useMemo, useState } from 'react';
 import { showNotification } from '@/components/organisms/GlobalNotification/GlobalNotification';
 import { NotificationType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
 import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { type RootStackParamList } from '@/navigation/types';
-import {
-  VendorService,
-  type VendorDriver,
-} from '@/serviceManager/VendorService';
+import { type VendorDriver } from '@/serviceManager/VendorService';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
+import {
+  computeDriverWindow,
+  useVendorDriversStore,
+} from '@/store/useVendorDriversStore';
 import { getErrorMessage } from '@/utils/error';
-
-const computeWindow = (
-  departureDate: string | null,
-  departureTime: string | null,
-  durationSeconds?: number,
-): { startTime?: string; endTime?: string } => {
-  if (!departureDate || !departureTime) return {};
-  const match = departureTime.match(/^(\d{1,2}):(\d{2}) (AM|PM)$/);
-  if (!match) return {};
-  const dateObj = new Date(departureDate);
-  if (Number.isNaN(dateObj.getTime())) return {};
-  const hours = (Number(match[1]) % 12) + (match[3] === 'PM' ? 12 : 0);
-  dateObj.setHours(hours, Number(match[2]), 0, 0);
-
-  return {
-    startTime: format(dateObj, "yyyy-MM-dd'T'HH:mm:ss"),
-    endTime: format(
-      addSeconds(dateObj, durationSeconds || 3600),
-      "yyyy-MM-dd'T'HH:mm:ss",
-    ),
-  };
-};
 
 export const useSelectDriver = () => {
   const { goBack, navigate } = useAppNavigation();
@@ -53,22 +31,24 @@ export const useSelectDriver = () => {
     setAssignedDriver,
   } = useRidePublishStore();
 
-  const [drivers, setDrivers] = useState<VendorDriver[]>([]);
+  const drivers = useVendorDriversStore(state => state.drivers);
+  const storeFetchDrivers = useVendorDriversStore(state => state.fetchDrivers);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(drivers.length === 0);
   const [selectedId, setSelectedId] = useState<number | null>(driverId);
   const [selectedName, setSelectedName] = useState<string | null>(driverName);
 
   const fetchDrivers = useCallback(async () => {
-    setIsLoading(true);
+    if (useVendorDriversStore.getState().drivers.length === 0) {
+      setIsLoading(true);
+    }
     try {
-      const window = computeWindow(
+      const window = computeDriverWindow(
         departureDate,
         departureTime,
         routeDetails?.totalDurationSeconds,
       );
-      const list = await VendorService.getDrivers(window);
-      setDrivers(Array.isArray(list) ? list : []);
+      await storeFetchDrivers(window);
     } catch (error) {
       showNotification(
         NotificationType.ERROR,
@@ -82,6 +62,7 @@ export const useSelectDriver = () => {
     departureDate,
     departureTime,
     routeDetails?.totalDurationSeconds,
+    storeFetchDrivers,
     tCommon.error,
     tVendor.errorLoadDrivers,
   ]);

@@ -15,6 +15,7 @@ import { usePendingReviewStore } from './usePendingReviewStore';
 import { useRidePublishStore } from './useRidePublishStore';
 import { useTravelPrefStore } from './useTravelPrefStore';
 import { useVehicleStore } from './useVehicleStore';
+import { useVendorDriversStore } from './useVendorDriversStore';
 
 export const resetAllStores = () => {
   const isAdminDebuggerEnabled =
@@ -140,6 +141,9 @@ export const resetAllStores = () => {
 
   // 8b. Pending Review Store
   usePendingReviewStore.getState().reset();
+
+  // 8c. Vendor Drivers Cache Store
+  useVendorDriversStore.getState().reset();
 
   // 9. Settings Store (Reset theme, language, and notification settings)
   useSettingsStore.setState({

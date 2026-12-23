@@ -9,6 +9,10 @@ import { type RootStackParamList } from '@/navigation/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useRidePublishStore } from '@/store/useRidePublishStore';
 import {
+  computeDriverWindow,
+  useVendorDriversStore,
+} from '@/store/useVendorDriversStore';
+import {
   isValidJourneyPrice,
   premiumPercentageForAmount,
 } from '@/utils/journeyPricing';
@@ -21,6 +25,8 @@ export const usePriceSelection = () => {
   const route = useRoute<RouteProp<RootStackParamList, 'PriceSelection'>>();
   const { t } = useTranslation();
   const rideType = useRidePublishStore(s => s.rideType);
+  const departureDate = useRidePublishStore(s => s.departureDate);
+  const departureTime = useRidePublishStore(s => s.departureTime);
   const routeDetails = useRidePublishStore(s => s.routeDetails);
   const selectedRoute = useRidePublishStore(s => s.selectedRoute);
   const middleStops = useRidePublishStore(s => s.middleStops);
@@ -33,6 +39,24 @@ export const usePriceSelection = () => {
   const user = useAuthStore(s => s.user);
   const isVendor =
     String(user?.userType || '').toUpperCase() === UserType.VENDOR;
+
+  useEffect(() => {
+    if (!isVendor) return;
+    const window = computeDriverWindow(
+      departureDate,
+      departureTime,
+      routeDetails?.totalDurationSeconds,
+    );
+    useVendorDriversStore
+      .getState()
+      .fetchDrivers(window)
+      .catch(() => undefined);
+  }, [
+    isVendor,
+    departureDate,
+    departureTime,
+    routeDetails?.totalDurationSeconds,
+  ]);
   const isLocal = rideType === RideType.LOCAL;
   const distanceKm = (routeDetails?.totalDistanceMeters ?? 0) / 1000;
   const recommended = calculateSmartPrice(

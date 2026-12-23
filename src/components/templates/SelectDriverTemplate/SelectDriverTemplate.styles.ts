@@ -62,3 +62,13 @@ export const OptionMeta = styled(Box)`
   flex: 1;
   gap: ${verticalScale(2)}px;
 `;
+
+export const HeaderAddButton = styled.TouchableOpacity`
+  flex-direction: row;
+  align-items: center;
+  gap: ${scale(4)}px;
+  padding-horizontal: ${scale(12)}px;
+  padding-vertical: ${verticalScale(6)}px;
+  border-radius: ${moderateScale(20)}px;
+  background-color: ${({ theme }) => theme.colors.primary_fixed};
+`;
