@@ -356,7 +356,8 @@ export const en: Translations = {
     passengerDetailsTitle: 'Passenger Details',
     fellowTravelersTitle: 'Your Fellow Travelers',
     noPassengersBooked: 'No passengers have booked yet.',
-    noCoRidersYet: 'No co-riders yet. Be the first one to give company!',
+    noCoRidersYet:
+      "No other co-riders yet. You're the first passenger on this ride!",
     seatLabelSingular: 'Seat',
     seatsLabelPlural: 'Seats',
     reportSuccessTitle: 'Report Submitted',

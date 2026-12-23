@@ -350,7 +350,8 @@ export const hi: Translations = {
     passengerDetailsTitle: 'यात्री की जानकारी',
     fellowTravelersTitle: 'आपके को-राइडर्स',
     noPassengersBooked: 'अभी तक कोई यात्री नहीं जुड़ा है।',
-    noCoRidersYet: 'अभी तक कोई को-राइडर नहीं है। पहले यात्री बनें!',
+    noCoRidersYet:
+      'अभी तक कोई अन्य सह-यात्री नहीं है। आप इस राइड के पहले यात्री हैं!',
     seatLabelSingular: 'सीट',
     seatsLabelPlural: 'सीटें',
     reportSuccessTitle: 'रिपोर्ट सबमिट हो गई',
