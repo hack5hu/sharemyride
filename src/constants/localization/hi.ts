@@ -1232,4 +1232,24 @@ export const hi: Translations = {
     successRemovedMessage: 'होस्ट हटा दिया गया।',
     cannotRemoveTitle: 'हटाया नहीं जा सका',
   },
+  editRide: {
+    headerTitle: 'राइड एडिट करें',
+    editAction: 'एडिट',
+    lockedNotice:
+      'पब्लिश की गई राइड की तारीख, समय, रूट, गाड़ी और किराया बदला नहीं जा सकता।',
+    seatsTitle: 'सीटों की संख्या',
+    seatsSubtitle: 'इस राइड में उपलब्ध कुल सीटें बदलें।',
+    bookedSeatsHint: '{{count}} सीट पहले से बुक हैं',
+    capacityWarning:
+      'इस गाड़ी में पहले से बुक की गई सीटों से कम जगह है। बड़ी गाड़ी चुनें।',
+    driverTitle: 'असाइन होस्ट',
+    driverSubtitle: 'चुनें कि यह राइड कौन होस्ट करेगा।',
+    seatSingular: 'सीट',
+    seatPlural: 'सीटें',
+    saveChanges: 'बदलाव सहेजें',
+    saving: 'सहेजा जा रहा है...',
+    successTitle: 'राइड अपडेट हुई',
+    successMessage: 'आपकी राइड की जानकारी अपडेट हो गई है।',
+    errorMessage: 'राइड अपडेट नहीं हो सकी। कृपया फिर कोशिश करें।',
+  },
 };

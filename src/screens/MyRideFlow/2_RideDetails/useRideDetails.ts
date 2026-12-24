@@ -172,8 +172,15 @@ export const useRideDetails = () => {
         cancelTarget.id || rideData?.myBooking?.bookingId || rideId;
       setIsCancelling(true);
       try {
+        let successMessage = t('cancelRide.successMessage');
+
         if (cancelTarget.type === 'RIDE') {
-          await RideService.cancelRide(bookingId, reason);
+          const res = await RideService.cancelRide(bookingId, reason);
+          const feeTotal = Number(res?.driverCancellationFeeTotal ?? 0);
+          if (feeTotal > 0) {
+            const feeRupees = (feeTotal / 100).toFixed(0);
+            successMessage = `${t('cancelRide.successMessage')} Driver cancellation fee: ₹${feeRupees}.`;
+          }
           AnalyticsService.logEvent(AnalyticsEvent.RIDE_CANCELLED, {
             type: 'ride',
             id: bookingId,
@@ -183,7 +190,11 @@ export const useRideDetails = () => {
           removeRide(1, rideId);
           navigation.goBack();
         } else {
-          await RideService.cancelBooking(bookingId, reason);
+          const res = await RideService.cancelBooking(bookingId, reason);
+          const feeMessage = res?.driverCancellationFee?.message;
+          if (typeof feeMessage === 'string' && feeMessage.trim()) {
+            successMessage = feeMessage;
+          }
           AnalyticsService.logEvent(AnalyticsEvent.RIDE_CANCELLED, {
             type: 'booking',
             id: bookingId,
@@ -201,7 +212,7 @@ export const useRideDetails = () => {
         showNotification(
           NotificationType.SUCCESS,
           t('common.success'),
-          t('cancelRide.successMessage'),
+          successMessage,
         );
       } catch (error) {
         showNotification(

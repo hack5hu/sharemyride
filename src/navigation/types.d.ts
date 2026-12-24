@@ -90,6 +90,16 @@ export type RootStackParamList = {
     paidAmount: number;
     departureTimeIso?: string;
   };
+  EditRide: {
+    rideId: string | number;
+    totalSeats: number;
+    bookedSeats?: number;
+    canEditSeats?: boolean;
+    vehicleSeater?: string;
+    driverId?: number | null;
+    startTime?: string;
+    endTime?: string;
+  };
   RequestType: undefined;
   SummaryPublish: undefined;
   PublishSuccess:

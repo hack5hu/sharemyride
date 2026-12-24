@@ -26,6 +26,7 @@ export const REMOTE_TOGGLE_KEY_MAP: Readonly<Record<string, FeatureToggle>> = {
   intraCityEnabled: FeatureToggle.LOCAL_RIDES,
   paymentEnabled: FeatureToggle.PAYMENT_GATEWAY,
   rideCheckInEnabled: FeatureToggle.RIDE_CHECK_IN,
+  seatSelectionEnabled: FeatureToggle.SEAT_SELECTION,
 };
 
 export const ALL_FEATURE_TOGGLES: readonly FeatureToggle[] = Object.values(
@@ -48,6 +49,10 @@ export type RawFeatureTogglePayload =
       features?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
       toggles?: Partial<Record<string, boolean>> | FeatureToggleArrayItem[];
       items?: FeatureToggleArrayItem[];
+      cancellationFees?: {
+        driver?: number;
+        [key: string]: unknown;
+      };
     };
 
 const VALID_KEYS = new Set<string>(ALL_FEATURE_TOGGLES);

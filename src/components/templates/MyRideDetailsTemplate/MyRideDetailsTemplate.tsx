@@ -21,6 +21,7 @@ import { CancellationReasonBox } from '@/components/templates/RideInformationTem
 import { DriverCard } from '@/components/templates/RideInformationTemplate/components/DriverCard';
 import { BoardingOtpStatus, UserType } from '@/constants/enums';
 import { useLocale } from '@/constants/localization';
+import { useAppNavigation } from '@/hooks/useAppNavigation';
 import { useAuthStore } from '@/store/useAuthStore';
 import { moderateScale, scale } from '@/styles';
 import { PassengerSummarySection } from './components/PassengerSummarySection';
@@ -54,9 +55,11 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
     }) => {
       const translations = useLocale();
       const theme = useTheme();
+      const { navigate } = useAppNavigation();
       const userType = useAuthStore(state => state.user?.userType);
-      const isVendor =
-        String(userType || '').toUpperCase() === UserType.VENDOR;
+      const normalizedUserType = String(userType || '').toUpperCase();
+      const isVendor = normalizedUserType === UserType.VENDOR;
+      const isAssignedDriverAccount = normalizedUserType === UserType.DRIVER;
 
       if (isLoading) {
         return (
@@ -111,6 +114,60 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
         driverObj?.phoneNumber ||
         '';
 
+      const rideRecord = ride as unknown as Record<string, unknown>;
+      const checkInRecord = rideCheckIn as unknown as
+        | Record<string, unknown>
+        | undefined;
+      const isRideStarted = Boolean(
+        checkInRecord?.started || checkInRecord?.rideStarted,
+      );
+      const canEditSeats = rideRecord.canEditSeats === true;
+      const canEditRide =
+        !isArchived &&
+        isDriver &&
+        !isAssignedDriverAccount &&
+        (canEditSeats || (isVendor && !isRideStarted)) &&
+        Boolean(resolvedRideId);
+
+      const handleEditRide = () => {
+        const vehicleObj = ride.vehicle as
+          | { type?: string; seater?: string }
+          | undefined;
+        const bookedCount = Array.isArray(rideRecord.passengers)
+          ? (rideRecord.passengers as Array<{ seatCount?: number }>).reduce(
+              (sum, p) => sum + (Number(p?.seatCount) || 1),
+              0,
+            )
+          : 0;
+        const offeredTotal =
+          Number(rideRecord.totalSeats ?? 0) ||
+          Number(ride.availableSeats ?? 0) + bookedCount ||
+          bookedCount ||
+          1;
+        const rawDriverId =
+          driverObj?.id !== undefined && driverObj?.id !== null
+            ? Number(driverObj.id)
+            : null;
+
+        navigate('EditRide', {
+          rideId: resolvedRideId,
+          totalSeats: offeredTotal,
+          bookedSeats: bookedCount,
+          canEditSeats,
+          vehicleSeater: vehicleObj?.seater || vehicleObj?.type,
+          driverId:
+            rawDriverId !== null && !Number.isNaN(rawDriverId)
+              ? rawDriverId
+              : null,
+          startTime:
+            typeof ride.startTime === 'string' ? ride.startTime : undefined,
+          endTime:
+            typeof rideRecord.endTime === 'string'
+              ? rideRecord.endTime
+              : undefined,
+        });
+      };
+
       const passengerSection = (
         <PassengerManagement
           rideId={resolvedRideId}
@@ -132,13 +189,25 @@ export const MyRideDetailsTemplate: React.FC<MyRideDetailsTemplateProps> =
             title={translations.rideDetails.headerTitle}
             onBack={handleBack}
             rightElement={
-              !isArchived && onReportRide ? (
-                <IconButton
-                  variant="surface"
-                  icon="flag"
-                  iconColor={theme.colors.error}
-                  onPress={onReportRide}
-                />
+              !isArchived && (canEditRide || onReportRide) ? (
+                <Box flexDirection="row" alignItems="center" gap={scale(8)}>
+                  {canEditRide && (
+                    <IconButton
+                      variant="surface"
+                      icon="edit"
+                      iconColor={theme.colors.primary}
+                      onPress={handleEditRide}
+                    />
+                  )}
+                  {onReportRide && (
+                    <IconButton
+                      variant="surface"
+                      icon="flag"
+                      iconColor={theme.colors.error}
+                      onPress={onReportRide}
+                    />
+                  )}
+                </Box>
               ) : undefined
             }
           >

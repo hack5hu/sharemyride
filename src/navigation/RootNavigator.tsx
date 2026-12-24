@@ -21,6 +21,7 @@ import { RideCheckInScreen } from '@/screens/MyRideFlow/3_RideCheckIn';
 import { VendorDriversScreen } from '@/screens/Profile/VendorDrivers';
 import { SelectDriverScreen } from '@/screens/PublishFlow/9.1_SelectDriver';
 import { CancelBookingScreen } from '@/screens/MyRideFlow/3_CancelBooking';
+import { EditRideScreen } from '@/screens/MyRideFlow/4_EditRide';
 import { CancelRideScreen } from '@/screens/CancelRide';
 import { LocationSelectionScreen } from '@/screens/PublishFlow/1_LocationSelection';
 import { MapPickerScreen } from '@/screens/MapPicker';
@@ -243,6 +244,7 @@ export const RootNavigator = () => {
           <Stack.Screen name="VendorDrivers" component={VendorDriversScreen} />
           <Stack.Screen name="SelectDriver" component={SelectDriverScreen} />
           <Stack.Screen name="CancelBooking" component={CancelBookingScreen} />
+          <Stack.Screen name="EditRide" component={EditRideScreen} />
           <Stack.Screen
             name="CancelRide"
             component={CancelRideScreen as any}

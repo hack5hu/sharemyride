@@ -14,6 +14,7 @@ import { mmkvStorage } from '@/utils/storage';
 interface FeatureToggleState {
   toggles: FeatureToggleMap;
   overrides: FeatureToggleOverrides;
+  driverCancellationFeePercent: number | null;
   isLoaded: boolean;
   isLoading: boolean;
   lastFetchedAt: number | null;
@@ -42,6 +43,7 @@ export const useFeatureToggleStore = create<FeatureToggleState>()(
     (set, get) => ({
       toggles: {},
       overrides: {},
+      driverCancellationFeePercent: null,
       isLoaded: false,
       isLoading: false,
       lastFetchedAt: null,
@@ -62,8 +64,23 @@ export const useFeatureToggleStore = create<FeatureToggleState>()(
         try {
           const raw = await FeatureToggleService.fetchFeatureToggles();
           const normalized = normalizeFeatureToggles(raw);
+          const cancellationFees =
+            raw &&
+            !Array.isArray(raw) &&
+            typeof raw === 'object' &&
+            'cancellationFees' in raw
+              ? raw.cancellationFees
+              : undefined;
+          const feePercent =
+            cancellationFees &&
+            typeof cancellationFees === 'object' &&
+            'driver' in cancellationFees &&
+            typeof cancellationFees.driver === 'number'
+              ? cancellationFees.driver
+              : null;
           set({
             toggles: normalized,
+            driverCancellationFeePercent: feePercent,
             isLoaded: true,
             lastFetchedAt: Date.now(),
           });

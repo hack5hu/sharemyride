@@ -1242,4 +1242,24 @@ export const en: Translations = {
     successRemovedMessage: 'Host removed.',
     cannotRemoveTitle: 'Cannot Remove',
   },
+  editRide: {
+    headerTitle: 'Edit Ride',
+    editAction: 'Edit',
+    lockedNotice:
+      'Date, time, route, vehicle, and price cannot be changed for a published ride.',
+    seatsTitle: 'Number of seats',
+    seatsSubtitle: 'Adjust total seats offered on this ride.',
+    bookedSeatsHint: '{{count}} seat(s) already booked',
+    capacityWarning:
+      'This vehicle has fewer seats than already booked. Choose a larger vehicle.',
+    driverTitle: 'Assigned Host',
+    driverSubtitle: 'Choose who will host this ride.',
+    seatSingular: 'seat',
+    seatPlural: 'seats',
+    saveChanges: 'Save Changes',
+    saving: 'Saving...',
+    successTitle: 'Ride Updated',
+    successMessage: 'Your ride details have been updated.',
+    errorMessage: 'Could not update ride. Please try again.',
+  },
 };

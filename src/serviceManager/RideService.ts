@@ -35,6 +35,24 @@ export interface PublishRidePayload {
   driverId?: number;
 }
 
+export interface UpdateRideSeatsPayload {
+  seatCount: number;
+}
+
+export interface AssignRideDriverPayload {
+  driverId?: number;
+  driver?: {
+    name: string;
+    phoneNumber: string;
+  };
+}
+
+export interface CancellationDuesResponse {
+  totalDue: number;
+  message?: string;
+  penalties?: Array<Record<string, unknown>>;
+}
+
 export interface TravelPreferenceData {
   nonSmoking: boolean;
   womenOnly: boolean;
@@ -78,6 +96,46 @@ export const RideService = {
     const response = await axiosClient.post(
       API_ENDPOINTS.RIDE.PUBLISH,
       payload,
+    );
+
+    return response.data;
+  },
+
+  updateRideSeats: async (
+    rideId: string | number,
+    payload: UpdateRideSeatsPayload,
+  ) => {
+    const response = await axiosClient.put(
+      API_ENDPOINTS.RIDE.UPDATE_RIDE(rideId),
+      payload,
+    );
+
+    return response.data;
+  },
+
+  assignRideDriver: async (
+    rideId: string | number,
+    payload: AssignRideDriverPayload,
+  ) => {
+    const response = await axiosClient.put(
+      API_ENDPOINTS.RIDE.RIDE_DRIVER(rideId),
+      payload,
+    );
+
+    return response.data;
+  },
+
+  removeRideDriver: async (rideId: string | number) => {
+    const response = await axiosClient.delete(
+      API_ENDPOINTS.RIDE.RIDE_DRIVER(rideId),
+    );
+
+    return response.data;
+  },
+
+  getCancellationDues: async (): Promise<CancellationDuesResponse> => {
+    const response = await axiosClient.get<CancellationDuesResponse>(
+      API_ENDPOINTS.USER.CANCELLATION_DUES,
     );
 
     return response.data;

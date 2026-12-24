@@ -691,6 +691,7 @@ export interface Translations {
   activeRideDriver: ActiveRideDriverTranslations;
   activeRidePassenger: ActiveRidePassengerTranslations;
   vendor: VendorTranslations;
+  editRide: EditRideTranslations;
   boardingOtp: BoardingOtpTranslations;
 }
 
@@ -1300,4 +1301,23 @@ export interface VendorTranslations {
   successRemovedTitle: string;
   successRemovedMessage: string;
   cannotRemoveTitle: string;
+}
+
+export interface EditRideTranslations {
+  headerTitle: string;
+  editAction: string;
+  lockedNotice: string;
+  seatsTitle: string;
+  seatsSubtitle: string;
+  bookedSeatsHint: string;
+  capacityWarning: string;
+  driverTitle: string;
+  driverSubtitle: string;
+  seatSingular: string;
+  seatPlural: string;
+  saveChanges: string;
+  saving: string;
+  successTitle: string;
+  successMessage: string;
+  errorMessage: string;
 }

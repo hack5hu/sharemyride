@@ -26,6 +26,7 @@ export const API_ENDPOINTS = {
 
     // Wallet & Safety
     PASSBOOK: '/user/passbook',
+    CANCELLATION_DUES: '/user/cancellation-dues',
     REPORT: '/user/report',
   },
 
@@ -33,6 +34,8 @@ export const API_ENDPOINTS = {
   RIDE: {
     // Publishing & Discovery
     PUBLISH: '/ride',
+    UPDATE_RIDE: (id: string | number) => `/ride/${id}`,
+    RIDE_DRIVER: (id: string | number) => `/ride/${id}/driver`,
     PUBLISHED: '/ride/published',
     SEARCH: '/ride/search',
     PREFERENCES: '/ride/preferences',
